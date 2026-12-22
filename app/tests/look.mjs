@@ -19,39 +19,49 @@ const wide = async (p, where) => {
   const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (over > 0) errors.push(`${where}: page is ${over}px too wide`);
 };
-const typeIn = async (p, text) => {
-  await p.locator(".cm-content").click();
+const typeIn = async (p, text, where = "") => {
+  await p.locator(where + ".cm-content").click();
   await p.keyboard.press("Control+A");
   await p.keyboard.press("Delete");
-  await p.evaluate((t) => { const d = new DataTransfer(); d.setData("text/plain", t); document.querySelector(".cm-content").dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true })); }, text);
+  await p.evaluate(([t, where]) => { const d = new DataTransfer(); d.setData("text/plain", t); document.querySelector(where + ".cm-content").dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true })); }, [text, where]);
 };
 const ok = (yes, what) => { console.log(`${yes ? "ok  " : "FAIL"} ${what}`); if (!yes) process.exitCode = 1; };
 
+// Two editors can be on a page: the example and the task.
+const TASK = "#task ";
 async function walk(name, o) {
   const p = await open(o);
-  const shot = (n, full) => p.screenshot({ path: `tests/shots/${name}-${n}.png`, fullPage: !!full });
-  await p.goto(url); await p.waitForTimeout(1300); await shot("home", true); await wide(p, `${name} home`);
-  await p.goto(url + "#/learn/js"); await p.waitForSelector(".world"); await p.waitForTimeout(500); await shot("path"); await wide(p, `${name} path`);
-  await p.goto(url + "#/learn/python/p-variables"); await p.waitForSelector(".idea"); await p.waitForTimeout(400); await shot("1idea");
-  await p.getByText("Show me the pieces").click(); await p.waitForTimeout(700); await p.locator(".piece").nth(3).click(); await p.waitForTimeout(600); await shot("2pieces"); await wide(p, `${name} pieces`);
-  await p.getByText("Let me try it").click(); await p.waitForSelector(".cm-content"); await p.getByRole("button", { name: "Run", exact: true }).click(); await p.waitForSelector(".line"); await p.waitForTimeout(300); await shot("3try");
-  ok((await p.locator(".lines").innerText()).includes("Ana"), `${name}: Python runs`);
-  await p.getByText("Ask me a question").click(); await p.waitForTimeout(400); await p.getByRole("button", { name: "blue", exact: true }).click(); await p.waitForTimeout(400); await shot("4quiz");
-  await p.getByText("Now build it yourself").click(); await p.waitForSelector(".cm-content");
-  await typeIn(p, 'city = "Rome"\nprint(citty)'); await p.getByText("Check my code").click(); await p.waitForSelector(".problem"); await p.waitForTimeout(500); await shot("5wrong"); await wide(p, `${name} task`);
-  ok((await p.locator(".problem").innerText()).includes("line 2"), `${name}: mistake shows its line`);
-  await typeIn(p, 'city = "Rome"\nprint(city)'); await p.getByText("Check my code").click(); await p.waitForSelector(".done-note"); await p.waitForTimeout(700); await shot("6right");
-  ok(await p.locator(".note").count() > 0, `${name}: first badge shows`);
-  await p.goto(url + "#/learn/css/c-flex"); await p.getByText("Show me the pieces").click(); await p.getByText("Let me try it").click(); await p.waitForTimeout(900); await shot("css"); await wide(p, `${name} css`);
-  await p.goto(url + "#/play"); await p.waitForSelector(".cm-content"); await p.waitForTimeout(700); await shot("play", true); await wide(p, `${name} play`);
+  const shot = (n) => p.screenshot({ path: `tests/shots/${name}-${n}.png` });
+  const show = async (sel) => { await p.locator(sel).first().evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - 130)); await p.waitForTimeout(1100); };
+  await p.goto(url); await p.waitForTimeout(3000); await shot("home-1"); await wide(p, `${name} home`);
+  const pin = await p.locator(".layers").evaluate((el) => [el.offsetTop, el.offsetHeight - innerHeight]);
+  for (const [n, at] of [["2", 0.02], ["3", 0.55], ["4", 1]]) { await p.evaluate((y) => scrollTo(0, y), pin[0] + pin[1] * at); await p.waitForTimeout(1300); await shot(`home-${n}`); }
+  for (const [n, sel] of [["5", ".strips"], ["6", ".pitch"], ["7", ".band[data-lang=html]"], ["8", ".band[data-lang=css]"], ["9", ".soon"]]) { await show(sel); await shot(`home-${n}`); }
+  if (o.isMobile) await p.evaluate(() => scrollTo(0, 0));
+  await p.locator(".top nav a", { hasText: "JavaScript" }).click(); await p.waitForTimeout(620); await shot("swing"); await p.waitForSelector(".chapter-list"); await p.waitForTimeout(2300); await shot("path"); await wide(p, `${name} path`);
+  if (o.isMobile) { await p.locator(".side-open").click(); await p.waitForTimeout(700); await shot("side"); }
+  await p.locator(".side a", { hasText: "Variables" }).first().click(); await p.waitForFunction(() => document.querySelector(".read h1 .sr")?.textContent === "Variables"); await p.waitForTimeout(700);
+  ok(await p.locator(".side-back").evaluate((el) => { const a = el.getBoundingClientRect(), b = el.parentElement.getBoundingClientRect(); return a.width > b.width - 2 && a.height > b.height - 2; }) && (await p.locator(".side li [aria-current]").textContent()).startsWith("Variables"), `${name}: the side list opens a lesson and marks it`);
+  await p.locator(".search input").fill("flexbox"); await p.waitForSelector(".found a"); await p.waitForTimeout(500); await shot("search"); await p.keyboard.press("Enter"); await p.waitForFunction(() => location.hash.endsWith("c-flex"));
+  ok(true, `${name}: search finds a lesson`);
+  await p.waitForTimeout(1800); await show("#try"); await shot("css"); await wide(p, `${name} css`);
+  await p.goto(url + "#/learn/python/p-variables"); await p.waitForSelector(".pieces"); await p.waitForTimeout(1500); await shot("1top"); await wide(p, `${name} lesson`);
+  await show("#pieces"); await p.locator(".piece").nth(3).click(); await p.waitForTimeout(600); await shot("2pieces");
+  await show("#try"); await p.locator("#try").getByRole("button", { name: "Run", exact: true }).click(); await p.waitForSelector("#try .line"); await p.waitForTimeout(300); await shot("3try");
+  ok((await p.locator("#try .lines").innerText()).includes("Ana"), `${name}: Python runs`);
+  await show("#quiz"); await p.getByRole("button", { name: "blue", exact: true }).click(); await p.waitForTimeout(400); await shot("4quiz");
+  await show("#task"); await typeIn(p, 'city = "Rome"\nprint(citty)', TASK); await p.getByText("Check my code").click(); await p.waitForSelector("#task .problem"); await p.waitForTimeout(500); await shot("5wrong"); await wide(p, `${name} task`);
+  ok((await p.locator("#task .problem").innerText()).includes("line 2"), `${name}: mistake shows its line`);
+  await typeIn(p, 'city = "Rome"\nprint(city)', TASK); await p.getByText("Check my code").click(); await p.waitForSelector(".done-note"); await show("#task"); await shot("6right");
+  ok(await p.locator(".notes .note").count() > 0, `${name}: first badge shows`);
+  await p.goto(url + "#/play"); await p.waitForSelector(".cm-content"); await p.waitForTimeout(900); await shot("play"); await wide(p, `${name} play`);
   await p.frameLocator("iframe").getByRole("button").click(); await p.waitForTimeout(100);
   ok((await p.frameLocator("iframe").locator("p").innerText()) === "Presses: 1", `${name}: playground page works`);
-  // Level up: 40 xp more passes 60.
   await p.evaluate(() => { const k = "codeling:progress:1", s = JSON.parse(localStorage[k]); s.done["p-print"] = { xp: 20, at: 1, alone: true }; localStorage[k] = JSON.stringify(s); });
-  await p.reload(); await p.goto(url + "#/learn/python/p-numbers"); await p.locator(".stages button").nth(4).click(); await p.waitForSelector(".cm-content");
-  await typeIn(p, "money = 50\nprice = 12\ntickets = money // price\nchange = money % price\nprint(tickets, change)"); await p.getByText("Check my code").click();
-  await p.waitForSelector(".level-up[open]"); await p.waitForTimeout(500); await shot("7level-a"); await p.waitForTimeout(1300); await shot("7level-b");
-  await p.getByText("Keep going").click(); await p.goto(url + "#/me"); await p.waitForTimeout(600); await shot("me", true); await wide(p, `${name} me`);
+  await p.reload(); await p.goto(url + "#/learn/python/p-numbers"); await p.waitForSelector("#task .cm-content");
+  await typeIn(p, "money = 50\nprice = 12\ntickets = money // price\nchange = money % price\nprint(tickets, change)", TASK); await p.getByText("Check my code").click();
+  await p.waitForSelector(".level-up[open]"); await p.waitForTimeout(1700); await shot("7level");
+  await p.getByText("Keep going").click(); await p.goto(url + "#/me"); await p.waitForTimeout(900); await shot("me"); await wide(p, `${name} me`);
   ok((await p.locator(".me-head h1").innerText()).startsWith("Level 2"), `${name}: level 2 is saved`);
   await p.context().close();
 }
@@ -67,26 +77,35 @@ async function loops() {
   ok(true, "endless Python loop is stopped, and Python works again after it");
   await p.context().close();
 }
+/** Frame times while the home page is scrolled from top to bottom, and during a page change. */
 async function frames() {
-  const p = await open({ viewport: { width: 1400, height: 900 } });
-  await p.goto(url); await p.waitForTimeout(1500);
-  const r = await p.evaluate(async () => {
-    const t = []; let on = true;
-    (function f(n) { t.push(n); if (on) requestAnimationFrame(f); })(performance.now());
-    const long = []; new PerformanceObserver((l) => long.push(...l.getEntries().map((e) => Math.round(e.duration)))).observe({ type: "longtask" });
-    const b = [...document.querySelectorAll(".hero-controls .btn")].at(-1);
-    for (let i = 0; i < 4; i++) { b.click(); await new Promise((r) => setTimeout(r, 700)); }
-    on = false;
-    const d = t.slice(1).map((x, i) => x - t[i]).slice(2).sort((a, b) => a - b);
-    return { median: d[d.length >> 1].toFixed(1), worst5: d[Math.floor(d.length * 0.95)].toFixed(1), slow: d.filter((x) => x > 25).length, frames: d.length, long };
-  });
-  console.log("hero animation, ms per frame:", JSON.stringify(r));
-  await p.context().close();
+  // With the real graphics card, as in a normal browser. The other checks draw in software.
+  const gpu = await chromium.launch({ args: ["--enable-gpu", "--use-angle=d3d11", "--ignore-gpu-blocklist"] });
+  const p = await gpu.newPage({ viewport: { width: 1400, height: 900 } });
+  await p.goto(url); await p.waitForTimeout(2500);
+  const measure = async (what, act) => {
+    await p.evaluate(() => { const w = window; w.t = []; w.on = true; (function f(n) { w.t.push(n); if (w.on) requestAnimationFrame(f); })(performance.now()); });
+    await act();
+    const r = await p.evaluate(() => { window.on = false; const d = window.t.slice(1).map((x, i) => x - window.t[i]).slice(2).sort((a, b) => a - b); return { median: d[d.length >> 1].toFixed(1), worst5: d[Math.floor(d.length * 0.95)].toFixed(1), slow: d.filter((x) => x > 25).length, longest: Math.round(d.at(-1)), slowAt: window.t.slice(3).flatMap((x, i) => (x - window.t[i + 2] > 25 ? [Math.round(x - window.t[0])] : [])).slice(0, 14), frames: d.length }; });
+    console.log(`${what}, ms per frame:`, JSON.stringify(r));
+  };
+  await p.mouse.move(700, 500);
+  await measure("scrolling the home page", async () => { for (let i = 0; i < 60; i++) { await p.mouse.wheel(0, 160); await p.waitForTimeout(60); } });
+  await measure("page change", async () => { await p.locator(".top nav a", { hasText: "Python" }).click(); await p.waitForTimeout(1900); });
+  console.log("drawn by:", await p.evaluate(() => { const g = document.createElement("canvas").getContext("webgl"); return g?.getParameter(g.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL); }));
+  await gpu.close();
 }
-await Promise.all([
+if (!process.argv.includes("--frames")) await Promise.all([
   walk("desk", { viewport: { width: 1360, height: 860 } }),
   walk("phone", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, colorScheme: "dark" }),
   loops(),
+  (async () => {
+    const p = await open({ viewport: { width: 2550, height: 1300 } });
+    await p.goto(url); await p.waitForTimeout(3000); await p.screenshot({ path: "tests/shots/big-1.png" }); await wide(p, "big home");
+    await p.goto(url + "#/learn/html/h-what"); await p.waitForSelector(".pieces"); await p.waitForTimeout(1500); await p.screenshot({ path: "tests/shots/big-2.png" }); await wide(p, "big lesson");
+    await p.emulateMedia({ reducedMotion: "reduce" }); await p.goto(url); await p.reload(); await p.waitForTimeout(900); await p.evaluate(() => scrollTo(0, document.querySelector(".layers").offsetTop)); await p.waitForTimeout(500); await p.screenshot({ path: "tests/shots/still.png" });
+    await p.context().close();
+  })(),
 ]).catch((e) => { console.log("STOPPED", e.message); process.exitCode = 1; });
 await frames();
 console.log(errors.length ? "Errors:\n" + [...new Set(errors)].join("\n") : "No browser errors");

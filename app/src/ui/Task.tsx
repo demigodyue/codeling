@@ -69,7 +69,7 @@ export function Task({ item, lang, next }: { item: Item; lang: Lang; next?: Item
           {win && all && (
             <motion.div className="done-note" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 26 }}>
               <p><strong>{win.xp ? `Everything works. You earned ${win.xp} XP.` : "Everything works."}</strong></p>
-              {next ? <a className="btn" href={`#/learn/${lang}/${next.id}`}>Next: {next.title}</a> : <a className="btn" href={`#/learn/${lang}`}>Back to the path</a>}
+              {next ? <a className="btn" href={`#/learn/${lang}/${next.id}`}>Next: {next.title}</a> : <a className="btn" href={`#/learn/${lang}`}>All lessons</a>}
             </motion.div>
           )}
         </AnimatePresence>

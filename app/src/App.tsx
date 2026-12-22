@@ -1,16 +1,34 @@
 import { Moon, Sun } from "lucide-react";
-import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { Component, lazy, type ReactNode, Suspense, useEffect, useState } from "react";
-import { type Course, type Lang, loadCourse, PATHS } from "./content";
+import { motion, MotionConfig } from "motion/react";
+import { Component, type ComponentType, lazy, type ReactNode, Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { type Course as C, type Lang, loadCourse, PATHS } from "./content";
+import { MouseDepth } from "./motion/mouse-depth";
+import { PageSwing } from "./motion/page-swing";
+import { ScrollMotion } from "./motion/scroll-motion";
+import { jumpTop } from "./motion/smooth";
 import { useRoute } from "./router";
 import { levelOf, totalXp, useProgress } from "./store";
 import { Cheers } from "./ui/Cheer";
 import { Home } from "./ui/Home";
 import { Me } from "./ui/Me";
-import { Path } from "./ui/Path";
+import { Search } from "./ui/Search";
 
-const Lesson = lazy(() => import("./ui/Lesson").then((m) => ({ default: m.Lesson })));
-const Playground = lazy(() => import("./ui/Playground").then((m) => ({ default: m.Playground })));
+/**
+ * A page that loads when needed. Once loaded it opens at once: React keeps a "loading" screen up for 300ms after
+ * showing it, even if the page arrives sooner, so an already loaded page must not go through `lazy`.
+ */
+function later<P extends object>(get: () => Promise<ComponentType<P>>) {
+  let ready: ComponentType<P> | undefined;
+  const load = () => get().then((c) => (ready = c));
+  const Lazy = lazy(() => load().then((c) => ({ default: c })));
+  const Page = (props: P) => {
+    const [Now] = useState(() => ready ?? (Lazy as unknown as ComponentType<P>));
+    return <Now {...props} />;
+  };
+  return [Page, load] as const;
+}
+const [Learn, getLearn] = later(() => import("./ui/Learn").then((m) => m.Learn));
+const [Playground, getPlay] = later(() => import("./ui/Playground").then((m) => m.Playground));
 
 class Catch extends Component<{ children: ReactNode }, { bad: boolean }> {
   state = { bad: false };
@@ -25,8 +43,8 @@ class Catch extends Component<{ children: ReactNode }, { bad: boolean }> {
 
 const Lost = () => <main className="lost"><h1>There is nothing here</h1><p>The link may be old, or have a small mistake in it.</p><a className="btn big" href="#/">Go to the start</a></main>;
 
-function Learn({ lang, id }: { lang: Lang; id?: string }) {
-  const [course, setCourse] = useState<Course>();
+function Course({ lang, id }: { lang: Lang; id?: string }) {
+  const [course, setCourse] = useState<C>();
   const [bad, setBad] = useState(false);
   const [again, setAgain] = useState(0);
   useEffect(() => {
@@ -37,9 +55,9 @@ function Learn({ lang, id }: { lang: Lang; id?: string }) {
   }, [lang, again]);
   if (bad) return <main className="lost"><h1>The lessons didn't load</h1><p>Check your internet connection, then try again.</p><button className="btn big" onClick={() => setAgain(again + 1)}>Try again</button></main>;
   if (!course) return <main className="lost" aria-busy="true"><p>Opening the lessons...</p></main>;
-  if (!id) return <Path course={course} />;
+  if (!id) return <Learn course={course} />;
   const item = course.items.find((i) => i.id === id);
-  return item ? <Lesson course={course} item={item} /> : <Lost />;
+  return item ? <Learn course={course} item={item} /> : <Lost />;
 }
 
 function Theme() {
@@ -62,40 +80,60 @@ export function App() {
   const [page, lang, id] = useRoute();
   const p = useProgress();
   const l = levelOf(totalXp(p));
-  const key = [page, lang, id].join("/");
   const path = PATHS.find((x) => x.id === lang);
-  useEffect(() => void scrollTo(0, 0), [key]);
+  // Lessons of one language share a page, so the side list keeps its place.
+  const place = page === "learn" ? `learn/${lang}` : page;
+  useLayoutEffect(jumpTop, [page, lang, id]);
+  useEffect(() => {
+    // Get the other pages ready while nothing else is happening, so opening them doesn't have to wait.
+    const t = setTimeout(() => void Promise.all([getLearn(), getPlay()]).catch(() => {}), 1200);
+    const point = (e: Event) => {
+      const to = (e.target as Element).closest?.("a")?.getAttribute("href")?.match(/^#\/learn\/(\w+)/)?.[1];
+      const next = PATHS.find((x) => x.id === to);
+      if (next) loadCourse(next.id).catch(() => {});
+    };
+    addEventListener("pointerover", point, { passive: true });
+    return () => (clearTimeout(t), removeEventListener("pointerover", point));
+  }, []);
+  useEffect(() => {
+    // On phones the strip is wider than the screen: bring the current page into view.
+    const strip = document.querySelector<HTMLElement>(".top nav");
+    const on = strip?.querySelector<HTMLElement>("[aria-current]");
+    if (strip && on) strip.scrollTo({ left: on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+  }, [place]);
   useEffect(() => {
     const name = page === "learn" ? path?.name : page === "play" ? "Playground" : page === "me" ? "My progress" : undefined;
     document.title = name ? `${name} | Codeling` : "Codeling: learn to code from zero";
   }, [page, path]);
-  const links = [["", "Learn", !page || page === "learn"], ["play", "Playground", page === "play"], ["me", "Progress", page === "me"]] as const;
+  const links = [...PATHS.map((x) => [`learn/${x.id}`, x.name] as const), ["play", "Playground"] as const, ["me", "Progress"] as const];
   return (
     <MotionConfig reducedMotion="user">
       <a className="skip" href="#content" onClick={(e) => { e.preventDefault(); document.querySelector<HTMLElement>("#content")?.focus(); }}>Skip to the page</a>
       <header className="top">
-        <a className="logo" href="#/"><svg viewBox="0 0 34 24" aria-hidden="true"><path className="logo-a" d="M1 4h12v14H1z" /><path className="logo-b" d="M17 4h16v6H17zM17 13h9v5h-9z" /></svg>Codeling</a>
+        <div className="top-row">
+          <a className="logo" href="#/"><svg viewBox="0 0 34 24" aria-hidden="true"><path className="logo-a" d="M1 4h12v14H1z" /><path className="logo-b" d="M17 4h16v6H17zM17 13h9v5h-9z" /></svg>Codeling</a>
+          <Search />
+          <a className="chip" href="#/me" aria-label={`Level ${l.level}, ${l.into} of ${l.need} XP`}>
+            <strong key={l.level}>{l.level}</strong>
+            <span className="bar" aria-hidden="true"><motion.i initial={false} animate={{ scaleX: l.into / l.need }} transition={{ type: "spring", stiffness: 90, damping: 18 }} /></span>
+          </a>
+          <Theme />
+        </div>
         <nav aria-label="Main menu">
-          {links.map(([to, name, on]) => (
-            <a key={to} href={`#/${to}`} aria-current={on ? "page" : undefined}>{on && <motion.span layoutId="nav" className="nav-back" transition={{ type: "spring", stiffness: 480, damping: 38 }} />}<span>{name}</span></a>
+          {links.map(([to, name]) => (
+            <a key={to} href={`#/${to}`} aria-current={to === place ? "page" : undefined}>{to === place && <motion.span layoutId="nav" className="nav-back" transition={{ type: "spring", stiffness: 480, damping: 38 }} />}<span>{name}</span></a>
           ))}
         </nav>
-        <a className="chip" href="#/me" aria-label={`Level ${l.level}, ${l.into} of ${l.need} XP`}>
-          <strong key={l.level}>{l.level}</strong>
-          <span className="bar" aria-hidden="true"><motion.i initial={false} animate={{ scaleX: l.into / l.need }} transition={{ type: "spring", stiffness: 90, damping: 18 }} /></span>
-        </a>
-        <Theme />
       </header>
       <div id="content" tabIndex={-1}>
-        <Catch key={key}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={key} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.09 } }} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
-              <Suspense fallback={<main className="lost" aria-busy="true"><p>Opening...</p></main>}>{!page ? <Home /> : page === "learn" && path ? <Learn lang={path.id} id={id} /> : page === "play" ? <Playground /> : page === "me" ? <Me /> : <Lost />}</Suspense>
-            </motion.div>
-          </AnimatePresence>
+        <Catch key={place}>
+          <Suspense fallback={<main className="lost" aria-busy="true"><p>Opening...</p></main>}>{!page ? <Home /> : page === "learn" && path ? <Course lang={path.id} id={id} /> : page === "play" ? <Playground /> : page === "me" ? <Me /> : <Lost />}</Suspense>
         </Catch>
       </div>
       <Cheers />
+      <PageSwing />
+      <ScrollMotion />
+      <MouseDepth />
     </MotionConfig>
   );
 }

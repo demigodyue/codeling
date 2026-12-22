@@ -24,11 +24,10 @@ await p.evaluate(() => navigator.serviceWorker.ready);
 const python = async () => {
   await p.goto("http://localhost:5197/code%20website/site/index.html#/learn/python/p-print");
   await p.reload();
-  await p.locator(".stages button").nth(2).click();
-  await p.waitForSelector(".cm-content");
-  await p.getByRole("button", { name: "Run", exact: true }).click();
+  await p.waitForSelector("#try .cm-content");
+  await p.locator("#try").getByRole("button", { name: "Run", exact: true }).click();
   await p.waitForSelector(".line", { timeout: 25000 });
-  return (await p.locator(".lines").innerText()).includes("Hello, world!");
+  return (await p.locator("#try .lines").innerText()).includes("Hello, world!");
 };
 console.log("from a sub-folder:", await python());
 await c.setOffline(true);

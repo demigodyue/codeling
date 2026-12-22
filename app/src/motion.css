@@ -1,0 +1,392 @@
+/* Movement. The curves, times and distances are copied from Sizzle Atlas (cooking/world-plate/app/globals.css). */
+:root {
+  --ease-slush: cubic-bezier(0.65, 0.05, 0, 1);
+  --ease-slush-bounce: linear(
+    0,
+    0.5737 7.6%,
+    0.8382 11.87%,
+    0.9463 14.19%,
+    1.0292 16.54%,
+    1.0886 18.97%,
+    1.1258 21.53%,
+    1.137 22.97%,
+    1.1424 24.48%,
+    1.1423 26.1%,
+    1.1366 27.86%,
+    1.1165 31.01%,
+    1.0507 38.62%,
+    1.0219 42.57%,
+    0.9995 46.99%,
+    0.9872 51.63%,
+    0.9842 58.77%,
+    1.0011 81.26%,
+    1
+  );
+  --ease-color: cubic-bezier(0.216, 0.62, 0.356, 1);
+  --ease-menu-line: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --duration-default: 0.75s;
+  --duration-medium: 0.85s;
+  --duration-fade: 0.15s;
+  --load-start: 0s;
+  --load-delay: 0.1s;
+}
+/* After a page change the new page's own entrance waits until the page has landed, so the two never compete. */
+:root[data-load="swing"] { --load-start: 0.95s; --load-delay: 1s; }
+
+/* Title characters: x -0.25em → 0 with autoAlpha (data-anim-hero / data-anim-slant). */
+@keyframes wp-char-in {
+  from {
+    opacity: 0.01;
+    transform: translateX(-0.25em);
+  }
+}
+/* data-load-stagger: y 3em → 0. */
+@keyframes wp-load-rise {
+  from {
+    opacity: 0.01;
+    transform: translateY(3em);
+  }
+}
+/* data-home-sub-el: y 2em → 0. */
+@keyframes wp-sub-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2em);
+  }
+}
+/* The hero's lottie stickers: scale 0.2, rotate -90° → rest. */
+@keyframes wp-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-90deg);
+  }
+}
+/* #navContainer drops from y -300%. */
+@keyframes wp-nav-in {
+  from {
+    transform: translateY(-300%);
+  }
+}
+/* Home logo letters roll up one slice at a time. */
+@keyframes wp-roll-up {
+  to {
+    transform: translateY(-100%);
+  }
+}
+/* data-card-reveal: cards fly in from the right and from in front of the screen. */
+@keyframes wp-card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(5em, 0, 20em) rotateY(-30deg) scale(0.75);
+  }
+}
+/* data-heading-reveal: each line tips in around its own vertical axis. */
+@keyframes wp-line-in {
+  from {
+    opacity: 0;
+    transform: translateZ(5em) rotateY(-45deg);
+  }
+}
+/* initHomeVideoIntro: the showcase rises 40% and grows from 0.75. */
+@keyframes wp-intro-in {
+  from {
+    opacity: 0;
+    transform: translateY(40%) scale(0.75);
+  }
+}
+@keyframes wp-float-bob {
+  from {
+    transform: translate3d(0, calc(var(--float-y, 14px) * -1), 0) rotate(calc(var(--float-r, 4deg) * -1));
+  }
+  to {
+    transform: translate3d(0, var(--float-y, 14px), 0) rotate(var(--float-r, 4deg));
+  }
+}
+@keyframes wp-hero-exit {
+  to {
+    transform: translateY(-14vh) scale(0.84);
+    opacity: 0;
+  }
+}
+@keyframes wp-hero-fan {
+  to {
+    translate: 0 calc((var(--li) - 3.5) * -2.6vh);
+    rotate: calc((var(--li) - 3.5) * 5deg);
+  }
+}
+/* [data-anim-hero] title: characters slide in from the last one back (stagger 0.015s, from "end"). */
+.chars .char {
+  display: inline-block;
+  padding: 0 0.1em;
+  margin: 0 -0.1em;
+}
+.load-chars .char {
+  animation: wp-char-in 0.65s var(--ease-slush-bounce) both;
+  animation-delay: calc(var(--load-delay) + var(--ci, 0) * 15ms);
+}
+/* [data-load-stagger]: 0.5s after the title, 0.1s apart. */
+.load-stagger {
+  animation: wp-load-rise 1s var(--ease-slush-bounce) both;
+  animation-delay: calc(var(--load-delay) + 0.5s + var(--i, 0) * 0.1s);
+}
+/* [data-hero-fade] */
+.load-fade {
+  animation: wp-load-in 0.525s var(--ease-slush-bounce) both;
+  animation-delay: calc(var(--load-delay) + 0.5s);
+}
+/* Lottie stickers: random order (--r), 0.1s apart. */
+.load-pop {
+  animation: wp-pop 1s var(--ease-slush-bounce) both;
+  animation-delay: calc(var(--load-delay) + 0.5s + var(--r, 0) * 0.1s);
+}
+/* [data-home-sub-el]: the home tagline lines, 1.5s in, 0.3s apart. */
+.home-sub {
+  display: block;
+  animation: wp-sub-rise 1s var(--ease-slush-bounce) both;
+  animation-delay: calc(var(--load-start) + 1.5s + var(--i, 0) * 0.3s);
+}
+
+/* Home wordmark (.home-logo-letter-list): each letter column holds five stacked copies — the full glyph
+   plus slices cut to its bottom 30/22/15/5% — over a clean copy waiting below. The copies leave upward
+   0.15s apart, trailing slices, while the clean copy rises into place from 0.5s. Letters start 0.05s apart. */
+.roll {
+  position: relative;
+  display: inline-block;
+  overflow-x: visible; /* glyphs may overhang their advance; only the roll needs clipping */
+  overflow-y: clip;
+  vertical-align: top;
+  margin-block: -0.12em -0.24em;
+}
+.roll__el {
+  position: relative;
+  display: block;
+}
+.roll__el--next {
+  position: absolute;
+  inset: 100% 0 auto 0;
+  animation: wp-roll-up 1.25s var(--ease-slush) both;
+  animation-delay: calc(var(--load-start) + var(--li, 0) * 50ms + 0.5s);
+}
+.roll__copy {
+  display: block;
+  padding-block: 0.12em 0.24em;
+  animation: wp-roll-up 1.25s var(--ease-slush) both;
+  animation-delay: calc(var(--load-start) + var(--li, 0) * 50ms + var(--ci, 0) * 150ms);
+}
+.roll__el--next .roll__copy {
+  animation: none;
+}
+.roll__copy:nth-child(n + 2) {
+  position: absolute;
+  inset: 0;
+}
+.roll__copy:nth-child(2) {
+  clip-path: inset(70% 0 0 0);
+}
+.roll__copy:nth-child(3) {
+  clip-path: inset(78% 0 0 0);
+}
+.roll__copy:nth-child(4) {
+  clip-path: inset(85% 0 0 0);
+}
+.roll__copy:nth-child(5) {
+  clip-path: inset(95% 0 0 0);
+}
+
+/* ---------- Scroll reveals (ScrollTrigger "top 80%", once) ----------
+   ScrollMotion sets data-in when the element's top crosses 80% of the viewport (data-reveal-at overrides).
+   Until then the animations sit paused on their first frame. Only with JS: without it they just play. */
+[data-reveal="slant"] .char {
+  animation: wp-char-in 0.65s var(--ease-slush-bounce) both;
+  animation-delay: calc(var(--ci, 0) * 15ms);
+}
+[data-reveal="cards"] {
+  perspective: 1000px;
+}
+/* stagger { amount: 0.2 } — the whole row spreads over 0.2s. */
+[data-reveal="cards"] > .reveal-card {
+  animation: wp-card-in 0.85s var(--ease-slush-bounce) both;
+  animation-delay: calc(var(--i, 0) * 0.2s / max(var(--n, 2) - 1, 1));
+}
+/* Lines tip in 0.15s apart. Every word rotates about its line's axis (--ox, measured by HeadingReveal),
+   which renders exactly like rotating the whole line. */
+[data-reveal="lines"] {
+  position: relative;
+  perspective: 1000px;
+}
+[data-reveal="lines"] > .word {
+  display: inline-block;
+  transform-origin: var(--ox, 50%) 50%;
+  animation: wp-line-in 0.85s var(--ease-slush-bounce) both;
+  animation-delay: calc(var(--line, 0) * 0.15s);
+}
+[data-reveal="intro"] {
+  animation: wp-intro-in 1.2s var(--ease-slush-bounce) both;
+}
+
+@media (scripting: enabled) {
+  [data-reveal]:not([data-in]) :is(.char, .reveal-card, .word),
+  [data-reveal="intro"]:not([data-in]) {
+    animation-play-state: paused;
+  }
+}
+
+
+.btn-flip {
+  --flip-accent: var(--coral);
+  --flip-accent-ink: #0d1f4a;
+  position: relative;
+  display: inline-flex;
+  border-radius: 10px;
+    font-weight: 500;
+  transition: transform 0.5s var(--ease-slush-bounce);
+}
+.btn-flip:active {
+  transform: scale(0.955);
+}
+.btn-flip[data-accent="yellow"] {
+  --flip-accent: var(--yellow);
+}
+.btn-flip[data-accent="mint"] {
+  --flip-accent: var(--mint);
+}
+.btn-flip__inner {
+  display: grid;
+  width: 100%;
+  perspective: 500px;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.btn-flip__front {
+  display: grid;
+  grid-area: 1 / 1;
+  transition:
+    translate var(--duration-medium) var(--ease-slush-bounce),
+    rotate var(--duration-default) var(--ease-slush-bounce),
+    opacity var(--duration-fade) ease-out;
+}
+.btn-flip__bg {
+  grid-area: 1 / 1;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  background-color: var(--ink);
+  transition:
+    background-color 0.2s var(--ease-color),
+    border-color 0.2s var(--ease-color);
+}
+.btn-flip__text,
+.btn-flip__label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1.0625rem;
+  white-space: nowrap;
+}
+.btn-flip__text {
+  grid-area: 1 / 1;
+  color: var(--sheet);
+  transition:
+    translate var(--duration-default) var(--ease-slush-bounce),
+    color 0.2s var(--ease-color);
+}
+.btn-flip__back {
+  display: flex;
+  grid-area: 1 / 1;
+  place-self: center;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% - 1px);
+  height: calc(100% - 1px);
+  border: 1px solid #0d1f4a;
+  border-radius: 10px;
+  background-color: var(--flip-accent);
+  color: var(--flip-accent-ink);
+  opacity: 0;
+  translate: 0 2em -6em;
+  rotate: 1 0 0 -90deg;
+  transition:
+    translate var(--duration-medium) var(--ease-slush-bounce),
+    rotate var(--duration-default) var(--ease-slush-bounce),
+    opacity 0.15s ease-out;
+}
+.btn-flip__label {
+  translate: 0 0.75em 0;
+  transition: translate var(--duration-default) var(--ease-slush-bounce);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn-flip:is(:hover, :focus-visible) .btn-flip__front {
+    translate: 0 -2em -6em;
+    rotate: 1 0 0 85deg;
+    opacity: 0;
+  }
+  .btn-flip:is(:hover, :focus-visible) .btn-flip__text {
+    translate: 0 -0.75em 0;
+  }
+  .btn-flip:is(:hover, :focus-visible) .btn-flip__back {
+    transition:
+      translate var(--duration-medium) var(--ease-slush-bounce),
+      rotate var(--duration-default) var(--ease-slush-bounce),
+      opacity 0.075s ease-out;
+    rotate: 1 0 0 0deg;
+    translate: 0 0 0;
+    opacity: 1;
+  }
+  .btn-flip:is(:hover, :focus-visible) .btn-flip__label {
+    translate: 0 0 0;
+    transition-delay: 0.012s;
+  }
+}
+
+.marquee {
+  position: relative;
+  overflow: hidden;
+}
+.marquee__scroll {
+  display: flex;
+  width: 120%;
+  margin-left: -10%;
+  will-change: transform;
+}
+.marquee__collection {
+  display: flex;
+  flex: none;
+  will-change: transform;
+}
+
+
+.char-word { display: inline-block; white-space: nowrap; }
+.btn-flip { color: inherit; font-weight: 700; text-decoration: none; }
+.btn-flip[data-accent="coral"] { --flip-accent: var(--coral); }
+.btn-flip[data-accent="sky"] { --flip-accent: var(--sky); }
+.btn-flip__text, .btn-flip__label { min-height: 3.1rem; padding-inline: 1.4rem; }
+.btn-flip--quiet .btn-flip__bg { background: var(--paper); border-color: var(--ink); }
+.btn-flip--quiet .btn-flip__text { color: var(--ink); }
+
+/* Page transition. PageSwing drives these layers. */
+::view-transition { pointer-events: none; background-color: var(--room); }
+::view-transition-group(root) { animation: none; z-index: 1; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; clip-path: inset(0 round 2rem); }
+::view-transition-new(root) { z-index: 2; }
+::view-transition-group(panel-0), ::view-transition-group(panel-1), ::view-transition-group(panel-2) { animation: none; z-index: 0; }
+::view-transition-new(panel-0), ::view-transition-new(panel-1), ::view-transition-new(panel-2) { animation: none; }
+::view-transition-group(site-header) { animation: none; z-index: 100; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+.swing-panel { display: none; position: fixed; inset: 0; z-index: -1; width: 100vw; height: 100vh; border-radius: 2rem; place-items: center; font: var(--display); font-size: 46vh; color: #0d1f4a; pointer-events: none; }
+:root[data-swing-panels] .swing-panel { display: grid; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .hero-scroll { view-timeline: --hero block; }
+    .hero-exit { animation: wp-hero-exit linear both; animation-timeline: --hero; animation-range: exit 0% exit 75%; }
+    .hero-fan .roll { animation: wp-hero-fan linear both; animation-timeline: --hero; animation-range: exit 0% exit 90%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 1ms !important; transition-delay: 0s !important; animation: none !important; scroll-behavior: auto !important; }
+  .roll__copy:nth-child(n + 2), .roll__el--next { display: none; }
+}

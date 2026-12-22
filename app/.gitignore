@@ -1,0 +1,4 @@
+node_modules
+public/python
+tests/shots
+*.log

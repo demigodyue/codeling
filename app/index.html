@@ -2,6 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- source-only: this file can't run by itself, so go to the built site. Vite removes this block. -->
+    <script>location.replace("../site/index.html" + location.hash);</script>
+    <!-- /source-only -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Codeling: learn to code from zero</title>
     <meta name="description" content="Learn HTML, CSS, JavaScript and Python in plain words. Every piece of code is taken apart and explained, then you build it yourself." />

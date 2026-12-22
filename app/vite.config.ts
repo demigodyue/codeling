@@ -4,7 +4,14 @@ import { defineConfig } from "vite";
 // Relative base: the build works from any folder (Live Server, AWS Amplify, GitHub Pages).
 export default defineConfig({
   base: "./",
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      // index.html sends people who open it with Live Server to the built site. Vite itself must not do that.
+      name: "source-only",
+      transformIndexHtml: { order: "pre", handler: (html) => html.replace(/<!-- source-only[\s\S]*?<!-- \/source-only -->\s*/, "") },
+    },
+  ],
   worker: { format: "es" },
   build: { outDir: "../site", emptyOutDir: true, target: "es2022", chunkSizeWarningLimit: 700 },
 });

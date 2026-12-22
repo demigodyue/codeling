@@ -17,6 +17,9 @@ const c = await b.newContext();
 const p = await c.newPage();
 await p.goto("http://localhost:5197/code%20website/");
 await p.waitForSelector(".hero");
+await p.goto("http://localhost:5197/code%20website/app/index.html");
+await p.waitForSelector(".hero", { timeout: 10000 });
+console.log("opening app/index.html goes to the site:", p.url().includes("/site/"));
 await p.evaluate(() => navigator.serviceWorker.ready);
 const python = async () => {
   await p.goto("http://localhost:5197/code%20website/site/index.html#/learn/python/p-print");

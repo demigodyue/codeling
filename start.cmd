@@ -1,5 +1,5 @@
 @echo off
-rem Starts Codeling and opens it in your browser. Close this window to stop it.
+rem Starts Codeling and opens it in your browser. Press Ctrl+C in this window to stop it.
 cd /d "%~dp0"
 if not defined PORT set PORT=8080
 start "" /b powershell -NoProfile -Command "while (1) { try { Invoke-WebRequest -UseBasicParsing http://localhost:%PORT%/healthz | Out-Null; Start-Process http://localhost:%PORT%; break } catch { Start-Sleep 2 } }"

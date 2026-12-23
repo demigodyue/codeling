@@ -11,6 +11,8 @@ concurrency:
 
 jobs:
   check:
+    # Started by hand from another branch, it would publish something unfinished.
+    if: github.ref_name == 'release' || github.ref_name == 'main'
     uses: ./.github/workflows/ci.yml
 
   images:

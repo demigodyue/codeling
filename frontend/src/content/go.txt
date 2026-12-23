@@ -1,0 +1,1796 @@
+=== world | First steps | Your first program and the basic types
+=== lesson | go-hello | Say hello | Go is small, fast and tidy.
+@like
+A toolbox with only ten tools, but every one of them is good. You learn it in a week and use it for years.
+@teach
+Go was made at Google, for servers that must do a lot at once. Docker, which this website uses, is written in Go.
+
+Every file starts with `package`. A program that you can run is always `package main`, and it starts in `func main()`.
+
+`fmt` is the toolbox for showing text. `fmt.Println` shows a line. There are no semicolons.
+@code
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Hello, world!")
+	fmt.Println("I am", "Go")
+	fmt.Println(3 + 4)
+}
+@parts
+package main :: Says: this is a program you can run.
+import "fmt" :: Brings in the toolbox for showing text.
+func main() { :: The program starts here. The { must be on the same line.
+fmt.Println("Hello, world!") :: Shows a line of text.
+"I am", "Go" :: Two things. Println puts a space in between.
+@play
+Take away the line with `import`. Then put it back, and import `"os"` as well without using it.
+@quiz
+Where does a Go program start?
+* In func main
+- At package main
+- In fmt
+? The lines above it only prepare things.
+@do
+Show two lines: `I speak Go` and then your name.
+@start
+package main
+
+import "fmt"
+
+func main() {
+
+}
+@hint
+`fmt.Println("I speak Go")`
+@answer
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("I speak Go")
+	fmt.Println("Sam")
+}
+@check
+$lines[0] === "I speak Go" :: The first line is `I speak Go`
+$lines.length >= 2 && $lines[1].length > 0 :: Your name is on the second line
+=== lesson | go-variables | Variables | := makes a box and puts something in.
+@like
+You put a thing in a new box and write the label at the same moment.
+@teach
+`age := 30` makes a new variable. Go looks at the value and picks the type. Later you change it with a normal `=`.
+
+The long way is `var age int = 30`. You need `var` when there is no value yet. Then it starts at zero, and text starts empty.
+
+Go is strict: a variable that you never use is a **mistake**. That keeps your code clean.
+
+`fmt.Printf` has gaps: `%s` for text, `%d` for whole numbers, `%.2f` for numbers with a dot, and `%v` for anything.
+@code
+package main
+
+import "fmt"
+
+func main() {
+	name := "Ana"
+	age := 30
+	height := 1.68
+	var points int
+	age = age + 1
+	points += 5
+	fmt.Println(name, age, points)
+	fmt.Printf("%s is %d and %.2f m tall\n", name, age, height)
+}
+@parts
+name := "Ana" :: Makes a new variable, and Go sees that it is text.
+var points int :: No value yet, so it starts at 0.
+age = age + 1 :: Changes it. Now there is no colon.
+"%s is %d and %.2f m tall\n" :: Text with three gaps.
+name, age, height :: The values for the gaps, in order.
+@play
+Add the line `city := "Rome"` and don't use it.
+@quiz
+What is the difference between := and =?
+* := makes a new variable, = changes one
+- There is none
+- := is only for text
+? Use := the first time and = after that.
+@do
+Make `city` with a text and `people` with a whole number. Use `Printf` to show a line like `Oslo has 700000 people`.
+@start
+package main
+
+import "fmt"
+
+func main() {
+
+}
+@hint
+`fmt.Printf("%s has %d people\n", city, people)`
+@answer
+package main
+
+import "fmt"
+
+func main() {
+	city := "Oslo"
+	people := 700000
+	fmt.Printf("%s has %d people\n", city, people)
+}
+@check
+/city(:=|string=|=")/.test($flat) && /people(:=|int=|=\d)/.test($flat) :: Make `city` and `people`
+$src.includes("Printf") && $src.includes("%s") && $src.includes("%d") :: Use `Printf` with `%s` and `%d`
+/^\S.* has \d+ people$/.test($out) :: Show `... has ... people`
+=== lesson | go-numbers | Numbers | Go never mixes two kinds of numbers by itself.
+@like
+Apples and litres of milk. You can't add them just like that. You first have to say what you mean.
+@teach
+`int` is for whole numbers and `float64` for numbers with a dot.
+
+Two ints give an int: `7 / 2` is 3. And `%` gives what is left over.
+
+Go doesn't mix types. To divide exactly, turn both into `float64` first: `float64(a) / float64(b)`. The toolbox `math` has `Sqrt`, `Round` and more.
+@code
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func main() {
+	apples := 7
+	people := 2
+	fmt.Println(apples/people, "each,", apples%people, "left")
+	fmt.Println(float64(apples) / float64(people))
+	fmt.Println(math.Sqrt(81), math.Round(2.6))
+	fmt.Println(max(4, 9, 2))
+}
+@parts
+import ( :: Several toolboxes go between round brackets.
+apples/people :: Two whole numbers, so the answer is 3.
+apples%people :: What is left over: 1.
+float64(apples) :: Turns 7 into 7.0.
+math.Sqrt(81) :: The square root.
+max(4, 9, 2) :: The biggest one. This tool needs no import.
+@play
+Write `fmt.Println(apples / 2.5)` and read the note.
+@quiz
+What does Go do with 1 + x, when x is a float64?
+* It works, because a plain 1 fits every kind of number
+- It gives an error
+- It rounds x
+? Only a variable with another type causes trouble. A number you type is flexible.
+@do
+Three tests gave 7, 8 and 8 points. Show the average with exactly two places after the dot: `7.67`.
+@start
+package main
+
+import "fmt"
+
+func main() {
+	sum := 7 + 8 + 8
+	count := 3
+
+}
+@hint
+Turn both into `float64` before you divide.
+@hint
+`fmt.Printf("%.2f\n", float64(sum)/float64(count))`
+@answer
+package main
+
+import "fmt"
+
+func main() {
+	sum := 7 + 8 + 8
+	count := 3
+	fmt.Printf("%.2f\n", float64(sum)/float64(count))
+}
+@check
+$src.includes("float64(") :: Turn the numbers into `float64`
+$out === "7.67" :: Show `7.67`
+!$src.includes("7.67") :: Work it out, don't write the answer down
+=== lesson | go-if | Decisions | if and switch, without round brackets.
+@like
+At the crossing you look at the sign, and take one road.
+@teach
+Go leaves out the round brackets: `if age >= 18 {`. The curly brackets are always needed.
+
+`&&` means "and", `||` means "or", `!` means "not", and `==` compares.
+
+A `switch` goes through its cases from top to bottom and takes the first one that fits. It stops there by itself. Without a value behind `switch`, every case is its own question.
+@code
+package main
+
+import "fmt"
+
+func main() {
+	age := 16
+	if age >= 18 {
+		fmt.Println("Adult")
+	} else if age >= 13 {
+		fmt.Println("Teenager")
+	} else {
+		fmt.Println("Child")
+	}
+
+	day := "sun"
+	switch day {
+	case "sat", "sun":
+		fmt.Println("Weekend")
+	default:
+		fmt.Println("Work")
+	}
+
+	switch {
+	case age%2 == 0:
+		fmt.Println("even")
+	default:
+		fmt.Println("odd")
+	}
+}
+@parts
+if age >= 18 { :: No round brackets, but the { must stand on this line.
+} else if age >= 13 { :: else goes on the same line as the }.
+switch day { :: Compares day with every case.
+case "sat", "sun": :: Fits for both.
+default: :: Everything else.
+switch { :: Without a value: each case asks its own question.
+@play
+Put the `{` of the first `if` on the next line. Go doesn't accept it.
+@quiz
+What happens in Go after a case that fits?
+* The switch is finished
+- The next case also runs
+- You must write break
+? In many other languages you need break. In Go you don't.
+@do
+Set `hour` to 9. Show `Good morning` before 12, `Good afternoon` before 18, and else `Good evening`.
+@start
+package main
+
+import "fmt"
+
+func main() {
+	hour := 9
+
+}
+@hint
+Begin with `if hour < 12 {`, or use a `switch` without a value.
+@answer
+package main
+
+import "fmt"
+
+func main() {
+	hour := 9
+	switch {
+	case hour < 12:
+		fmt.Println("Good morning")
+	case hour < 18:
+		fmt.Println("Good afternoon")
+	default:
+		fmt.Println("Good evening")
+	}
+}
+@check
+$out === "Good morning" :: At 9 it says `Good morning`
+$src.includes("Good afternoon") && $src.includes("Good evening") :: Write the other two answers as well
+/<12|<=11/.test($flat) && /<18|<=17/.test($flat) :: Check for 12 and for 18
+=== mix | go-m1 | The times table | A loop, and an answer from the user.
+@do
+Go has only one kind of loop: `for`. It can count (`for i := 1; i <= 3; i++`), go on while something is true (`for n > 5`), or run a number of times (`for i := range 3`, which gives 0, 1, 2).
+
+`fmt.Scan(&n)` reads a number from the input into `n`.
+
+Read a number and show its times table from 1 to 5, like `3 x 1 = 3`.
+@stdin
+3
+@start
+package main
+
+import "fmt"
+
+func main() {
+	var n int
+	fmt.Scan(&n)
+
+}
+@hint
+`for i := 1; i <= 5; i++ {`
+@hint
+`fmt.Println(n, "x", i, "=", n*i)`
+@answer
+package main
+
+import "fmt"
+
+func main() {
+	var n int
+	fmt.Scan(&n)
+	for i := 1; i <= 5; i++ {
+		fmt.Println(n, "x", i, "=", n*i)
+	}
+}
+@check
+/\bfor\b/.test($src) :: Use a loop
+$lines[0] === "3 x 1 = 3" && $lines[4] === "3 x 5 = 15" :: Show the table of 3
+$lines.length === 5 :: Show exactly five lines
+$lines[4] === "12 x 5 = 60" :: It works for 12 too :: 12
+=== world | Lists, maps and functions | Do more with less code
+=== lesson | go-slices | Slices | A list that can grow.
+@like
+A string of beads. You can hang on one more, or cut out a piece.
+@teach
+A list in Go is called a **slice**. `[]int{7, 9, 4}` is a slice with three whole numbers.
+
+`append` gives you a slice with one more item. Always put the result back: `list = append(list, 5)`.
+
+`len(list)` counts. `list[0]` is the first, and `list[1:3]` cuts out number 1 up to, but not including, number 3.
+
+`for i, v := range list` visits every item with its number. If you don't need the number, write `_` in its place.
+@code
+package main
+
+import "fmt"
+
+func main() {
+	scores := []int{7, 9, 4}
+	scores = append(scores, 10)
+	fmt.Println(len(scores), scores[0], scores[1:3])
+
+	sum := 0
+	for _, s := range scores {
+		sum += s
+	}
+	fmt.Println("Sum:", sum)
+
+	for i, name := range []string{"Ana", "Ben"} {
+		fmt.Println(i+1, name)
+	}
+}
+@parts
+[]int{7, 9, 4} :: A slice of whole numbers.
+scores = append(scores, 10) :: Adds one, and puts the new slice back.
+scores[1:3] :: Items 1 and 2. The 3 isn't included.
+for _, s := range scores { :: Every item. The _ throws the number away.
+for i, name := range :: Here we use the number as well.
+@play
+Ask for `scores[9]` and read the note.
+@quiz
+What does append(list, 5) do on its own, without list = ?
+* Go shows a mistake, because the result isn't used
+- It adds 5 to list
+- It removes 5
+? append gives back the new slice. You have to keep it.
+@do
+Make a new slice `short` with all words of at most 4 letters. Show it with `fmt.Println(short)`, and then how many there are.
+@start
+package main
+
+import "fmt"
+
+func main() {
+	words := []string{"sun", "planet", "moon", "comet", "star"}
+
+}
+@hint
+Start with an empty one: `var short []string` or `short := []string{}`.
+@hint
+`if len(w) <= 4 { short = append(short, w) }`
+@answer
+package main
+
+import "fmt"
+
+func main() {
+	words := []string{"sun", "planet", "moon", "comet", "star"}
+	short := []string{}
+	for _, w := range words {
+		if len(w) <= 4 {
+			short = append(short, w)
+		}
+	}
+	fmt.Println(short)
+	fmt.Println(len(short))
+}
+@check
+$src.includes("append(") && $src.includes("range") :: Use `range` and `append`
+$lines[0] === "[sun moon star]" :: Show `[sun moon star]`
+$lines[1] === "3" :: Then show 3
+=== lesson | go-functions | Functions | A function can give back more than one answer.
+@like
+You ask in a shop: "How much is it, and do you have it?" You get two answers at once.
+@teach
+You write `func add(a int, b int) int`. The type stands **behind** the name, and the type of the answer comes last.
+
+A function can give back two things: `func divide(a, b int) (int, int)`. You catch both: `q, r := divide(7, 2)`.
+
+This is how Go handles things that can go wrong. You will see it in almost every Go program.
+@code
+package main
+
+import "fmt"
+
+func area(width, height int) int {
+	return width * height
+}
+
+func divide(a, b int) (int, int) {
+	return a / b, a % b
+}
+
+func main() {
+	fmt.Println(area(3, 4))
+	q, r := divide(17, 5)
+	fmt.Println(q, "left", r)
+	_, rest := divide(20, 6)
+	fmt.Println(rest)
+}
+@parts
+width, height int :: Two parameters with the same type.
+) int { :: Gives back a whole number.
+(int, int) { :: Gives back two whole numbers.
+return a / b, a % b :: Both answers at once.
+q, r := divide(17, 5) :: Catches both.
+_, rest := :: Throws away the first answer.
+@play
+Write `x := divide(9, 2)` and read what Go says.
+@quiz
+Where does the type of a parameter stand in Go?
+* Behind the name
+- In front of the name
+- You don't write it
+? Read "a int" as "a, which is an int".
+@do
+Write a function `minMax` that takes a slice of ints and gives back the smallest and the biggest. The lines in `main` are done.
+@start
+package main
+
+import "fmt"
+
+func main() {
+	low, high := minMax([]int{4, -2, 9, 5})
+	fmt.Println(low, high)
+}
+@hint
+`func minMax(list []int) (int, int) {`
+@hint
+Start both with `list[0]`, and compare in a loop.
+@answer
+package main
+
+import "fmt"
+
+func minMax(list []int) (int, int) {
+	low, high := list[0], list[0]
+	for _, n := range list {
+		low = min(low, n)
+		high = max(high, n)
+	}
+	return low, high
+}
+
+func main() {
+	low, high := minMax([]int{4, -2, 9, 5})
+	fmt.Println(low, high)
+}
+@check
+/func minMax\s*\(\s*\w+ (\[\]int|\.\.\.int)\s*\)\s*\(/.test($src) :: Give back two answers
+$out === "-2 9" :: Show `-2 9`
+=== lesson | go-maps | Maps | Find a value by its name.
+@like
+A coat check. You give your number and get your coat, without looking through all the coats.
+@teach
+`map[string]int` has text as the key and whole numbers as the value.
+
+`ages["Ana"] = 30` puts something in, and `delete(ages, "Ana")` takes it out. A key that isn't there gives you **0**, without an error.
+
+To know if a key is really there, ask for two answers: `age, ok := ages["Zoe"]`. `ok` is true or false.
+
+When you `range` over a map, the order is different every time. Sort the keys if the order matters.
+@code
+package main
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
+
+func main() {
+	ages := map[string]int{"Cy": 41, "Ana": 30}
+	ages["Ben"] = 25
+	ages["Ben"]++
+
+	if _, ok := ages["Zoe"]; !ok {
+		fmt.Println("No Zoe here")
+	}
+	for _, name := range slices.Sorted(maps.Keys(ages)) {
+		fmt.Println(name, ages[name])
+	}
+}
+@parts
+map[string]int{"Cy": 41, "Ana": 30} :: A map with two pairs.
+ages["Ben"]++ :: Finds Ben and adds 1.
+_, ok := ages["Zoe"]; !ok :: Looks first, and then asks: wasn't it there?
+slices.Sorted(maps.Keys(ages)) :: All keys, in the order of the alphabet.
+@play
+Show `ages["Zoe"]`. You get 0, which could be wrong. That is why `ok` exists.
+@quiz
+What does m["x"] give in a map of ints without x?
+* 0
+- An error
+- Nothing
+? Every type has a zero value. Use ok to see the difference.
+@do
+Read words with `fmt.Scan` until the input ends, count them in a map, and show them by the alphabet, like `cat 2`.
+@stdin
+dog cat bird cat
+@start
+package main
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
+
+func main() {
+	counts := map[string]int{}
+	var word string
+	for {
+		if _, err := fmt.Scan(&word); err != nil {
+			break
+		}
+
+	}
+
+}
+@hint
+`counts[word]++` is enough, because a new word starts at 0.
+@hint
+Show them as in the example, with `slices.Sorted(maps.Keys(counts))`.
+@answer
+package main
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
+
+func main() {
+	counts := map[string]int{}
+	var word string
+	for {
+		if _, err := fmt.Scan(&word); err != nil {
+			break
+		}
+		counts[word]++
+	}
+	for _, w := range slices.Sorted(maps.Keys(counts)) {
+		fmt.Println(w, counts[w])
+	}
+}
+@check
+$src.includes("counts[") :: Count in the map
+$out === "bird 1\ncat 2\ndog 1" :: Show every word with its count
+$out === "a 3" :: It works for other words too :: a a a
+=== lesson | go-errors | Errors are values | A function tells you honestly when something went wrong.
+@like
+A good waiter doesn't bring you an empty plate. They come back and say: "I'm sorry, the fish is finished."
+@teach
+Go has no `try` and `catch`. A function that can fail gives back an **error** as its last answer. `nil` means "no error, all is well".
+
+You always look at once: `if err != nil { ... }`. You will write this line a lot. It makes sure that no problem slips through.
+
+You make an error with `errors.New("...")`, or with `fmt.Errorf`, which has gaps like `Printf`.
+@code
+package main
+
+import (
+	"errors"
+	"fmt"
+	"strconv"
+)
+
+func half(n int) (int, error) {
+	if n%2 != 0 {
+		return 0, fmt.Errorf("%d is odd", n)
+	}
+	return n / 2, nil
+}
+
+var errEmpty = errors.New("nothing typed")
+
+func main() {
+	for _, n := range []int{8, 5} {
+		h, err := half(n)
+		if err != nil {
+			fmt.Println("Problem:", err)
+			continue
+		}
+		fmt.Println("Half is", h)
+	}
+	_, err := strconv.Atoi("12x")
+	fmt.Println(err != nil, errEmpty)
+}
+@parts
+(int, error) { :: Gives back an answer and maybe an error.
+fmt.Errorf("%d is odd", n) :: Makes an error with a text.
+return n / 2, nil :: All is well, so the error is nil.
+if err != nil { :: Is there an error? Deal with it first.
+continue :: Skips to the next round.
+strconv.Atoi("12x") :: Turns text into a number. Here that fails.
+@play
+Add 0 and -4 to the list.
+@quiz
+What does err == nil mean?
+* Nothing went wrong
+- Something went wrong
+- The function gave no answer
+? nil means "nothing there". No error is good news.
+@do
+Write `divide(a, b float64) (float64, error)`. When `b` is 0, give back an error with the text `can't divide by zero`. The lines in `main` are done.
+@start
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+func main() {
+	for _, b := range []float64{4, 0} {
+		answer, err := divide(10, b)
+		if err != nil {
+			fmt.Println("Problem:", err)
+			continue
+		}
+		fmt.Println(answer)
+	}
+}
+@hint
+`return 0, errors.New("can't divide by zero")`
+@answer
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+func divide(a, b float64) (float64, error) {
+	if b == 0 {
+		return 0, errors.New("can't divide by zero")
+	}
+	return a / b, nil
+}
+
+func main() {
+	for _, b := range []float64{4, 0} {
+		answer, err := divide(10, b)
+		if err != nil {
+			fmt.Println("Problem:", err)
+			continue
+		}
+		fmt.Println(answer)
+	}
+}
+@check
+/\)\s*\(\s*(\w+ )?float64\s*,\s*(\w+ )?error\s*\)/.test($src) :: Give back a number and an error
+$lines[0] === "2.5" :: 10 / 4 is 2.5
+$lines[1] === "Problem: can't divide by zero" :: 10 / 0 shows your error
+=== project | go-p1 | Project: the expense list | Maps, slices, functions and errors together.
+@do
+Each line of input is what somebody spent, like `food 12.50`. Some lines are broken.
+
+Write a function `parse(line string) (string, float64, error)`. It gives an error when the line doesn't have exactly two parts, or when the second one isn't a number.
+
+For broken lines show `Skipped: ` and the line. At the end show the sum for each kind, by the alphabet, like `food 20.00`, and then `Total 45.00`.
+@stdin
+food 12.50
+bus 5
+food 7.5
+oops
+rent lots
+fun 20
+@start
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"maps"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+func main() {
+	sums := map[string]float64{}
+	in := bufio.NewScanner(os.Stdin)
+	for in.Scan() {
+		line := in.Text()
+
+	}
+
+}
+@hint
+`parts := strings.Fields(line)` cuts at spaces. Check that `len(parts) == 2`.
+@hint
+`amount, err := strconv.ParseFloat(parts[1], 64)`
+@hint
+Two places after the dot: `fmt.Printf("%s %.2f\n", kind, sums[kind])`.
+@answer
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"maps"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+func parse(line string) (string, float64, error) {
+	parts := strings.Fields(line)
+	if len(parts) != 2 {
+		return "", 0, fmt.Errorf("want 2 parts, got %d", len(parts))
+	}
+	amount, err := strconv.ParseFloat(parts[1], 64)
+	if err != nil {
+		return "", 0, err
+	}
+	return parts[0], amount, nil
+}
+
+func main() {
+	sums := map[string]float64{}
+	total := 0.0
+	in := bufio.NewScanner(os.Stdin)
+	for in.Scan() {
+		line := in.Text()
+		kind, amount, err := parse(line)
+		if err != nil {
+			fmt.Println("Skipped:", line)
+			continue
+		}
+		sums[kind] += amount
+		total += amount
+	}
+	for _, kind := range slices.Sorted(maps.Keys(sums)) {
+		fmt.Printf("%s %.2f\n", kind, sums[kind])
+	}
+	fmt.Printf("Total %.2f\n", total)
+}
+@check
+/func parse\s*\(\s*\w+ string\s*\)\s*\([^)]*error\s*\)/.test($src) :: `parse` gives back an error as its last answer
+$lines[0] === "Skipped: oops" && $lines[1] === "Skipped: rent lots" :: Skip the two broken lines
+$lines[2] === "bus 5.00" && $lines[3] === "food 20.00" && $lines[4] === "fun 20.00" :: Show the sums by the alphabet
+$lines[5] === "Total 45.00" :: The total is 45.00
+$out === "a 3.00\nTotal 3.00" :: It works for other lines too :: a 1\na 2
+=== world | Your own types | Describe things and what they can do
+=== lesson | go-structs | Structs and methods | Put things that belong together in one type.
+@like
+A passport has a name, a birthday and a photo in one little book. You don't carry three loose papers.
+@teach
+A `struct` is your own type with **fields**. You open it with a dot.
+
+A **method** is a function that belongs to a type. The part in front of the name says to which one: `func (p Pet) Describe() string`.
+
+Go has no classes. Structs with methods are all you need.
+
+A name that starts with a **big letter** can be used from other packages. A small letter keeps it inside.
+@code
+package main
+
+import "fmt"
+
+type Pet struct {
+	Name string
+	Age  int
+}
+
+func (p Pet) Describe() string {
+	return fmt.Sprintf("%s is %d", p.Name, p.Age)
+}
+
+func main() {
+	cat := Pet{Name: "Miso", Age: 3}
+	cat.Age++
+	fmt.Println(cat.Describe())
+
+	pets := []Pet{cat, {"Rex", 7}}
+	for _, p := range pets {
+		fmt.Println(p.Name)
+	}
+	fmt.Printf("%+v\n", cat)
+}
+@parts
+type Pet struct { :: Makes a new type called Pet.
+Name string :: A field. It starts with a big letter, so others may use it.
+func (p Pet) Describe() string { :: A method of Pet. Inside, this pet is called p.
+fmt.Sprintf( :: Like Printf, but gives back the text instead of showing it.
+Pet{Name: "Miso", Age: 3} :: Makes a pet.
+%+v :: Shows a struct together with the names of its fields.
+@play
+Make a pet with only a name. What is its age?
+@quiz
+What does (p Pet) in front of a function name mean?
+* The function belongs to Pet
+- The function gives back a Pet
+- The function makes a Pet
+? You call it with a dot: cat.Describe().
+@do
+Make a type `Rect` with the fields `Width` and `Height` (whole numbers). Give it the method `Area()`. The lines in `main` are done.
+@start
+package main
+
+import "fmt"
+
+func main() {
+	r := Rect{Width: 3, Height: 4}
+	fmt.Println(r.Area())
+}
+@hint
+`func (r Rect) Area() int { return r.Width * r.Height }`
+@answer
+package main
+
+import "fmt"
+
+type Rect struct {
+	Width  int
+	Height int
+}
+
+func (r Rect) Area() int {
+	return r.Width * r.Height
+}
+
+func main() {
+	r := Rect{Width: 3, Height: 4}
+	fmt.Println(r.Area())
+}
+@check
+/type Rect struct/.test($src) :: Make the type `Rect`
+/func\s*\(\s*\w+ \*?Rect\s*\)\s*Area\s*\(\s*\)/.test($src) :: Give it the method `Area`
+$out === "12" :: The area is 12
+=== lesson | go-pointers | Pointers | Hand over the real thing, not a copy.
+@like
+You can send a friend a photo of your house, or give them the key. With a photo, they can't paint your wall.
+@teach
+Go always makes a **copy** when you hand something over. If a method should change the real thing, it needs its address: a **pointer**.
+
+`&cat` gives the address, and `*Pet` is the type "address of a Pet". You open it with a normal dot, Go does the rest.
+
+A method with `(p *Pet)` changes the real pet. With `(p Pet)` it only changes a copy, and nothing seems to happen. That is a classic mistake.
+@code
+package main
+
+import "fmt"
+
+type Counter struct {
+	n int
+}
+
+func (c Counter) UpCopy()  { c.n++ }
+func (c *Counter) Up()     { c.n++ }
+
+func reset(c *Counter) {
+	c.n = 0
+}
+
+func main() {
+	c := Counter{}
+	c.UpCopy()
+	fmt.Println(c.n)
+	c.Up()
+	c.Up()
+	fmt.Println(c.n)
+	reset(&c)
+	fmt.Println(c.n)
+}
+@parts
+func (c Counter) UpCopy() :: Gets a copy. The real counter doesn't change.
+func (c *Counter) Up() :: Gets the address, so the real one changes.
+func reset(c *Counter) { :: A normal function can take an address too.
+c.UpCopy() :: The copy goes up and is thrown away.
+reset(&c) :: Hands over the address of c.
+@play
+Take the `*` out of `Up`.
+@quiz
+Your method changes a field, but outside nothing changes. Why?
+* It works on a copy, because the * is missing
+- The field starts with a small letter
+- Methods can't change fields
+? Write (c *Counter) and it works on the real thing.
+@do
+Make a type `Account` with a field `money`. The method `Add(n int)` adds money. The method `Take(n int) error` takes money out, or gives back an error `not enough money` and changes nothing. The lines in `main` are done.
+@start
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+func main() {
+	a := &Account{}
+	a.Add(50)
+	fmt.Println(a.Take(20), a.money)
+	fmt.Println(a.Take(100), a.money)
+}
+@hint
+Both methods need `(a *Account)`.
+@hint
+`if n > a.money { return errors.New("not enough money") }`, and at the end `return nil`.
+@answer
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+type Account struct {
+	money int
+}
+
+func (a *Account) Add(n int) {
+	a.money += n
+}
+
+func (a *Account) Take(n int) error {
+	if n > a.money {
+		return errors.New("not enough money")
+	}
+	a.money -= n
+	return nil
+}
+
+func main() {
+	a := &Account{}
+	a.Add(50)
+	fmt.Println(a.Take(20), a.money)
+	fmt.Println(a.Take(100), a.money)
+}
+@check
+($src.match(/func\s*\(\s*\w+ \*Account\s*\)/g) || []).length >= 2 :: Both methods work on the real account
+$lines[0] === "<nil> 30" :: Taking 20 works, and 30 is left
+$lines[1] === "not enough money 30" :: Taking 100 gives an error, and 30 is still there
+=== lesson | go-interfaces | Interfaces | If it can do the job, it fits.
+@like
+"I need someone who can drive." You don't ask for a certificate from a certain school. If you can drive, you are in.
+@teach
+An **interface** lists methods. Every type that has them fits, **by itself**. You don't have to announce it anywhere.
+
+That keeps things loose. You can write an interface for types that existed long before.
+
+The best known one is `fmt.Stringer`: if your type has a method `String() string`, then `Println` uses it.
+
+Keep interfaces small. One or two methods is normal in Go.
+@code
+package main
+
+import "fmt"
+
+type Shape interface {
+	Area() float64
+}
+
+type Square struct{ side float64 }
+type Rect struct{ w, h float64 }
+
+func (s Square) Area() float64 { return s.side * s.side }
+func (r Rect) Area() float64   { return r.w * r.h }
+func (s Square) String() string { return fmt.Sprintf("square of %v", s.side) }
+
+func main() {
+	for _, s := range []Shape{Square{3}, Rect{2, 5}} {
+		fmt.Println(s, s.Area())
+	}
+}
+@parts
+type Shape interface { :: Whoever has these methods is a Shape.
+Area() float64 :: The one thing a Shape must be able to do.
+func (s Square) Area() float64 { return s.side * s.side } :: Now Square is a Shape. You don't have to say it.
+func (s Square) String() string { :: Println uses this to show a Square.
+[]Shape{Square{3}, Rect{2, 5}} :: One slice with different types.
+@play
+Give `Rect` a `String()` method as well.
+@quiz
+How does a type say that it fits an interface?
+* It doesn't have to, having the methods is enough
+- With the word implements
+- With the word extends
+? Go checks it for you when you use the type.
+@do
+Make an interface `Speaker` with `Speak() string`. Make the types `Dog` and `Robot`, both with a `name`. A dog says `Rex: woof`, a robot says `R2: beep`. The lines in `main` are done.
+@start
+package main
+
+import "fmt"
+
+func main() {
+	for _, s := range []Speaker{Dog{"Rex"}, Robot{"R2"}} {
+		fmt.Println(s.Speak())
+	}
+}
+@hint
+`type Dog struct{ name string }`
+@hint
+`func (d Dog) Speak() string { return d.name + ": woof" }`
+@answer
+package main
+
+import "fmt"
+
+type Speaker interface {
+	Speak() string
+}
+
+type Dog struct{ name string }
+type Robot struct{ name string }
+
+func (d Dog) Speak() string   { return d.name + ": woof" }
+func (r Robot) Speak() string { return r.name + ": beep" }
+
+func main() {
+	for _, s := range []Speaker{Dog{"Rex"}, Robot{"R2"}} {
+		fmt.Println(s.Speak())
+	}
+}
+@check
+/type Speaker interface/.test($src) :: Make the interface `Speaker`
+($src.match(/func\s*\(\s*\w* ?\*?(Dog|Robot)\s*\)\s*Speak/g) || []).length === 2 :: Both types have `Speak`
+$out === "Rex: woof\nR2: beep" :: Show both lines
+=== lesson | go-json | JSON and files | Turn structs into text, and back.
+@like
+You pack a toy into a flat box to send it by post. The other side puts it together again.
+@teach
+`json.Marshal` turns a struct into JSON text, and `json.Unmarshal` turns it back. It only sees fields that start with a **big letter**.
+
+A **tag** behind a field sets its name in the JSON: `Name string` followed by `json:"name"` between backticks.
+
+`os.WriteFile` and `os.ReadFile` work with files. `0o644` says who may do what: you may write, others may only read.
+@code
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+)
+
+type Pet struct {
+	Name string `json:"name"`
+	Age  int    `json:"age,omitempty"`
+}
+
+func main() {
+	text, err := json.Marshal([]Pet{{"Miso", 3}, {Name: "Rex"}})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	if err := os.WriteFile("pets.json", text, 0o644); err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	data, _ := os.ReadFile("pets.json")
+	var pets []Pet
+	if err := json.Unmarshal(data, &pets); err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(string(data))
+	fmt.Println(len(pets), pets[0].Name)
+}
+@parts
+`json:"name"` :: In the JSON this field is called name, with a small letter.
+omitempty :: Leave it out when it is zero.
+json.Marshal( :: Turns it into text.
+0o644 :: You may read and write, others may only read.
+json.Unmarshal(data, &pets) :: Fills pets. It needs the address, so it can change the real one.
+string(data) :: A file gives bytes. This makes text of them.
+@play
+Change `Name` to `name` everywhere. What happens to the JSON?
+@quiz
+Why does Unmarshal need &pets and not pets?
+* It must change the real variable
+- It is faster
+- Because pets is a slice
+? With a copy, your own variable would stay empty.
+@do
+The input is JSON for a list of books, each with a `title` and `pages`. Read it, and show the title of the longest book, and then the number of all pages, like `Dune 850`.
+@stdin
+[{"title":"Emma","pages":250},{"title":"Dune","pages":600}]
+@start
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+)
+
+func main() {
+	data, _ := io.ReadAll(os.Stdin)
+
+}
+@hint
+You need `type Book struct` with two fields with tags, and `var books []Book`.
+@hint
+Remember the longest one in a loop, and add up the pages in the same loop.
+@answer
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+)
+
+type Book struct {
+	Title string `json:"title"`
+	Pages int    `json:"pages"`
+}
+
+func main() {
+	data, _ := io.ReadAll(os.Stdin)
+	var books []Book
+	if err := json.Unmarshal(data, &books); err != nil {
+		fmt.Println(err)
+		return
+	}
+	var longest Book
+	sum := 0
+	for _, b := range books {
+		sum += b.Pages
+		if b.Pages > longest.Pages {
+			longest = b
+		}
+	}
+	fmt.Println(longest.Title, sum)
+}
+@check
+$src.includes("json.Unmarshal") || $src.includes("NewDecoder") :: Read the JSON with the toolbox
+$out === "Dune 850" :: Show `Dune 850`
+$out === "A 10" :: It works for other books too :: [{"title":"A","pages":10}]
+=== mix | go-m2 | The queue | A type with methods and errors.
+@do
+Make a type `Queue` for a waiting line. `Join(name string)` puts someone at the end. `Next() (string, error)` takes the first one out, or gives the error `the queue is empty`. `Len() int` counts. The lines in `main` are done.
+@start
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+func main() {
+	q := &Queue{}
+	q.Join("Ana")
+	q.Join("Ben")
+	for range 3 {
+		name, err := q.Next()
+		if err != nil {
+			fmt.Println("Problem:", err)
+			break
+		}
+		fmt.Println(name, "is next,", q.Len(), "waiting")
+	}
+}
+@hint
+A struct with one field is enough: `names []string`.
+@hint
+The first is `q.names[0]`, and the rest is `q.names[1:]`.
+@answer
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+type Queue struct {
+	names []string
+}
+
+func (q *Queue) Join(name string) {
+	q.names = append(q.names, name)
+}
+
+func (q *Queue) Next() (string, error) {
+	if len(q.names) == 0 {
+		return "", errors.New("the queue is empty")
+	}
+	first := q.names[0]
+	q.names = q.names[1:]
+	return first, nil
+}
+
+func (q *Queue) Len() int {
+	return len(q.names)
+}
+
+func main() {
+	q := &Queue{}
+	q.Join("Ana")
+	q.Join("Ben")
+	for range 3 {
+		name, err := q.Next()
+		if err != nil {
+			fmt.Println("Problem:", err)
+			break
+		}
+		fmt.Println(name, "is next,", q.Len(), "waiting")
+	}
+}
+@check
+/type Queue struct/.test($src) :: Make the type `Queue`
+$lines[0] === "Ana is next, 1 waiting" && $lines[1] === "Ben is next, 0 waiting" :: First Ana, then Ben
+$lines[2] === "Problem: the queue is empty" :: Then the queue is empty
+=== world | Many things at once | What Go is famous for
+=== lesson | go-goroutines | Goroutines | The word go starts a job on the side.
+@like
+You are the boss of a kitchen. You call "soup!" and "salad!", and two cooks start. You don't wait next to the first one.
+@teach
+Put `go` in front of a call and it runs on the side, as a **goroutine**. They are tiny: you can have a hundred thousand of them.
+
+`main` doesn't wait for them. When `main` ends, everything ends. A `sync.WaitGroup` counts the jobs: `wg.Go(func() { ... })` starts one and counts it, and `wg.Wait()` waits until all are done.
+
+When several goroutines change the same thing, use a `sync.Mutex`. Only one at a time can hold the lock.
+@code
+package main
+
+import (
+	"fmt"
+	"sync"
+	"time"
+)
+
+func main() {
+	var wg sync.WaitGroup
+	var lock sync.Mutex
+	total := 0
+
+	start := time.Now()
+	for i := 1; i <= 100; i++ {
+		wg.Go(func() {
+			time.Sleep(50 * time.Millisecond)
+			lock.Lock()
+			total += i
+			lock.Unlock()
+		})
+	}
+	wg.Wait()
+	fmt.Println(total)
+	fmt.Println(time.Since(start) < time.Second)
+}
+@parts
+var wg sync.WaitGroup :: Counts the jobs that are still running.
+wg.Go(func() { :: Starts a job on the side, and counts it.
+time.Sleep(50 * time.Millisecond) :: Pretends to work.
+lock.Lock() :: Takes the lock. If another job has it, wait.
+lock.Unlock() :: Gives it back.
+wg.Wait() :: Waits until all 100 are done.
+@play
+Take the `wg.Wait()` line out. What is the total now?
+@quiz
+What happens to goroutines when main ends?
+* They stop at once
+- They finish their work first
+- They become main
+? That is why you wait for them.
+@do
+Count how many numbers from 1 to 1000 can be divided by 7, with one goroutine for each number. Use the lock when you add to `count`. Show the count: 142.
+@start
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func main() {
+	var wg sync.WaitGroup
+	var lock sync.Mutex
+	count := 0
+
+}
+@hint
+Write the loop and the `wg.Go` just like in the example.
+@hint
+Inside: `if i%7 == 0 { lock.Lock(); count++; lock.Unlock() }`, on separate lines.
+@answer
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func main() {
+	var wg sync.WaitGroup
+	var lock sync.Mutex
+	count := 0
+	for i := 1; i <= 1000; i++ {
+		wg.Go(func() {
+			if i%7 == 0 {
+				lock.Lock()
+				count++
+				lock.Unlock()
+			}
+		})
+	}
+	wg.Wait()
+	fmt.Println(count)
+}
+@check
+/wg\.Go\(|\bgo func/.test($src) :: Start goroutines
+$src.includes("wg.Wait()") :: Wait for all of them
+$src.includes(".Lock()") && $src.includes(".Unlock()") :: Use the lock
+$out === "142" && !$src.includes("142") :: Show 142
+=== lesson | go-channels | Channels | Goroutines pass things to each other.
+@like
+A conveyor belt between two rooms. One person puts plates on it, the other takes them off. They never have to meet.
+@teach
+A **channel** is that belt: `make(chan int)`. `ch <- 5` puts something on it, and `x := <-ch` takes something off. The arrow shows the way.
+
+The one who sends says `close(ch)` when there is no more. The one who receives can use `for x := range ch`, which stops by itself.
+
+`select` waits for several channels and takes the one that is ready first. With `time.After` you can stop waiting after a while.
+@code
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func bake(cakes chan<- string) {
+	for i := range 3 {
+		cakes <- fmt.Sprintf("cake %d", i+1)
+	}
+	close(cakes)
+}
+
+func main() {
+	cakes := make(chan string)
+	go bake(cakes)
+	for cake := range cakes {
+		fmt.Println("Eating", cake)
+	}
+
+	slow := make(chan string)
+	select {
+	case s := <-slow:
+		fmt.Println(s)
+	case <-time.After(50 * time.Millisecond):
+		fmt.Println("Too slow, I'm leaving")
+	}
+}
+@parts
+make(chan string) :: Makes a belt for text.
+cakes chan<- string :: This function may only put things on the belt.
+cakes <- fmt.Sprintf( :: Puts a cake on the belt. It waits until someone takes it.
+close(cakes) :: Says: nothing more will come.
+for cake := range cakes { :: Takes cakes until the belt is closed.
+select { :: Waits for whatever comes first.
+case <-time.After(50 * time.Millisecond): :: Gives up after a short while.
+@play
+Take the `close` line out and read what Go says.
+@quiz
+Who should close a channel?
+* The one who sends
+- The one who receives
+- Nobody
+? Only the sender knows that nothing more is coming.
+@do
+Write a function `squares(n int, out chan<- int)` that sends the squares of 1 to n and then closes the channel. In `main`, run it as a goroutine for 5 and show the sum of what arrives: 55.
+@start
+package main
+
+import "fmt"
+
+func main() {
+
+}
+@hint
+`for i := 1; i <= n; i++ { out <- i * i }` and then `close(out)`.
+@hint
+In `main`: `ch := make(chan int)`, `go squares(5, ch)`, and a `range` loop.
+@answer
+package main
+
+import "fmt"
+
+func squares(n int, out chan<- int) {
+	for i := 1; i <= n; i++ {
+		out <- i * i
+	}
+	close(out)
+}
+
+func main() {
+	ch := make(chan int)
+	go squares(5, ch)
+	sum := 0
+	for x := range ch {
+		sum += x
+	}
+	fmt.Println(sum)
+}
+@check
+/func squares\s*\(/.test($src) && /go squares\s*\(/.test($src) :: Run `squares` as a goroutine
+$src.includes("<-") && $src.includes("close(") :: Send into the channel, and close it
+$out === "55" && !$src.includes("55") :: Show 55
+=== lesson | go-server | A web server | A real server in a few lines.
+@like
+A shop window with a bell. Someone rings, you ask what they want, and hand it over.
+@teach
+Everything for a web server is in `net/http`. `http.NewServeMux` is the sign in the hall: it sends each visitor to the right door.
+
+`mux.HandleFunc("GET /hello/{name}", ...)` sets what happens for an address. `{name}` is an open place, and you read it with `r.PathValue("name")`.
+
+`w` is where you write the answer, and `r` is what was asked. Each visitor gets their own goroutine, so thousands can come at once. Here we use a test server, so the program can visit itself.
+@code
+package main
+
+import (
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+)
+
+func main() {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /hello/{name}", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, "Hello, %s!", r.PathValue("name"))
+	})
+
+	server := httptest.NewServer(mux)
+	defer server.Close()
+	for _, path := range []string{"/hello/Ana", "/cats"} {
+		res, err := http.Get(server.URL + path)
+		if err != nil {
+			fmt.Println(err)
+			return
+		}
+		body, _ := io.ReadAll(res.Body)
+		res.Body.Close()
+		fmt.Println(res.StatusCode, string(body))
+	}
+}
+@parts
+http.NewServeMux() :: Knows which address belongs to which function.
+"GET /hello/{name}" :: The method, the address, and an open place.
+w http.ResponseWriter, r *http.Request :: w is for the answer, r is the question.
+fmt.Fprintf(w, :: Like Printf, but writes into the answer.
+r.PathValue("name") :: What stood in the open place.
+defer server.Close() :: defer means: do this at the end, whatever happens.
+@play
+Add an address `GET /bye`. A real server starts with `http.ListenAndServe(":8080", mux)`.
+@quiz
+What does defer do?
+* It runs the line when the function ends
+- It skips the line
+- It runs the line on the side
+? So you can write "close" right next to "open", and never forget it.
+@do
+Add the address `GET /double/{n}`. It answers with two times the number. If it isn't a number, it answers with status 400 and the text `not a number`. The visitor is done.
+@start
+package main
+
+import (
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strconv"
+	"strings"
+)
+
+func main() {
+	mux := http.NewServeMux()
+
+	server := httptest.NewServer(mux)
+	defer server.Close()
+	for _, path := range []string{"/double/21", "/double/cat"} {
+		res, err := http.Get(server.URL + path)
+		if err != nil {
+			fmt.Println(err)
+			return
+		}
+		body, _ := io.ReadAll(res.Body)
+		res.Body.Close()
+		fmt.Println(res.StatusCode, strings.TrimSpace(string(body)))
+	}
+}
+@hint
+`n, err := strconv.Atoi(r.PathValue("n"))`
+@hint
+`http.Error(w, "not a number", http.StatusBadRequest)` and then `return`.
+@answer
+package main
+
+import (
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strconv"
+	"strings"
+)
+
+func main() {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /double/{n}", func(w http.ResponseWriter, r *http.Request) {
+		n, err := strconv.Atoi(r.PathValue("n"))
+		if err != nil {
+			http.Error(w, "not a number", http.StatusBadRequest)
+			return
+		}
+		fmt.Fprint(w, n*2)
+	})
+
+	server := httptest.NewServer(mux)
+	defer server.Close()
+	for _, path := range []string{"/double/21", "/double/cat"} {
+		res, err := http.Get(server.URL + path)
+		if err != nil {
+			fmt.Println(err)
+			return
+		}
+		body, _ := io.ReadAll(res.Body)
+		res.Body.Close()
+		fmt.Println(res.StatusCode, strings.TrimSpace(string(body)))
+	}
+}
+@check
+$src.includes("HandleFunc(") :: Add an address with `HandleFunc`
+$lines[0] === "200 42" :: `/double/21` answers 42
+$lines[1] === "400 not a number" :: `/double/cat` answers with 400
+=== lesson | go-generics | Generics | Write once, for every type.
+@like
+One recipe for "soup of any vegetable". You fill in the vegetable when you cook.
+@teach
+`func Keep[T any](list []T, ok func(T) bool) []T` works for a slice of any type. `T` is the blank, and `any` says that every type is fine.
+
+If you want to add or compare, you need a condition: `cmp.Ordered` means "types you can compare with <". You can also list types yourself: `int | float64`.
+
+Look first whether it exists already. `slices` and `maps` have most of what you need, such as `slices.Contains` and `slices.SortFunc`.
+@code
+package main
+
+import (
+	"cmp"
+	"fmt"
+	"slices"
+)
+
+func Keep[T any](list []T, ok func(T) bool) []T {
+	var out []T
+	for _, x := range list {
+		if ok(x) {
+			out = append(out, x)
+		}
+	}
+	return out
+}
+
+func Biggest[T cmp.Ordered](list []T) T {
+	best := list[0]
+	for _, x := range list {
+		best = max(best, x)
+	}
+	return best
+}
+
+func main() {
+	fmt.Println(Keep([]int{1, 2, 3, 4}, func(n int) bool { return n%2 == 0 }))
+	fmt.Println(Biggest([]string{"pear", "apple"}), Biggest([]float64{1.5, 0.2}))
+	fmt.Println(slices.Contains([]string{"a", "b"}, "b"))
+}
+@parts
+[T any] :: T is a blank for any type.
+ok func(T) bool :: A function that says yes or no for one item.
+[T cmp.Ordered] :: Only types that you can compare.
+func(n int) bool { return n%2 == 0 } :: A function without a name, written right here.
+slices.Contains( :: Ready-made, and it works for every type.
+@play
+Keep all words with more than 3 letters.
+@quiz
+What does any mean in [T any]?
+* Every type is allowed
+- T may be empty
+- T is text
+? If you need more, such as comparing, you must say so.
+@do
+Write a generic function `Map[T, U any](list []T, f func(T) U) []U` that runs `f` on every item and gives back the new slice. The lines in `main` are done.
+@start
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+func main() {
+	fmt.Println(Map([]int{1, 2, 3}, func(n int) int { return n * 10 }))
+	fmt.Println(Map([]string{"go", "is", "fun"}, strings.ToUpper))
+	fmt.Println(Map([]string{"go", "nice"}, func(s string) int { return len(s) }))
+}
+@hint
+`out := make([]U, 0, len(list))` makes an empty slice with enough room.
+@hint
+In the loop: `out = append(out, f(x))`
+@answer
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+func Map[T, U any](list []T, f func(T) U) []U {
+	out := make([]U, 0, len(list))
+	for _, x := range list {
+		out = append(out, f(x))
+	}
+	return out
+}
+
+func main() {
+	fmt.Println(Map([]int{1, 2, 3}, func(n int) int { return n * 10 }))
+	fmt.Println(Map([]string{"go", "is", "fun"}, strings.ToUpper))
+	fmt.Println(Map([]string{"go", "nice"}, func(s string) int { return len(s) }))
+}
+@check
+/func Map\s*\[/.test($src) :: Write `Map` with blanks for the types
+$lines[0] === "[10 20 30]" :: Numbers times ten
+$lines[1] === "[GO IS FUN]" :: Words in big letters
+$lines[2] === "[2 4]" :: From words to numbers
+=== project | go-p2 | Final project: a link checker | Goroutines, channels, interfaces and errors together.
+@do
+Check many web pages at the same time, but never more than 3 at once.
+
+The type `Site` pretends to be the internet. Write an interface `Fetcher` with its method `Fetch(url string) (int, error)`, so your code would work with the real internet too.
+
+Write `check(f Fetcher, urls []string, workers int) map[string]string`. It starts that many workers, sends the addresses through a channel and collects the results: `ok` for status 200, `broken (404)` for another number, and `error: ` with the message when there is an error.
+
+Then show all results by the alphabet, like `/about ok`, and at the end `2 of 5 are fine`.
+@start
+package main
+
+import (
+	"errors"
+	"fmt"
+	"maps"
+	"slices"
+	"sync"
+	"time"
+)
+
+type Site map[string]int
+
+func (s Site) Fetch(url string) (int, error) {
+	time.Sleep(20 * time.Millisecond)
+	code, ok := s[url]
+	if !ok {
+		return 404, nil
+	}
+	if code == 0 {
+		return 0, errors.New("no answer")
+	}
+	return code, nil
+}
+
+func main() {
+	site := Site{"/": 200, "/about": 200, "/old": 500, "/slow": 0}
+	urls := []string{"/", "/slow", "/about", "/moon", "/old"}
+
+}
+@hint
+Each worker runs `for url := range jobs { ... }`. When you close `jobs`, all workers stop.
+@hint
+The results go into one map, so use a `sync.Mutex` around it.
+@hint
+The order: start the workers, send all addresses, `close(jobs)`, `wg.Wait()`, and give back the map.
+@answer
+package main
+
+import (
+	"errors"
+	"fmt"
+	"maps"
+	"slices"
+	"sync"
+	"time"
+)
+
+type Site map[string]int
+
+func (s Site) Fetch(url string) (int, error) {
+	time.Sleep(20 * time.Millisecond)
+	code, ok := s[url]
+	if !ok {
+		return 404, nil
+	}
+	if code == 0 {
+		return 0, errors.New("no answer")
+	}
+	return code, nil
+}
+
+type Fetcher interface {
+	Fetch(url string) (int, error)
+}
+
+func describe(f Fetcher, url string) string {
+	code, err := f.Fetch(url)
+	if err != nil {
+		return "error: " + err.Error()
+	}
+	if code != 200 {
+		return fmt.Sprintf("broken (%d)", code)
+	}
+	return "ok"
+}
+
+func check(f Fetcher, urls []string, workers int) map[string]string {
+	jobs := make(chan string)
+	results := map[string]string{}
+	var lock sync.Mutex
+	var wg sync.WaitGroup
+	for range workers {
+		wg.Go(func() {
+			for url := range jobs {
+				r := describe(f, url)
+				lock.Lock()
+				results[url] = r
+				lock.Unlock()
+			}
+		})
+	}
+	for _, url := range urls {
+		jobs <- url
+	}
+	close(jobs)
+	wg.Wait()
+	return results
+}
+
+func main() {
+	site := Site{"/": 200, "/about": 200, "/old": 500, "/slow": 0}
+	urls := []string{"/", "/slow", "/about", "/moon", "/old"}
+	results := check(site, urls, 3)
+	fine := 0
+	for _, url := range slices.Sorted(maps.Keys(results)) {
+		fmt.Println(url, results[url])
+		if results[url] == "ok" {
+			fine++
+		}
+	}
+	fmt.Printf("%d of %d are fine\n", fine, len(urls))
+}
+@check
+/type Fetcher interface/.test($src) :: Make the interface `Fetcher`
+/func check\s*\(\s*\w+ Fetcher/.test($src) :: `check` takes any `Fetcher`
+/make\(chan/.test($src) && /wg\.Go\(|\bgo func|\bgo \w+\(/.test($src) :: Use workers and a channel
+$lines[0] === "/ ok" && $lines[1] === "/about ok" :: Two pages are ok
+$lines[2] === "/moon broken (404)" && $lines[3] === "/old broken (500)" && $lines[4] === "/slow error: no answer" :: The other three show what is wrong
+$lines[5] === "2 of 5 are fine" :: At the end, count the good ones

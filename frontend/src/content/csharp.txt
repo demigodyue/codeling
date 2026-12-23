@@ -1,0 +1,1160 @@
+=== world | First steps | Your first program and the basic types
+=== lesson | cs-hello | Say hello | C# makes Windows apps, websites and Unity games.
+@like
+You give a note to a helper. The helper reads it from top to bottom and does what it says.
+@teach
+C# (say "see sharp") was made by Microsoft. Many games are written in it, because the game maker **Unity** uses it.
+
+`Console.WriteLine` shows a line of text. `Console` is the black window, and the dot opens it to use what is inside.
+
+Text goes in double quotes, and every command ends with `;`. Big and small letters matter: `console.writeline` doesn't work.
+@code
+Console.WriteLine("Hello, world!");
+Console.WriteLine("I am C#.");
+Console.WriteLine(3 + 4);
+@parts
+Console :: The window where text is shown.
+.WriteLine( :: Writes something and then starts a new line.
+"Hello, world!" :: The text, in double quotes.
+; :: Ends the command.
+3 + 4 :: No quotes, so C# works it out and shows 7.
+@play
+Use `Console.Write` instead of `WriteLine`. What is different?
+@quiz
+What is wrong with console.WriteLine("Hi");?
+* The c must be a big letter
+- There is a ; too many
+- Hi needs single quotes
+? C# sees `console` and `Console` as two different names.
+@do
+Show two lines: `I speak C#` and then your name.
+@start
+
+@hint
+`Console.WriteLine("I speak C#");`
+@answer
+Console.WriteLine("I speak C#");
+Console.WriteLine("Sam");
+@check
+$lines[0] === "I speak C#" :: The first line is `I speak C#`
+$lines.length >= 2 && $lines[1].length > 0 :: Your name is on the second line
+=== lesson | cs-variables | Variables | Say what goes in the box, or let C# look.
+@like
+Boxes with labels. "Toys", "Books", "Shoes". Nobody puts a shoe in the book box.
+@teach
+The type comes first: `int` for whole numbers, `double` for numbers with a dot, `bool` for true or false, and `string` for text.
+
+With `var`, C# looks at the value and picks the type. The type still never changes after that.
+
+A `$` in front of the quotes lets you put values in the text: `$"Hi {name}"`. This is called an **interpolated string**.
+@code
+string name = "Ana";
+int age = 30;
+double height = 1.68;
+var member = true;
+age = age + 1;
+Console.WriteLine($"{name} is {age} and {height} m tall.");
+Console.WriteLine($"Member: {member}");
+@parts
+string name = "Ana"; :: A box for text.
+int age = 30; :: A box for whole numbers.
+double height = 1.68; :: A box for numbers with a dot.
+var member = true; :: C# sees true, so this is a bool.
+$"{name} is {age} and {height} m tall." :: The $ makes the curly brackets work.
+@play
+Take the `$` away. Then try `age = "old";`
+@quiz
+What does the $ in front of a text do?
+* It lets you put values between { }
+- It makes the text about money
+- It makes the text longer
+? Without the $ you see the curly brackets themselves.
+@do
+Make a `string` called `game` and an `int` called `players`. Show a sentence like `Chess has 2 players`, using `$"..."`.
+@start
+
+@hint
+`Console.WriteLine($"{game} has {players} players");`
+@answer
+string game = "Chess";
+int players = 2;
+Console.WriteLine($"{game} has {players} players");
+@check
+/(string|var) game\s*=/.test($src) :: Make the text `game`
+/(int|var) players\s*=/.test($src) :: Make the whole number `players`
+$src.includes('$"') && $src.includes("{game}") && $src.includes("{players}") :: Use `$` and curly brackets
+/^\S.* has \d+ players$/.test($out) :: Show `... has ... players`
+=== lesson | cs-numbers | Numbers and money | Three kinds of numbers, and when to use which.
+@like
+You count apples in whole numbers, measure water with a dot, and pay to the exact cent.
+@teach
+Two ints give an int: `7 / 2` is 3. Write `7 / 2.0` to get 3.5. `%` gives what is left over.
+
+A `double` is fast, but not exact: `0.1 + 0.2` is not quite 0.3. For **money** use `decimal`, with an `m` behind the number: `9.95m`.
+
+In a `$` text you can say how a number should look: `{price:F2}` always shows two places after the dot.
+@code
+Console.WriteLine(7 / 2);
+Console.WriteLine(7 % 2);
+Console.WriteLine(7 / 2.0);
+Console.WriteLine(0.1 + 0.2 == 0.3);
+decimal price = 9.95m;
+decimal total = price * 3;
+Console.WriteLine($"Total: {total:F2}");
+Console.WriteLine(Math.Max(4, 9));
+@parts
+7 / 2 :: Whole numbers, so the part after the dot is dropped.
+0.1 + 0.2 == 0.3 :: False! A double can't hold 0.1 exactly.
+decimal price = 9.95m; :: Exact, so right for money. Don't forget the m.
+{total:F2} :: Shows two places after the dot.
+Math.Max(4, 9) :: The bigger one. Math has many more tools.
+@play
+Use `decimal` for the comparison: `0.1m + 0.2m == 0.3m`.
+@quiz
+Which type fits the price of a pizza?
+* decimal
+- double
+- int
+? With a double, small mistakes creep in, and with money people notice.
+@do
+A pizza costs 12.50 and is shared by 4 friends. Use `decimal`. Show `Each pays 3.13`, with exactly two places after the dot.
+@start
+int friends = 4;
+
+@hint
+`decimal price = 12.50m;`
+@hint
+`$"Each pays {price / friends:F2}"`
+@answer
+int friends = 4;
+decimal price = 12.50m;
+Console.WriteLine($"Each pays {price / friends:F2}");
+@check
+$src.includes("decimal") && /12\.50?m/i.test($src) :: Use a `decimal` with an `m`
+/:[FfNn]2|"[FfNn]2"|0\.00/.test($src) :: Say how many places you want
+/^Each pays 3\.1[23]$/.test($out) :: Show `Each pays 3.13`
+=== lesson | cs-if | Decisions | if, else and switch choose what happens.
+@like
+"If the light is green, walk. Otherwise, wait."
+@teach
+The question goes in round brackets. `==` compares, also text. `&&` means "and", `||` means "or", `!` means "not".
+
+`question ? a : b` is a short if.
+
+A **switch expression** picks one answer from a list. `_` means "everything else". You can also ask questions in it, such as `>= 90`.
+@code
+int score = 72;
+if (score >= 60 && score < 90) {
+    Console.WriteLine("Well done");
+} else {
+    Console.WriteLine("Something else");
+}
+
+string medal = score switch {
+    >= 90 => "Gold",
+    >= 60 => "Silver",
+    _ => "None",
+};
+Console.WriteLine(medal);
+Console.WriteLine(score % 2 == 0 ? "even" : "odd");
+@parts
+score >= 60 && score < 90 :: Both must be true.
+score switch { :: Goes through the list from top to bottom.
+>= 90 => "Gold", :: 90 or more? Then the answer is Gold.
+_ => "None", :: Everything that is left.
+? "even" : "odd" :: The short if: the first when true, the second when not.
+@play
+Set the score to 95. Then change the order of the two medals. What goes wrong?
+@quiz
+What does _ mean in a switch expression?
+* Everything else
+- Nothing
+- An error
+? It is the safety net at the bottom.
+@do
+Make `temp` 31. Use a switch expression to show `Hot` for 30 or more, `Warm` for 18 or more, `Cool` for 8 or more, and `Cold` for the rest.
+@start
+int temp = 31;
+
+@hint
+Start with the highest: `>= 30 => "Hot",`
+@hint
+The last line in the switch is `_ => "Cold",`
+@answer
+int temp = 31;
+string word = temp switch {
+    >= 30 => "Hot",
+    >= 18 => "Warm",
+    >= 8 => "Cool",
+    _ => "Cold",
+};
+Console.WriteLine(word);
+@check
+/temp\s+switch/.test($src) :: Use a switch expression
+$out === "Hot" :: 31 degrees is `Hot`
+$src.includes('"Warm"') && $src.includes('"Cool"') && $src.includes('"Cold"') :: Write the other three answers as well
+$flat.includes(">=18") && $flat.includes(">=8") :: Check for 18 and for 8
+=== mix | cs-m1 | The change machine | Read an answer and work with what is left.
+@do
+`Console.ReadLine()` reads one typed line. It gives text, so `int.Parse(...)` turns it into a number.
+
+Read an amount in whole dollars. Show how many bills of 20, 5 and 1 you need, as few as possible, like `20: 2, 5: 1, 1: 3`. If the amount is 0 or less, show `Nothing to give`.
+@stdin
+48
+@start
+int amount = int.Parse(Console.ReadLine() ?? "0");
+
+@hint
+The number of twenties is `amount / 20`. What is left is `amount % 20`.
+@hint
+Do the same with what is left for the 5.
+@answer
+int amount = int.Parse(Console.ReadLine() ?? "0");
+if (amount <= 0) {
+    Console.WriteLine("Nothing to give");
+} else {
+    int left = amount % 20;
+    Console.WriteLine($"20: {amount / 20}, 5: {left / 5}, 1: {left % 5}");
+}
+@check
+$out === "20: 2, 5: 1, 1: 3" :: 48 is two 20s, one 5 and three 1s
+$out === "20: 0, 5: 1, 1: 4" :: 9 has no 20 :: 9
+$out === "Nothing to give" :: 0 gives `Nothing to give` :: 0
+=== world | Lists, loops and methods | Do more with less code
+=== lesson | cs-lists | Lists and loops | Keep many things, and visit them all.
+@like
+A guest list at the door. You can add a name, and you can read all names out loud.
+@teach
+A `List<string>` holds text. Between `<` and `>` you say what goes in. `Add` puts something at the end, and `Count` tells how many there are. `list[0]` is the first.
+
+`foreach` visits every item. `for (int i = 0; i < 3; i++)` counts. `while` goes on as long as something is true.
+
+An **array** such as `int[]` looks the same, but its size never changes.
+@code
+var guests = new List<string> { "Ana", "Ben" };
+guests.Add("Cy");
+guests.Remove("Ben");
+foreach (var guest in guests) {
+    Console.WriteLine($"Welcome, {guest}");
+}
+
+int[] scores = { 7, 9, 4 };
+int sum = 0;
+for (int i = 0; i < scores.Length; i++) {
+    sum += scores[i];
+}
+Console.WriteLine($"{guests.Count} guests, sum {sum}");
+@parts
+new List<string> { "Ana", "Ben" } :: A new list with two names in it.
+guests.Add("Cy"); :: Puts Cy at the end.
+foreach (var guest in guests) { :: For every item in guests, call it guest.
+int[] scores = { 7, 9, 4 }; :: An array: always three places.
+scores.Length :: How many places. For a list the word is Count.
+scores[i] :: The item with number i. Counting starts at 0.
+@play
+Ask for `guests[5]` and read the note.
+@quiz
+How do you add something to a List?
+* list.Add(x)
+- list + x
+- list[x]
+? Add puts it at the end, and the list grows.
+@do
+Put all numbers above 10 from the array in a new list called `big`. Show each one on its own line, and then `Found 3`, with `big.Count`.
+@start
+int[] numbers = { 4, 15, 8, 23, 42, 10 };
+
+@hint
+`var big = new List<int>();`
+@hint
+In the loop: `if (n > 10) big.Add(n);`
+@answer
+int[] numbers = { 4, 15, 8, 23, 42, 10 };
+var big = new List<int>();
+foreach (int n in numbers) {
+    if (n > 10) big.Add(n);
+}
+foreach (int n in big) Console.WriteLine(n);
+Console.WriteLine($"Found {big.Count}");
+@check
+/List<int>/.test($src) && /big\.Add\(/.test($src) :: Fill a list with `Add`
+$lines.slice(0, 3).join() === "15,23,42" :: Show 15, 23 and 42
+$lines[3] === "Found 3" && $src.includes("big.Count") :: Then show `Found 3`
+=== lesson | cs-methods | Methods | A method is your own command.
+@like
+Teach a dog "sit" once. After that, one word is enough.
+@teach
+You write what comes out, the name, and what goes in: `int Add(int a, int b)`. `void` means that nothing comes out. Names of methods start with a big letter.
+
+If the whole method is one answer, use `=>`: `int Double(int n) => n * 2;`.
+
+You can give a value in case nobody hands one in: `string Greet(string name, string word = "Hi")`.
+@code
+int Area(int width, int height) {
+    return width * height;
+}
+int Double(int n) => n * 2;
+void Greet(string name, string word = "Hi") {
+    Console.WriteLine($"{word}, {name}!");
+}
+
+Greet("Ana");
+Greet("Ben", "Good morning");
+Console.WriteLine(Area(3, 4) + Double(5));
+@parts
+int Area(int width, int height) { :: Takes two whole numbers and gives one back.
+return width * height; :: Hands over the answer.
+int Double(int n) => n * 2; :: The short form, for one single answer.
+string word = "Hi" :: If nobody gives a word, it is Hi.
+Area(3, 4) + Double(5) :: 12 plus 10.
+@play
+Call `Greet(word: "Bye", name: "Cy");`
+@quiz
+What does void say about a method?
+* It gives nothing back
+- It takes nothing
+- It isn't finished
+? The word in front of the name is about what comes out.
+@do
+Write a method `IsPrime(int n)` that gives back a `bool`: `true` if the number can only be divided by 1 and itself. Numbers below 2 are not prime. The loop is done.
+@start
+
+foreach (int n in new[] { 1, 2, 9, 13 }) {
+    Console.WriteLine($"{n}: {IsPrime(n)}");
+}
+@hint
+Try all numbers from 2 up to n: if `n % i == 0`, it isn't prime.
+@hint
+Start with `if (n < 2) return false;` and end with `return true;`
+@answer
+bool IsPrime(int n) {
+    if (n < 2) return false;
+    for (int i = 2; i < n; i++) {
+        if (n % i == 0) return false;
+    }
+    return true;
+}
+
+foreach (int n in new[] { 1, 2, 9, 13 }) {
+    Console.WriteLine($"{n}: {IsPrime(n)}");
+}
+@check
+/bool IsPrime\s*\(\s*int/.test($src) :: Write `bool IsPrime(int n)`
+$lines[0] === "1: False" && $lines[1] === "2: True" :: 1 isn't prime, 2 is
+$lines[2] === "9: False" && $lines[3] === "13: True" :: 9 isn't prime, 13 is
+=== lesson | cs-text | Work with text | Cut, clean and rebuild text.
+@like
+Letters on a string of beads. You can cut it, take the ends off, and make a new string.
+@teach
+Text never changes. Each tool gives you a **new** text, so keep the result.
+
+`Trim()` takes off spaces at the ends, `ToUpper()` makes big letters, `Split(' ')` cuts into pieces, and `string.Join("-", list)` glues them back. `Contains` looks inside.
+
+`text[0]` is the first letter, and `text[^1]` the last. `text[1..]` is everything from the second letter on.
+@code
+string raw = "  hello big world ";
+string text = raw.Trim();
+string[] words = text.Split(' ');
+Console.WriteLine(words.Length);
+Console.WriteLine(string.Join("-", words));
+
+string first = words[0];
+Console.WriteLine(char.ToUpper(first[0]) + first[1..]);
+Console.WriteLine(text.Contains("big"));
+Console.WriteLine(text[^1]);
+@parts
+raw.Trim() :: A new text without the spaces at the ends.
+text.Split(' ') :: Cuts at every space. The result is an array.
+string.Join("-", words) :: Glues the pieces together with a dash in between.
+char.ToUpper(first[0]) :: The first letter, made big.
+first[1..] :: Everything after the first letter.
+text[^1] :: The last letter. ^1 counts from the end.
+@play
+Show `text.Replace("big", "small")`.
+@quiz
+After text.ToUpper(); on its own line, what is in text?
+* The same as before
+- The text in big letters
+- Nothing
+? The new text was made, but nobody kept it. Write text = text.ToUpper();
+@do
+Read a line and show it with every word starting with a big letter: `the big cat` becomes `The Big Cat`.
+@stdin
+the big cat
+@start
+string line = Console.ReadLine() ?? "";
+
+@hint
+Split it, change each word, and join it again.
+@hint
+In a `for` loop you can change the array: `words[i] = char.ToUpper(words[i][0]) + words[i][1..];`
+@answer
+string line = Console.ReadLine() ?? "";
+string[] words = line.Split(' ');
+for (int i = 0; i < words.Length; i++) {
+    words[i] = char.ToUpper(words[i][0]) + words[i][1..];
+}
+Console.WriteLine(string.Join(" ", words));
+@check
+$out === "The Big Cat" :: `the big cat` becomes `The Big Cat`
+$out === "A B" :: Words of one letter work too :: a b
+$out === "Learn C# Today" :: It works for other text :: learn c# today
+=== lesson | cs-dict | Dictionaries | Find a value by its name.
+@like
+In a real dictionary you look up a word, and next to it you find the meaning.
+@teach
+`Dictionary<string, int>` has text as the key and a number as the value.
+
+`ages["Ana"] = 30` puts something in. Asking for a key that isn't there stops your program. So ask in a safe way: `TryGetValue` tells you whether it is there, and hands over the value at the same time.
+
+With `foreach (var (name, age) in ages)` you visit all pairs.
+@code
+var ages = new Dictionary<string, int> {
+    ["Ana"] = 30,
+    ["Ben"] = 25,
+};
+ages["Cy"] = 41;
+
+if (ages.TryGetValue("Ben", out int age)) {
+    Console.WriteLine($"Ben is {age}");
+}
+Console.WriteLine(ages.GetValueOrDefault("Zoe", -1));
+foreach (var (name, years) in ages) {
+    Console.WriteLine($"{name}: {years}");
+}
+@parts
+new Dictionary<string, int> :: Names as keys, numbers as values.
+["Ana"] = 30, :: One pair.
+ages["Cy"] = 41; :: Adds a pair, or changes it if it is there.
+ages.TryGetValue("Ben", out int age) :: True if Ben is there, and then age has the value.
+ages.GetValueOrDefault("Zoe", -1) :: The value, or -1 when there is none.
+var (name, years) :: Takes each pair apart.
+@play
+Write `Console.WriteLine(ages["Zoe"]);` and read the note.
+@quiz
+What does ages["Zoe"] do when there is no Zoe?
+* It stops the program with an error
+- It gives 0
+- It adds Zoe
+? Use TryGetValue or GetValueOrDefault when you aren't sure.
+@do
+Read a line of words and count how often each word comes. Show each one like `cat: 2`, in the order in which they first came.
+@stdin
+cat dog cat bird
+@start
+string[] words = (Console.ReadLine() ?? "").Split(' ');
+var counts = new Dictionary<string, int>();
+
+@hint
+`counts[w] = counts.GetValueOrDefault(w) + 1;` starts at 0 for a new word.
+@answer
+string[] words = (Console.ReadLine() ?? "").Split(' ');
+var counts = new Dictionary<string, int>();
+foreach (var w in words) {
+    counts[w] = counts.GetValueOrDefault(w) + 1;
+}
+foreach (var (w, n) in counts) {
+    Console.WriteLine($"{w}: {n}");
+}
+@check
+/foreach|for\s*\(/.test($src) :: Use a loop
+$out === "cat: 2\ndog: 1\nbird: 1" :: Show `cat: 2`, `dog: 1` and `bird: 1`
+$out === "a: 3" :: It works for other words too :: a a a
+=== project | cs-p1 | Project: hangman | Text, lists, loops and a decision.
+@do
+Build the heart of the word game hangman.
+
+The first line of input is the secret word. The second line has the letters that somebody guesses, one after the other. After each guess, show the word with `_` for the letters that aren't found yet, like `_a_a_a`.
+
+A wrong letter costs one of 3 lives. When the word is complete, show `Won with 2 lives` and stop. When there are no lives left, show `Lost: ` and the word, and stop.
+@stdin
+banana
+axbn
+@start
+string word = Console.ReadLine() ?? "";
+string guesses = Console.ReadLine() ?? "";
+var found = new HashSet<char>();
+int lives = 3;
+
+@hint
+A `HashSet` remembers things once. `found.Add(c)` puts a letter in, and `found.Contains(c)` asks for it.
+@hint
+Build the text letter by letter: `foreach (char c in word) shown += found.Contains(c) ? c : '_';`
+@hint
+The word is complete when `shown == word`. `return;` stops the whole program.
+@answer
+string word = Console.ReadLine() ?? "";
+string guesses = Console.ReadLine() ?? "";
+var found = new HashSet<char>();
+int lives = 3;
+
+foreach (char guess in guesses) {
+    if (word.Contains(guess)) found.Add(guess);
+    else lives--;
+
+    string shown = "";
+    foreach (char c in word) shown += found.Contains(c) ? c : '_';
+    Console.WriteLine(shown);
+
+    if (shown == word) {
+        Console.WriteLine($"Won with {lives} lives");
+        return;
+    }
+    if (lives == 0) {
+        Console.WriteLine($"Lost: {word}");
+        return;
+    }
+}
+@check
+$lines[0] === "_a_a_a" && $lines[1] === "_a_a_a" :: `a` is right, `x` is wrong
+$lines[2] === "ba_a_a" && $lines[3] === "banana" :: Then the word fills up
+$lines[4] === "Won with 2 lives" :: Show `Won with 2 lives`
+$lines.at(-1) === "Lost: sun" && $lines.length === 4 :: Three wrong letters, and you lose :: sun\nabcs
+=== world | Objects | Build your own kinds of things
+=== lesson | cs-classes | Classes | A plan for your own kind of thing.
+@like
+A cookie cutter is the class. The cookies are the objects. Same shape, but each one can have its own icing.
+@teach
+A class has **properties** (what it knows) and methods (what it can do).
+
+`public string Name { get; }` can be read by everyone, but only be set when the object is made. `{ get; private set; }` can be changed, but only from inside the class.
+
+The **constructor** has the name of the class, and runs when you write `new`. In this course, classes stand **below** the rest of the code.
+@code
+var rex = new Dog("Rex");
+rex.Eat(3);
+rex.Eat(-10);
+Console.WriteLine($"{rex.Name} weighs {rex.Weight}");
+
+class Dog {
+    public string Name { get; }
+    public int Weight { get; private set; } = 10;
+
+    public Dog(string name) {
+        Name = name;
+    }
+    public void Eat(int food) {
+        if (food > 0) Weight += food;
+    }
+}
+@parts
+new Dog("Rex") :: Makes one dog.
+rex.Eat(3); :: Rex does something, and gets heavier.
+public string Name { get; } :: Everyone may read it. Nobody can change it later.
+{ get; private set; } = 10; :: Readable for all, changeable only inside. It starts at 10.
+public Dog(string name) { :: The constructor.
+if (food > 0) Weight += food; :: The class guards its own data.
+@play
+Write `rex.Weight = 500;` and read the note.
+@quiz
+What does private set mean?
+* Only code inside the class can change the value
+- Nobody can read the value
+- The value never changes
+? Reading is open for all. Changing goes through the methods.
+@do
+Make a class `Lamp` with a property `IsOn` (a `bool` that starts as `false`, and that only the class can change) and a method `Toggle()` that turns it around. The other lines are done.
+@start
+var lamp = new Lamp();
+lamp.Toggle();
+Console.WriteLine(lamp.IsOn);
+lamp.Toggle();
+Console.WriteLine(lamp.IsOn);
+
+@hint
+`public bool IsOn { get; private set; }`
+@hint
+Turning around is `IsOn = !IsOn;`
+@answer
+var lamp = new Lamp();
+lamp.Toggle();
+Console.WriteLine(lamp.IsOn);
+lamp.Toggle();
+Console.WriteLine(lamp.IsOn);
+
+class Lamp {
+    public bool IsOn { get; private set; }
+
+    public void Toggle() {
+        IsOn = !IsOn;
+    }
+}
+@check
+/class Lamp/.test($src) :: Make the class `Lamp`
+/IsOn\s*\{\s*get;\s*private set;/.test($src) :: Only the class may change `IsOn`
+$out === "True\nFalse" :: Show `True` and then `False`
+=== lesson | cs-interfaces | Interfaces | A promise about what a class can do.
+@like
+Every charger with the right plug fits your phone. The phone doesn't ask who made it.
+@teach
+An **interface** lists what a class must have, without code. By habit its name starts with a big `I`.
+
+A class writes `: IAnimal` to keep the promise. A list of `IAnimal` can then hold them all, and each one answers in its own way.
+
+A class can also take over another **class**. The parent marks a method with `virtual`, and the child replaces it with `override`.
+@code
+IAnimal[] farm = { new Cow(), new Cat(), new Kitten() };
+foreach (var a in farm) {
+    Console.WriteLine(a.Sound());
+}
+
+interface IAnimal {
+    string Sound();
+}
+class Cow : IAnimal {
+    public string Sound() => "Moo";
+}
+class Cat : IAnimal {
+    public virtual string Sound() => "Meow";
+}
+class Kitten : Cat {
+    public override string Sound() => "Tiny " + base.Sound();
+}
+@parts
+IAnimal[] farm :: One array for all kinds of animals.
+a.Sound() :: Each animal answers in its own way.
+interface IAnimal { :: The promise: every animal has a Sound.
+class Cow : IAnimal { :: Cow keeps the promise.
+public virtual string Sound() :: Children may replace this.
+public override string Sound() :: And here Kitten does.
+base.Sound() :: Asks the parent for its version.
+@play
+Add a class `Duck`. The loop stays the same.
+@quiz
+What is inside an interface?
+* What a class must have, without code
+- Ready-made code
+- Data
+? It says what, never how.
+@do
+Make an interface `IShape` with `double Area();`. Make the classes `Square` (a side) and `Circle` (a radius), and use `Math.PI`. The other lines are done.
+@start
+IShape[] shapes = { new Square(3), new Circle(1) };
+foreach (var s in shapes) Console.WriteLine($"{s.Area():F2}");
+
+@hint
+A short way for the constructor: `class Square(double side) : IShape { ... }`. Then you can use `side` in the whole class.
+@hint
+`public double Area() => Math.PI * radius * radius;`
+@answer
+IShape[] shapes = { new Square(3), new Circle(1) };
+foreach (var s in shapes) Console.WriteLine($"{s.Area():F2}");
+
+interface IShape {
+    double Area();
+}
+class Square(double side) : IShape {
+    public double Area() => side * side;
+}
+class Circle(double radius) : IShape {
+    public double Area() => Math.PI * radius * radius;
+}
+@check
+/interface IShape/.test($src) :: Make the interface `IShape`
+($src.match(/:\s*IShape/g) || []).length >= 2 :: Both classes keep the promise
+$out === "9.00\n3.14" :: Show 9.00 and 3.14
+=== lesson | cs-records | Records | A class for plain data, in one line.
+@like
+A business card only holds facts. And when someone moves, you print a new card. You don't scratch on the old one.
+@teach
+`record Point(int X, int Y);` makes a type with two properties, a constructor, a nice text for the screen, and a real comparison.
+
+Two records with the same values are **equal**. For classes that isn't so.
+
+A record doesn't change. With `with` you make a copy in which something is different: `p with { X = 5 }`.
+@code
+var a = new Point(1, 2);
+var b = new Point(1, 2);
+Console.WriteLine(a == b);
+
+var moved = a with { X = 5 };
+Console.WriteLine(moved);
+Console.WriteLine(a);
+
+var (x, y) = moved;
+Console.WriteLine(x + y);
+
+record Point(int X, int Y);
+@parts
+record Point(int X, int Y); :: The whole type, in one line.
+a == b :: True, because the values are the same.
+a with { X = 5 } :: A copy with another X. a stays as it is.
+Console.WriteLine(moved); :: A record knows how to show itself.
+var (x, y) = moved; :: Takes the record apart.
+@play
+Change `record` to `class` and see what is lost.
+@quiz
+What does p with { X = 5 } do?
+* It makes a copy with a new X
+- It changes p
+- It checks if X is 5
+? The old one stays as it was. That makes records safe to share.
+@do
+Make a record `Item` with a `string Name` and a `decimal Price`. Make one of 20, and then a copy with half the price, using `with`. Show both.
+@start
+
+@hint
+`var sale = item with { Price = item.Price / 2 };`
+@hint
+The record stands at the bottom: `record Item(string Name, decimal Price);`
+@answer
+var item = new Item("Lamp", 20m);
+var sale = item with { Price = item.Price / 2 };
+Console.WriteLine(item);
+Console.WriteLine(sale);
+
+record Item(string Name, decimal Price);
+@check
+/record Item\s*\(\s*string Name\s*,\s*decimal Price\s*\)/.test($src) :: Make the record `Item`
+/with\s*\{/.test($src) :: Make the copy using `with`
+/Price = 20/.test($lines[0] ?? "") && /Price = 10/.test($lines[1] ?? "") :: Show 20 first, and then 10
+=== lesson | cs-errors | When things go wrong | try, catch, and values that may be empty.
+@like
+A trapeze artist trains above a net. They don't plan to fall, but the net is there.
+@teach
+`throw new ArgumentException("...")` stops the work and sends the problem up. `catch` takes it, and `finally` always runs.
+
+For things that go wrong all the time, such as a typing mistake, don't use errors. `int.TryParse` tells you with true or false.
+
+A `?` after a type means "may be empty": `string? name`. `name?.Length` is safe when it is empty, and `??` gives a spare value.
+@code
+int Half(int n) {
+    if (n % 2 != 0) throw new ArgumentException($"{n} is odd");
+    return n / 2;
+}
+
+try {
+    Console.WriteLine(Half(8));
+    Console.WriteLine(Half(5));
+} catch (ArgumentException e) {
+    Console.WriteLine($"Problem: {e.Message}");
+} finally {
+    Console.WriteLine("Done");
+}
+
+string? nick = null;
+Console.WriteLine(nick?.Length ?? 0);
+Console.WriteLine(int.TryParse("12x", out int n) ? n : -1);
+@parts
+throw new ArgumentException( :: Stops here, and sends the problem up.
+catch (ArgumentException e) { :: Takes this kind of problem.
+finally { :: Runs in every case.
+string? nick = null; :: Text that may be missing.
+nick?.Length ?? 0 :: The length if there is a text, else 0.
+int.TryParse("12x", out int n) :: Tries to make a number of it. Here it fails, without an error.
+@play
+Take the `try` away and see what happens.
+@quiz
+A visitor types abc where a number should be. What fits best?
+* int.TryParse
+- int.Parse without anything around it
+- throw
+? People make typing mistakes all day. That is normal, not an emergency.
+@do
+Read lines until the input ends. Add up all lines that are whole numbers. For the others show `Skipped: ` and the line. At the end show `Sum: ` and the sum.
+@stdin
+5
+cat
+7
+2.5
+@start
+int sum = 0;
+string? line;
+while ((line = Console.ReadLine()) != null) {
+
+}
+
+@hint
+`if (int.TryParse(line, out int n))` and then `sum += n;`
+@answer
+int sum = 0;
+string? line;
+while ((line = Console.ReadLine()) != null) {
+    if (int.TryParse(line, out int n)) sum += n;
+    else Console.WriteLine($"Skipped: {line}");
+}
+Console.WriteLine($"Sum: {sum}");
+@check
+$src.includes("TryParse") :: Use `int.TryParse`
+$out === "Skipped: cat\nSkipped: 2.5\nSum: 12" :: Skip `cat` and `2.5`, and the sum is 12
+$out === "Sum: -1" :: Negative numbers count too :: -3\n2
+=== mix | cs-m2 | The parking garage | A class that guards its rules.
+@do
+Make a class `Garage` with room for a number of cars (given in the constructor).
+
+`Enter(string plate)` lets a car in. It gives `false` when the garage is full, or when the car is already inside. `Leave(string plate)` gives `true` when the car was inside. `Free` tells how many places are left. The other lines are done.
+@start
+var g = new Garage(2);
+Console.WriteLine(g.Enter("AA-1"));
+Console.WriteLine(g.Enter("AA-1"));
+Console.WriteLine(g.Enter("BB-2"));
+Console.WriteLine(g.Enter("CC-3"));
+Console.WriteLine(g.Leave("AA-1"));
+Console.WriteLine(g.Leave("ZZ-9"));
+Console.WriteLine(g.Free);
+
+@hint
+Keep the plates in a `private readonly HashSet<string> cars = new();`
+@hint
+`cars.Add(plate)` already gives `false` when the plate is there, and `cars.Remove(plate)` gives `false` when it isn't.
+@hint
+`public int Free => room - cars.Count;`
+@answer
+var g = new Garage(2);
+Console.WriteLine(g.Enter("AA-1"));
+Console.WriteLine(g.Enter("AA-1"));
+Console.WriteLine(g.Enter("BB-2"));
+Console.WriteLine(g.Enter("CC-3"));
+Console.WriteLine(g.Leave("AA-1"));
+Console.WriteLine(g.Leave("ZZ-9"));
+Console.WriteLine(g.Free);
+
+class Garage(int room) {
+    private readonly HashSet<string> cars = new();
+
+    public int Free => room - cars.Count;
+    public bool Enter(string plate) => Free > 0 && cars.Add(plate);
+    public bool Leave(string plate) => cars.Remove(plate);
+}
+@check
+/class Garage/.test($src) :: Make the class `Garage`
+$lines[0] === "True" && $lines[1] === "False" :: The same car can't enter two times
+$lines[2] === "True" && $lines[3] === "False" :: The third car finds it full
+$lines[4] === "True" && $lines[5] === "False" :: Only a car that is inside can leave
+$lines[6] === "1" :: One place is free at the end
+=== world | Expert C# | The tools professionals use every day
+=== lesson | cs-linq | LINQ | Ask your lists questions.
+@like
+Instead of walking through the whole library, you ask at the desk: "All books about cats, the newest first, please."
+@teach
+LINQ works on every list. `Where` keeps items, `Select` changes each one, `OrderBy` sorts, and `Sum`, `Count`, `Max` and `Average` give one number.
+
+`x => x.Price > 10` is a **lambda**: a tiny method without a name. Read `=>` as "goes to".
+
+LINQ is **lazy**: nothing happens until you use the result. `ToList()` makes it happen now.
+@code
+var items = new List<Item> {
+    new("Lamp", 30), new("Pen", 2), new("Bag", 45), new("Cup", 8),
+};
+
+var cheap = items
+    .Where(i => i.Price < 40)
+    .OrderByDescending(i => i.Price)
+    .Select(i => i.Name);
+Console.WriteLine(string.Join(", ", cheap));
+Console.WriteLine(items.Sum(i => i.Price));
+Console.WriteLine(items.Any(i => i.Price > 100));
+
+foreach (var g in items.GroupBy(i => i.Price >= 10 ? "big" : "small")) {
+    Console.WriteLine($"{g.Key}: {g.Count()}");
+}
+
+record Item(string Name, int Price);
+@parts
+.Where(i => i.Price < 40) :: Keeps only items under 40.
+.OrderByDescending(i => i.Price) :: Sorts, with the most expensive first.
+.Select(i => i.Name) :: Takes only the name of each one.
+items.Sum(i => i.Price) :: Adds up all prices.
+items.Any(i => i.Price > 100) :: Is there at least one? True or false.
+items.GroupBy( :: Makes heaps of items that belong together.
+g.Key :: The name of the heap.
+@play
+Show the average price with `items.Average(i => i.Price)`.
+@quiz
+What does Select do?
+* It changes every item into something else
+- It keeps some of the items
+- It sorts
+? Where keeps, Select changes, OrderBy sorts.
+@do
+From the words, take those with more than 3 letters, make them big, sort them by the alphabet, and show them joined with a space. Use LINQ and no loop.
+@start
+string[] words = { "we", "learn", "to", "code", "with", "joy" };
+
+@hint
+`words.Where(...).Select(...).OrderBy(w => w)`
+@answer
+string[] words = { "we", "learn", "to", "code", "with", "joy" };
+var result = words.Where(w => w.Length > 3).Select(w => w.ToUpper()).OrderBy(w => w);
+Console.WriteLine(string.Join(" ", result));
+@check
+$src.includes(".Where(") && $src.includes(".Select(") && /\.Order(By)?\(/.test($src) :: Use `Where`, `Select` and `OrderBy`
+!/\b(for|foreach|while)\b/.test($src) :: Don't use a loop
+$out === "CODE LEARN WITH" :: Show `CODE LEARN WITH`
+=== lesson | cs-async | Wait without stopping | async and await for slow jobs.
+@like
+You start the washing machine and cook while it runs. Nobody watches the machine for an hour.
+@teach
+Loading a file or a web page takes time. If your app just waits, the window freezes.
+
+A slow method gives back a `Task`: a promise of an answer. `await` waits for it, but lets the rest go on. A method that uses `await` is marked with `async`.
+
+`Task.WhenAll` waits for many tasks that run at the same time.
+@code
+async Task<string> Load(string name, int ms) {
+    await Task.Delay(ms);
+    return $"{name} loaded";
+}
+
+var watch = System.Diagnostics.Stopwatch.StartNew();
+string[] all = await Task.WhenAll(Load("map", 300), Load("music", 200));
+foreach (var s in all) Console.WriteLine(s);
+Console.WriteLine(watch.ElapsedMilliseconds < 480 ? "at the same time" : "one by one");
+@parts
+async Task<string> Load( :: A slow method that will give a text later.
+await Task.Delay(ms); :: Pretends to work. Others can go on in the meantime.
+Task.WhenAll( :: Waits until all of them are ready.
+string[] all = await :: Now the answers are really here.
+@play
+Wait for them one after the other: `await Load("map", 300); await Load("music", 200);`
+@quiz
+What does await do?
+* It waits for the answer, without blocking the rest
+- It makes the job faster
+- It stops the program
+? The slow job takes just as long. But other work can be done in the meantime.
+@do
+Write an async method `Square(int n)` that waits 100 ms and gives back `n * n`. Start it for 1, 2, 3 and 4 at the same time, and show the sum of the answers.
+@start
+
+@hint
+`async Task<int> Square(int n) { await Task.Delay(100); return n * n; }`
+@hint
+`int[] all = await Task.WhenAll(Square(1), Square(2), Square(3), Square(4));` and then `all.Sum()`.
+@answer
+async Task<int> Square(int n) {
+    await Task.Delay(100);
+    return n * n;
+}
+int[] all = await Task.WhenAll(Square(1), Square(2), Square(3), Square(4));
+Console.WriteLine(all.Sum());
+@check
+/async Task<int> Square/.test($src) :: Write `async Task<int> Square`
+$src.includes("Task.WhenAll") :: Start them together with `Task.WhenAll`
+$out === "30" :: Show 30
+=== lesson | cs-generics | Generics | One class or method for every type.
+@like
+A box with a lid can hold shoes or books. The box is the same.
+@teach
+`List<T>` works for every type, and you can build such things yourself. `T` is a blank that gets filled in when you use it.
+
+`where T : IComparable<T>` puts a condition on the blank: "only types that you can compare". Then you may use `CompareTo`. It gives a number above 0 when the first one is bigger.
+
+With `object` you could also store anything, but then the type is lost, and mistakes only show up later.
+@code
+var stack = new Stack2<string>();
+stack.Push("first");
+stack.Push("second");
+Console.WriteLine(stack.Pop());
+Console.WriteLine(Biggest(3, 8) + " " + Biggest("pear", "apple"));
+
+T Biggest<T>(T a, T b) where T : IComparable<T> => a.CompareTo(b) > 0 ? a : b;
+
+class Stack2<T> {
+    private readonly List<T> items = new();
+    public void Push(T item) => items.Add(item);
+    public T Pop() {
+        if (items.Count == 0) throw new InvalidOperationException("The stack is empty");
+        T last = items[^1];
+        items.RemoveAt(items.Count - 1);
+        return last;
+    }
+}
+@parts
+new Stack2<string>() :: Here the blank is filled in with string.
+T Biggest<T>(T a, T b) :: A method with a blank. Both values must have the same type.
+where T : IComparable<T> :: Only types that can be compared.
+a.CompareTo(b) > 0 :: Is a bigger than b?
+class Stack2<T> { :: A class with a blank.
+items[^1] :: The last item.
+@play
+Push a number on the stack of text. Then call `Pop` three times.
+@quiz
+Why is List<int> better than a list of object?
+* C# knows what is inside and catches mistakes early
+- It can hold more
+- It can hold every type at once
+? With object, you would have to check and convert everything yourself.
+@do
+Make a class `Pair<A, B>` with the properties `First` and `Second`, and a method `Swap()` that gives back a `Pair<B, A>` the other way round. The other lines are done.
+@start
+var p = new Pair<string, int>("Ana", 30);
+var q = p.Swap();
+Console.WriteLine($"{q.First} {q.Second}");
+
+@hint
+`class Pair<A, B>(A first, B second) { public A First { get; } = first; ... }`
+@hint
+`public Pair<B, A> Swap() => new(Second, First);`
+@answer
+var p = new Pair<string, int>("Ana", 30);
+var q = p.Swap();
+Console.WriteLine($"{q.First} {q.Second}");
+
+class Pair<A, B>(A first, B second) {
+    public A First { get; } = first;
+    public B Second { get; } = second;
+    public Pair<B, A> Swap() => new(Second, First);
+}
+@check
+/(class|record) Pair<\w+,\s*\w+>/.test($src) :: Make `Pair` with two blanks
+/Pair<\w+,\s*\w+> Swap\s*\(\s*\)/.test($src) :: Write the method `Swap`
+$out === "30 Ana" :: Show `30 Ana`
+=== lesson | cs-events | Events | Say what happens, and let others listen.
+@like
+The school bell rings. The pupils go in, the teacher takes a book, and the cook starts the soup. The bell knows none of them.
+@teach
+An `Action<int>` is a variable that holds a **method**: one that takes an int and gives nothing back. A `Func<int, bool>` holds a method that gives an answer.
+
+An `event` is a list of such methods. Others add theirs with `+=`. The class rings the bell with `Invoke`, and the `?.` in front makes it safe when nobody is listening.
+
+In Unity you meet this all the time: "when the player is hit, do this".
+@code
+var player = new Player();
+player.Hit += life => Console.WriteLine($"Life bar: {life}");
+player.Hit += life => { if (life < 50) Console.WriteLine("Play the danger music"); };
+
+player.TakeDamage(30);
+player.TakeDamage(40);
+
+class Player {
+    public event Action<int>? Hit;
+    private int life = 100;
+
+    public void TakeDamage(int amount) {
+        life = Math.Max(0, life - amount);
+        Hit?.Invoke(life);
+    }
+}
+@parts
+player.Hit += life => :: Listens. This small method runs at every hit.
+public event Action<int>? Hit; :: The bell. Listeners get an int.
+Math.Max(0, life - amount) :: Never goes below 0.
+Hit?.Invoke(life); :: Rings the bell, if anyone is listening.
+@play
+Add a listener that says `Game over` when the life is 0.
+@quiz
+What does += do with an event?
+* It adds a listener
+- It adds two numbers
+- It rings the bell
+? You can add as many listeners as you like. -= takes one away.
+@do
+Make a class `Thermometer` with an event `TooHot` that hands over an int. Its method `Set(int degrees)` rings the bell only above 30. The other lines are done.
+@start
+var t = new Thermometer();
+t.TooHot += d => Console.WriteLine($"Too hot: {d}");
+t.Set(25);
+t.Set(35);
+t.Set(30);
+
+@hint
+`public event Action<int>? TooHot;`
+@hint
+`if (degrees > 30) TooHot?.Invoke(degrees);`
+@answer
+var t = new Thermometer();
+t.TooHot += d => Console.WriteLine($"Too hot: {d}");
+t.Set(25);
+t.Set(35);
+t.Set(30);
+
+class Thermometer {
+    public event Action<int>? TooHot;
+
+    public void Set(int degrees) {
+        if (degrees > 30) TooHot?.Invoke(degrees);
+    }
+}
+@check
+/event Action<int>\??\s+TooHot/.test($src) :: Make the event `TooHot`
+$src.includes("Invoke") || /TooHot\s*\(/.test($src) :: Ring the bell with `Invoke`
+$out === "Too hot: 35" :: Only 35 is too hot
+=== project | cs-p2 | Final project: a tiny adventure | Records, interfaces, LINQ and clean code together.
+@do
+Build a small game. The player starts in the `hall`. The rooms and doors are given.
+
+Read one command on each line. `go north` walks through a door and shows `You are in the garden`. Without a door there, show `No way`. `take key` takes a thing that lies in the room and shows `Taken: key`, or `No key here`. `bag` shows what you carry, by the alphabet: `Bag: key, lamp`, or `Bag: empty`. For any other command, show `What?`. On `quit`, stop with `Bye after 3 rooms`: how many **different** rooms you have seen.
+@stdin
+take lamp
+go north
+take key
+take key
+bag
+go west
+dance
+go south
+quit
+@start
+var doors = new Dictionary<(string Room, string Way), string> {
+    [("hall", "north")] = "garden",
+    [("garden", "south")] = "hall",
+    [("hall", "east")] = "kitchen",
+    [("kitchen", "west")] = "hall",
+};
+var things = new Dictionary<string, List<string>> {
+    ["hall"] = new() { "lamp" },
+    ["garden"] = new() { "key" },
+    ["kitchen"] = new() { "bread" },
+};
+
+@hint
+You need `string here = "hall";`, a `List<string>` for the bag, and a `HashSet<string>` for the rooms you have seen. The hall is in it from the start.
+@hint
+Walking: `if (doors.TryGetValue((here, word), out var next))`
+@hint
+Taking: `things[here].Remove(word)` gives `true` when it was there.
+@hint
+Split a line into two parts: `var parts = line.Split(' ', 2);` and take `parts.Length > 1 ? parts[1] : ""` for the second.
+@answer
+var doors = new Dictionary<(string Room, string Way), string> {
+    [("hall", "north")] = "garden",
+    [("garden", "south")] = "hall",
+    [("hall", "east")] = "kitchen",
+    [("kitchen", "west")] = "hall",
+};
+var things = new Dictionary<string, List<string>> {
+    ["hall"] = new() { "lamp" },
+    ["garden"] = new() { "key" },
+    ["kitchen"] = new() { "bread" },
+};
+
+string here = "hall";
+var bag = new List<string>();
+var seen = new HashSet<string> { here };
+string? line;
+while ((line = Console.ReadLine()) != null) {
+    var parts = line.Split(' ', 2);
+    string word = parts.Length > 1 ? parts[1] : "";
+    switch (parts[0]) {
+        case "go":
+            if (doors.TryGetValue((here, word), out var next)) {
+                here = next;
+                seen.Add(here);
+                Console.WriteLine($"You are in the {here}");
+            } else Console.WriteLine("No way");
+            break;
+        case "take":
+            if (things[here].Remove(word)) {
+                bag.Add(word);
+                Console.WriteLine($"Taken: {word}");
+            } else Console.WriteLine($"No {word} here");
+            break;
+        case "bag":
+            Console.WriteLine("Bag: " + (bag.Count == 0 ? "empty" : string.Join(", ", bag.OrderBy(x => x))));
+            break;
+        case "quit":
+            Console.WriteLine($"Bye after {seen.Count} rooms");
+            return;
+        default:
+            Console.WriteLine("What?");
+            break;
+    }
+}
+@check
+$lines[0] === "Taken: lamp" && $lines[1] === "You are in the garden" :: Take the lamp, and walk to the garden
+$lines[2] === "Taken: key" && $lines[3] === "No key here" :: The key is there only once
+$lines[4] === "Bag: key, lamp" :: The bag is sorted by the alphabet
+$lines[5] === "No way" && $lines[6] === "What?" :: No door to the west, and no command `dance`
+$lines[8] === "Bye after 2 rooms" :: You have seen 2 different rooms
+$out === "Bag: empty\nYou are in the kitchen\nBye after 2 rooms" :: It works for another game too :: bag\ngo east\nquit

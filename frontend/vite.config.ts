@@ -15,5 +15,7 @@ export default defineConfig({
   // The backend and the code runner come from Docker: docker compose up.
   server: { proxy: { "/api": process.env.API ?? "http://localhost:8080" } },
   worker: { format: "es" },
+  // Only the SQL worker uses it, so Vite would find it late and reload the page in the middle of a lesson.
+  optimizeDeps: { include: ["sql.js"] },
   build: { outDir: "../site", emptyOutDir: true, target: "es2022", chunkSizeWarningLimit: 700 },
 });

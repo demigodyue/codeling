@@ -1477,6 +1477,8 @@ An `istringstream` reads from a text as if someone typed it. That part is done.
 Because `get` gives a reference, `memory.get(name) += n;` changes the real number.
 @hint
 Put the commands in a `try` inside the loop, so one mistake doesn't stop the program.
+@hint
+For `show`, get the number **before** you write anything. Else half a line is already on the screen when the error comes.
 @answer
 #include <iostream>
 #include <map>
@@ -1510,7 +1512,10 @@ int main() {
             else if (command == "add") memory.get(name) += n;
             else if (command == "sub") memory.get(name) -= n;
             else if (command == "mul") memory.get(name) *= n;
-            else if (command == "show") std::cout << name << " = " << memory.get(name) << "\n";
+            else if (command == "show") {
+                int value = memory.get(name);
+                std::cout << name << " = " << value << "\n";
+            }
             else throw std::runtime_error("Unknown command " + command);
         } catch (const std::runtime_error& e) {
             std::cout << e.what() << "\n";

@@ -1,0 +1,959 @@
+=== data | shop
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, age INTEGER);
+INSERT INTO customers VALUES (1,'Ana','Rome',34),(2,'Ben','Oslo',22),(3,'Cy','Rome',45),(4,'Dee',NULL,29),(5,'Eva','Paris',61);
+CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, price REAL NOT NULL);
+INSERT INTO products VALUES (1,'Lamp','home',30),(2,'Pen','office',2.5),(3,'Chair','home',85),(4,'Notebook','office',4),(5,'Mug','home',9),(6,'Clock','home',30);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), product_id INTEGER NOT NULL REFERENCES products(id), amount INTEGER NOT NULL, day TEXT NOT NULL);
+INSERT INTO orders VALUES (1,1,1,1,'2026-01-10'),(2,1,2,10,'2026-01-10'),(3,2,3,2,'2026-02-03'),(4,3,2,4,'2026-02-14'),(5,3,5,6,'2026-03-01'),(6,1,4,3,'2026-03-05'),(7,5,1,1,'2026-03-05');
+=== data | pets
+CREATE TABLE pets (id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, age INTEGER, city TEXT);
+INSERT INTO pets VALUES (1,'Miso','cat',3,'Rome'),(2,'Rex','dog',7,'Oslo'),(3,'Bo','dog',2,'Rome'),(4,'Tom','cat',11,'Paris'),(5,'Kiwi','bird',1,'Rome'),(6,'Luna','cat',5,'Oslo');
+=== data | bank
+CREATE TABLE accounts (name TEXT PRIMARY KEY, money INTEGER NOT NULL CHECK (money >= 0));
+INSERT INTO accounts VALUES ('Ana',100),('Ben',40);
+=== data | empty
+CREATE TABLE notes (id INTEGER PRIMARY KEY, text TEXT);
+=== world | Ask questions | Get exactly the rows you want
+=== lesson | sql-select | Look in a table | SELECT shows what is in a table.
+@like
+A table is like a list on paper with columns: name, kind, age. SQL is how you ask someone to read parts of it to you.
+@teach
+A **database** keeps data in **tables**. A table has **columns** (what you know about each thing) and **rows** (one for each thing).
+
+`SELECT name FROM pets` means: "show me the column name from the table pets". A star `*` means all columns.
+
+SQL reads almost like English. People write the SQL words in big letters, so you can tell them from your own names. The computer doesn't mind.
+
+A command ends with `;`. You can look inside the table right on this page.
+@code
+SELECT * FROM pets;
+SELECT name, age FROM pets;
+@data
+pets
+@parts
+SELECT * :: Show all columns.
+FROM pets :: From this table.
+name, age :: Only these two columns, in this order.
+; :: The end of one command.
+@play
+Show the columns `kind` and `city`. Then ask for a column that doesn't exist.
+@quiz
+What does the star in SELECT * mean?
+* All columns
+- All tables
+- The most important row
+? You get every column. If you name the columns, you only get those.
+@do
+Show the `name` and the `city` of all pets, in that order.
+@start
+
+@hint
+Look at the second line of the example, and change one column.
+@answer
+SELECT name, city FROM pets;
+@check
+$cols.join() === "name,city" :: Show the columns `name` and `city`
+$rows.length === 6 && $rows[0][0] === "Miso" :: Show all six pets
+=== lesson | sql-where | Only some rows | WHERE keeps the rows you want.
+@like
+"Read me the names, but only of the dogs."
+@teach
+`WHERE` asks a question about each row. Only rows with the answer "yes" are shown.
+
+Text goes in **single** quotes: `kind = 'cat'`. Numbers don't need quotes. In SQL one `=` compares, and `<>` means "not the same".
+
+Join questions with `AND` and `OR`. Use round brackets when you mix them, so it is clear what belongs together.
+@code
+SELECT name, kind, age FROM pets
+WHERE age > 4;
+
+SELECT name FROM pets
+WHERE kind = 'cat' AND city = 'Oslo';
+@data
+pets
+@parts
+WHERE age > 4 :: Only rows where the age is more than 4.
+kind = 'cat' :: Text in single quotes. Big and small letters matter here.
+AND :: Both must be true.
+@play
+Change `AND` to `OR`. Then write `'Cat'` with a big C.
+@quiz
+How do you write "the city is Rome"?
+* city = 'Rome'
+- city == "Rome"
+- city is Rome
+? One equals sign, and single quotes around text.
+@do
+Show the `name` of all dogs, and of all pets from Paris.
+@start
+SELECT name FROM pets
+@hint
+A pet is fine if it is a dog **or** if it is from Paris.
+@hint
+`WHERE kind = 'dog' OR city = 'Paris'`
+@answer
+SELECT name FROM pets
+WHERE kind = 'dog' OR city = 'Paris';
+@check
+$src.includes("where") :: Use `WHERE`
+$rows.map(r => r[0]).sort().join() === "Bo,Rex,Tom" :: Show Rex, Bo and Tom
+=== lesson | sql-order | Put it in order | ORDER BY sorts, LIMIT takes the first few.
+@like
+A race: put everybody in order of their time, and then take the first three for the medals.
+@teach
+Without `ORDER BY`, a database may give the rows in **any** order. If the order matters, say so.
+
+`ORDER BY age` goes from small to big. `DESC` turns it around. With two columns, the second one decides when the first is the same.
+
+`LIMIT 3` gives only the first three rows. Always use it together with `ORDER BY`, else you get three random ones.
+@code
+SELECT name, age FROM pets
+ORDER BY age DESC
+LIMIT 3;
+
+SELECT city, name FROM pets
+ORDER BY city, name;
+@data
+pets
+@parts
+ORDER BY age DESC :: The oldest first. DESC means going down.
+LIMIT 3 :: Only the first three.
+ORDER BY city, name :: By city, and inside a city by name.
+@play
+Find the youngest pet.
+@quiz
+What does DESC do?
+* It sorts from big to small
+- It describes the table
+- It removes rows
+? It is short for "descending", which means going down.
+@do
+Show the `name` and `price` of the 2 cheapest products, the cheapest first.
+@start
+
+@data
+shop
+@hint
+Cheap first is the normal order, so you don't need `DESC`.
+@hint
+`ORDER BY price LIMIT 2`
+@answer
+SELECT name, price FROM products
+ORDER BY price
+LIMIT 2;
+@check
+$src.includes("order by") && $src.includes("limit") :: Use `ORDER BY` and `LIMIT`
+$cols.join() === "name,price" :: Show the name and the price
+JSON.stringify($rows) === '[["Pen",2.5],["Notebook",4]]' :: The pen comes first, and then the notebook
+=== lesson | sql-like | Search in text | LIKE, IN, BETWEEN and empty cells.
+@like
+You forgot the name, but you know that it starts with an L. That is enough to find it.
+@teach
+With `LIKE` you search for a pattern. `%` means "anything, or nothing": `'L%'` starts with L, and `'%o%'` has an o somewhere.
+
+`IN ('Rome', 'Oslo')` is short for a row of ORs. `BETWEEN 2 AND 5` includes both ends. `NOT` turns a question around.
+
+An empty cell is `NULL`: "we don't know". You can't find it with `=`, because nobody knows if unknown is the same as unknown. Write `IS NULL` or `IS NOT NULL`.
+@code
+SELECT name FROM customers WHERE name LIKE '%a';
+SELECT name, city FROM customers WHERE city IN ('Rome', 'Oslo');
+SELECT name, age FROM customers WHERE age BETWEEN 22 AND 34;
+SELECT name FROM customers WHERE city IS NULL;
+@data
+shop
+@parts
+LIKE '%a' :: Anything, and then an a at the end.
+IN ('Rome', 'Oslo') :: One of these.
+BETWEEN 22 AND 34 :: From 22 to 34, and both count.
+IS NULL :: The cell is empty.
+@play
+Try `WHERE city = NULL`. You get nothing, not even Dee.
+@quiz
+How do you find rows where the city is empty?
+* city IS NULL
+- city = NULL
+- city = ''
+? NULL means unknown, so = never says yes to it.
+@do
+Show the `name` of all products that have an `o` somewhere in their name **and** cost between 2 and 10.
+@start
+
+@data
+shop
+@hint
+`name LIKE '%o%'`
+@hint
+`AND price BETWEEN 2 AND 10`
+@answer
+SELECT name FROM products
+WHERE name LIKE '%o%' AND price BETWEEN 2 AND 10;
+@check
+$src.includes("like") :: Use `LIKE`
+JSON.stringify($rows) === '[["Notebook"]]' :: Only the notebook fits
+=== mix | sql-m1 | The newsletter | Rows, order and patterns together.
+@do
+The shop writes to its customers. Show `name` and `city` of everyone who is older than 25 **and** whose city is known. Sort by city, and inside a city by name.
+@start
+
+@data
+shop
+@hint
+"The city is known" is `city IS NOT NULL`.
+@answer
+SELECT name, city FROM customers
+WHERE age > 25 AND city IS NOT NULL
+ORDER BY city, name;
+@check
+$cols.join() === "name,city" :: Show the name and the city
+!$rows.some(r => r[1] === null) && $rows.length > 0 :: Leave out customers without a city
+$rows.map(r => r[0]).join() === "Eva,Ana,Cy" :: Eva, Ana and Cy, in this order
+$src.includes("order by") :: Use `ORDER BY`
+=== world | Count and combine | Get answers out of many rows
+=== lesson | sql-count | Count and add up | Turn many rows into one number.
+@like
+You don't want to see every bill of the month. You want to know what it all cost.
+@teach
+`COUNT(*)` counts rows. `SUM(price)` adds up, and `AVG`, `MIN` and `MAX` give the average, the smallest and the biggest.
+
+With `AS` you give a column a better name.
+
+You can also calculate in a row: `price * 2`. `ROUND(x, 2)` rounds to two places after the dot.
+
+`COUNT(city)` counts only cells that aren't empty. `COUNT(DISTINCT city)` counts each city only once.
+@code
+SELECT COUNT(*) AS products, MIN(price) AS cheapest, ROUND(AVG(price), 2) AS average
+FROM products;
+
+SELECT COUNT(*) AS people, COUNT(city) AS with_city, COUNT(DISTINCT city) AS cities
+FROM customers;
+@data
+shop
+@parts
+COUNT(*) AS products :: Counts all rows, and calls the result products.
+MIN(price) :: The smallest price.
+ROUND(AVG(price), 2) :: The average, with two places after the dot.
+COUNT(city) :: Counts only the rows where the city is filled in.
+COUNT(DISTINCT city) :: Counts every city only once.
+@play
+Add `WHERE kind = 'home'` to the first question.
+@quiz
+There are 5 customers, and one has no city. What is COUNT(city)?
+* 4
+- 5
+- 1
+? Empty cells don't count, unless you use COUNT(*).
+@do
+Show in one row how many `home` products there are (call it `how_many`) and what they cost all together (call it `total`).
+@start
+
+@data
+shop
+@hint
+`SELECT COUNT(*) AS how_many, SUM(price) AS total`
+@hint
+Don't forget `WHERE kind = 'home'`.
+@answer
+SELECT COUNT(*) AS how_many, SUM(price) AS total
+FROM products
+WHERE kind = 'home';
+@check
+$cols.join() === "how_many,total" :: Call the columns `how_many` and `total`
+$rows.length === 1 && $rows[0][0] === 4 :: There are 4
+$rows[0]?.[1] === 154 :: They cost 154 together
+=== lesson | sql-group | Count for each kind | GROUP BY makes heaps, and counts every heap.
+@like
+Sort your coins into heaps: ones, twos, fives. Then count each heap.
+@teach
+`GROUP BY kind` puts all rows with the same kind on one heap. `COUNT`, `SUM` and the others then work **per heap**.
+
+In the `SELECT` you may only use the column you group by, and things like `COUNT`. Another column would have many values in a heap, so which one should it show?
+
+`WHERE` filters rows **before** the heaps are made. `HAVING` filters the finished heaps.
+@code
+SELECT kind, COUNT(*) AS how_many, MAX(age) AS oldest
+FROM pets
+GROUP BY kind
+ORDER BY how_many DESC;
+
+SELECT city, COUNT(*) AS how_many
+FROM pets
+GROUP BY city
+HAVING COUNT(*) >= 2;
+@data
+pets
+@parts
+GROUP BY kind :: One heap for cats, one for dogs, one for birds.
+COUNT(*) AS how_many :: Counts the rows on each heap.
+MAX(age) AS oldest :: The oldest on each heap.
+HAVING COUNT(*) >= 2 :: Shows only heaps with two or more.
+@play
+Count only pets younger than 6, with a `WHERE` before the `GROUP BY`.
+@quiz
+When do you use HAVING?
+* To filter the heaps
+- To filter rows before grouping
+- To sort
+? COUNT(*) only exists once the heaps are made, so WHERE can't use it.
+@do
+Show for each `kind` of product how many there are and the average price. Call the columns `kind`, `how_many` and `average`. Sort by kind.
+@start
+
+@data
+shop
+@hint
+`SELECT kind, COUNT(*) AS how_many, AVG(price) AS average`
+@answer
+SELECT kind, COUNT(*) AS how_many, AVG(price) AS average
+FROM products
+GROUP BY kind
+ORDER BY kind;
+@check
+$src.includes("group by") :: Use `GROUP BY`
+$cols.join() === "kind,how_many,average" :: Name the columns as asked
+JSON.stringify($rows) === '[["home",4,38.5],["office",2,3.25]]' :: `home` has 4 with an average of 38.5, and `office` has 2 with 3.25
+=== lesson | sql-join | Join two tables | JOIN puts rows together that belong together.
+@like
+The order says "customer 3". To know who that is, you look up number 3 in the customer book.
+@teach
+Data is kept in several tables, so that nothing is written twice. If Ana moves, you change one single row.
+
+Every row has its own number, the **primary key** `id`. Another table can point to it, for example with `customer_id`. That is a **foreign key**.
+
+`JOIN customers ON customers.id = orders.customer_id` says which rows belong together. With `AS` or just a space you give a table a short name: `orders o`.
+
+Then write `o.day` or `c.name`, so it is clear which table you mean.
+@code
+SELECT o.day, c.name, o.amount
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+ORDER BY o.id;
+@data
+shop
+@parts
+FROM orders o :: The table orders, called o from now on.
+JOIN customers c :: Take the customers with it, called c.
+ON c.id = o.customer_id :: These belong together: the number in the order is the id of the customer.
+c.name :: The name from the customers table.
+@play
+Add a second join for the products: `JOIN products p ON p.id = o.product_id`, and show `p.name`.
+@quiz
+What does ON say?
+* Which rows belong together
+- Which columns are shown
+- How to sort
+? Without it, every order would be put together with every customer.
+@do
+Show for each order the name of the product (call it `product`), the amount, and what it costs: price times amount (call it `cost`). Sort by the cost, the most expensive first.
+@start
+
+@data
+shop
+@hint
+`FROM orders o JOIN products p ON p.id = o.product_id`
+@hint
+`p.price * o.amount AS cost`
+@answer
+SELECT p.name AS product, o.amount, p.price * o.amount AS cost
+FROM orders o
+JOIN products p ON p.id = o.product_id
+ORDER BY cost DESC;
+@check
+$src.includes("join") :: Use `JOIN`
+$cols.join() === "product,amount,cost" :: Show `product`, `amount` and `cost`
+$rows.length === 7 && $rows[0].join() === "Chair,2,170" :: The chairs come first, with 170
+$rows.every((r, i) => !i || $rows[i - 1][2] >= r[2]) :: Sort from expensive to cheap
+=== lesson | sql-left | Keep the lonely ones | LEFT JOIN also shows rows without a partner.
+@like
+You hand out dance partners. A normal JOIN sends everyone without a partner home. A LEFT JOIN lets them stay, with an empty place next to them.
+@teach
+`JOIN` only shows rows that have a match on both sides. Customers who never ordered are missing.
+
+`LEFT JOIN` keeps **all** rows of the first (left) table. Where there is no match, the other columns are `NULL`.
+
+So you can find what is missing: `WHERE o.id IS NULL` shows customers without any order.
+
+Take care with counting: `COUNT(*)` would count the empty row as 1. `COUNT(o.id)` gives 0.
+@code
+SELECT c.name, COUNT(o.id) AS orders
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id
+ORDER BY orders DESC, c.name;
+
+SELECT c.name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.id IS NULL;
+@data
+shop
+@parts
+LEFT JOIN orders o :: Keep all customers, also those without an order.
+COUNT(o.id) AS orders :: Counts only real orders, so Dee gets 0.
+GROUP BY c.id :: One heap for each customer.
+WHERE o.id IS NULL :: Only customers where no order was found.
+@play
+Change `LEFT JOIN` to `JOIN` in the first question. Who disappears?
+@quiz
+A customer has no orders. What does LEFT JOIN show for the order?
+* NULL
+- 0
+- The customer is left out
+? The place stays empty, and the customer stays in the list.
+@do
+Show the `name` of every product that was **never** ordered.
+@start
+
+@data
+shop
+@hint
+Start from the products: `FROM products p LEFT JOIN orders o ON ...`
+@hint
+`WHERE o.id IS NULL`
+@answer
+SELECT p.name
+FROM products p
+LEFT JOIN orders o ON o.product_id = p.id
+WHERE o.id IS NULL;
+@check
+/left\s+(outer\s+)?join/.test($src) || /not\s+(in|exists)/.test($src) :: Use a `LEFT JOIN`
+JSON.stringify($rows) === '[["Clock"]]' :: Only the clock was never ordered
+=== project | sql-p1 | Project: the sales report | Joins, groups and order together.
+@do
+The boss wants to know who the best customers are.
+
+Show for each customer who has ordered something: the `name`, how many orders (`orders`), and what they spent in total (`spent`). Leave out everyone who spent less than 40. The one who spent the most comes first.
+@start
+
+@data
+shop
+@hint
+You need three tables: `orders`, `customers` and `products`. That means two `JOIN`s.
+@hint
+`SUM(p.price * o.amount) AS spent`
+@hint
+The limit of 40 is about the finished heap, so it goes into `HAVING`.
+@answer
+SELECT c.name, COUNT(*) AS orders, SUM(p.price * o.amount) AS spent
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+JOIN products p ON p.id = o.product_id
+GROUP BY c.id
+HAVING spent >= 40
+ORDER BY spent DESC;
+@check
+($src.match(/join/g) || []).length >= 2 :: Join three tables
+$cols.join() === "name,orders,spent" :: Show `name`, `orders` and `spent`
+$rows[0]?.join() === "Ben,1,170" :: Ben comes first, with 170
+$rows[1]?.join() === "Ana,3,67" && $rows[2]?.join() === "Cy,2,64" :: Then Ana with 67, and Cy with 64
+$rows.length === 3 :: Eva spent only 30, so leave her out
+=== world | Change data | Add, change, remove and build tables
+=== lesson | sql-insert | Add rows | INSERT puts new rows in a table.
+@like
+You write a new line at the bottom of the list.
+@teach
+`INSERT INTO pets (name, kind) VALUES ('Coco', 'bird')` adds a row. First the columns, then the values in the same order.
+
+Columns that you leave out stay `NULL`, or get their standard value. The `id` gets the next number by itself.
+
+You can add several rows at once, with commas in between.
+
+Every time you press Run here, you start with a fresh copy of the tables. So you can't break anything.
+@code
+INSERT INTO pets (name, kind, age)
+VALUES ('Coco', 'bird', 2), ('Max', 'dog', 4);
+
+SELECT * FROM pets WHERE id > 5;
+@data
+pets
+@parts
+INSERT INTO pets :: Add to this table.
+(name, kind, age) :: These are the columns I fill in.
+('Coco', 'bird', 2) :: One new row, in the same order.
+SELECT * FROM pets WHERE id > 5; :: A look at the result. The ids were filled in for you.
+@play
+Add a pet without a name and read the note.
+@quiz
+What goes into a column that you don't mention?
+* NULL or its standard value
+- 0
+- The value of the row above
+? Unless the table says that it must be filled in. Then you get an error.
+@do
+Add a product: `Desk`, kind `office`, price 120. Then show all `office` products.
+@start
+
+@data
+shop
+@hint
+`INSERT INTO products (name, kind, price) VALUES (...)`
+@hint
+Don't forget the `;` between the two commands.
+@answer
+INSERT INTO products (name, kind, price) VALUES ('Desk', 'office', 120);
+SELECT * FROM products WHERE kind = 'office';
+@check
+$q("select count(*) from products where name = 'Desk' and kind = 'office' and price = 120")[0][0] === 1 :: Add the desk, only once
+$rows.length === 3 && $text.includes("Desk") :: Show the three office products
+=== lesson | sql-update | Change and remove | UPDATE and DELETE need a WHERE.
+@like
+You ask someone to "cross out the name". If you don't say which one, they cross out everybody.
+@teach
+`UPDATE pets SET age = 4 WHERE id = 1` changes a row. You can use the old value: `SET age = age + 1`.
+
+`DELETE FROM pets WHERE id = 1` removes a row.
+
+**Without a `WHERE`, every row is changed or removed.** There is no undo button. This mistake has ruined many a day.
+
+A good habit: first write a `SELECT` with the same `WHERE`. If you see the right rows, change it into an `UPDATE` or `DELETE`.
+@code
+SELECT * FROM pets WHERE city = 'Rome';
+UPDATE pets SET age = age + 1 WHERE city = 'Rome';
+DELETE FROM pets WHERE name = 'Tom';
+SELECT name, age, city FROM pets;
+@data
+pets
+@parts
+SELECT * FROM pets WHERE city = 'Rome'; :: First look: are these the right ones?
+SET age = age + 1 :: The new age is the old one plus 1.
+DELETE FROM pets WHERE name = 'Tom'; :: Removes the row of Tom.
+@play
+Take the `WHERE` out of the `DELETE` and see what is left.
+@quiz
+What does DELETE FROM pets; do?
+* It removes all rows
+- It removes the first row
+- It asks which row
+? There is no question and no undo. Always check your WHERE first.
+@do
+All `home` products get 10 cheaper, but only if they cost more than 20. Then remove the product `Pen`... but wait: people have ordered it, so remove its orders first. At the end, show the name and price of all products.
+@start
+
+@data
+shop
+@hint
+`UPDATE products SET price = price - 10 WHERE kind = 'home' AND price > 20;`
+@hint
+The pen has id 2: `DELETE FROM orders WHERE product_id = 2;`
+@answer
+UPDATE products SET price = price - 10 WHERE kind = 'home' AND price > 20;
+DELETE FROM orders WHERE product_id = 2;
+DELETE FROM products WHERE name = 'Pen';
+SELECT name, price FROM products;
+@check
+$q("select price from products where id in (1,3,6) order by id").join() === "20,75,20" :: The lamp, chair and clock are 10 cheaper
+$q("select price from products where id in (4,5) order by id").join() === "4,9" :: The notebook and the mug cost the same as before
+$q("select count(*) from products where name = 'Pen'")[0][0] === 0 && $q("select count(*) from orders")[0][0] === 5 :: The pen is gone, and only its two orders
+$rows.length === 5 && $cols.join() === "name,price" :: Show the name and price of the other five
+=== lesson | sql-create | Build a table | CREATE TABLE sets the rules for your data.
+@like
+You design a form before you hand it out. Which boxes are there? Which must be filled in?
+@teach
+For each column you say its name and type. In SQLite the main types are `INTEGER`, `REAL` (with a dot) and `TEXT`.
+
+Then come the **rules**. `PRIMARY KEY` is the unique number of the row. `NOT NULL` means it must be filled in. `UNIQUE` means that no two may be the same. `DEFAULT 0` is the standard value. `CHECK (price > 0)` is a rule of your own.
+
+`REFERENCES authors(id)` says that this number must exist in the other table.
+
+Good rules keep nonsense out for ever, whatever program writes to your table.
+@code
+CREATE TABLE authors (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+CREATE TABLE books (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  pages INTEGER CHECK (pages > 0),
+  is_read INTEGER NOT NULL DEFAULT 0,
+  author_id INTEGER NOT NULL REFERENCES authors(id)
+);
+INSERT INTO authors (name) VALUES ('Jane');
+INSERT INTO books (title, pages, author_id) VALUES ('Emma', 250, 1);
+SELECT * FROM books;
+@parts
+id INTEGER PRIMARY KEY, :: The number of the row. It fills itself in.
+name TEXT NOT NULL UNIQUE :: Must be there, and never twice the same.
+CHECK (pages > 0) :: Your own rule.
+DEFAULT 0 :: If nobody says anything, it is 0.
+REFERENCES authors(id) :: This author must exist.
+@play
+Add a book with 0 pages. Then one with `author_id` 99.
+@quiz
+What does NOT NULL do?
+* It refuses rows where this cell is empty
+- It puts a 0 in empty cells
+- It hides empty cells
+? You get an error, and the bad row never gets in.
+@do
+Make a table `tasks` with: `id` (primary key), `title` (text that must be there), `priority` (a whole number from 1 to 3, standard is 2) and `done` (a whole number, standard is 0). Then add a task with only a title, and show the table.
+@start
+
+@hint
+`priority INTEGER NOT NULL DEFAULT 2 CHECK (priority BETWEEN 1 AND 3)`
+@hint
+`INSERT INTO tasks (title) VALUES ('Learn SQL');`
+@answer
+CREATE TABLE tasks (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  priority INTEGER NOT NULL DEFAULT 2 CHECK (priority BETWEEN 1 AND 3),
+  done INTEGER NOT NULL DEFAULT 0
+);
+INSERT INTO tasks (title) VALUES ('Learn SQL');
+SELECT * FROM tasks;
+@check
+$cols.join() === "id,title,priority,done" :: Make the four columns
+$rows.length === 1 && $rows[0][0] === 1 && $rows[0][2] === 2 && $rows[0][3] === 0 :: The standard values are filled in
+/title text not null/.test($src) :: The title must be there
+/check\s*\(/.test($src) :: Allow only priorities from 1 to 3
+=== lesson | sql-transaction | All or nothing | A transaction keeps your data in one piece.
+@like
+You move money from one pocket to the other. If you trip halfway, the money must not vanish. Either it arrives, or it never left.
+@teach
+Some changes belong together. Money leaves one account **and** arrives at another. If the computer stops in between, the money is gone.
+
+`BEGIN` starts a **transaction**. From then on, nothing is final. `COMMIT` makes everything final at once. `ROLLBACK` throws everything away, as if nothing had happened.
+
+If your program or the power fails before the `COMMIT`, the database goes back by itself.
+@code
+BEGIN;
+UPDATE accounts SET money = money - 30 WHERE name = 'Ana';
+UPDATE accounts SET money = money + 30 WHERE name = 'Ben';
+COMMIT;
+SELECT * FROM accounts;
+
+BEGIN;
+DELETE FROM accounts;
+ROLLBACK;
+SELECT COUNT(*) AS still_here FROM accounts;
+@data
+bank
+@parts
+BEGIN; :: From here on, nothing is final.
+money = money - 30 :: Takes 30 from Ana.
+COMMIT; :: Now both changes are final, together.
+ROLLBACK; :: Oh no! Undo everything since BEGIN.
+@play
+Take 500 from Ana. The table has a rule against that.
+@quiz
+What does ROLLBACK do?
+* It undoes everything since BEGIN
+- It undoes the last row
+- It runs everything again
+? It only works before the COMMIT.
+@do
+Ben sends 25 to Ana. Do it in one transaction, and then show all accounts.
+@start
+
+@data
+bank
+@hint
+Four commands: `BEGIN`, two times `UPDATE`, and `COMMIT`. Then the `SELECT`.
+@answer
+BEGIN;
+UPDATE accounts SET money = money - 25 WHERE name = 'Ben';
+UPDATE accounts SET money = money + 25 WHERE name = 'Ana';
+COMMIT;
+SELECT * FROM accounts;
+@check
+/begin[\s\S]*(commit|end)/.test($src) :: Put it between `BEGIN` and `COMMIT`
+$q("select money from accounts order by name").join() === "125,15" :: Ana has 125 and Ben has 15
+$rows.length === 2 :: Show both accounts
+=== mix | sql-m2 | The library | Build tables, fill them and ask a question.
+@do
+Build a small library.
+
+Make a table `members` (`id`, `name` that must be there) and a table `loans` (`id`, `member_id` that points to a member, `book` that must be there, and `back`, which is 0 as standard).
+
+Add the members `Ana` and `Ben`. Ana borrows `Dune` and `Emma`, and Ben borrows `Heidi`. Ana has brought `Emma` back, so set its `back` to 1.
+
+At the end show `name` and `book` of all books that are still out, sorted by name.
+@start
+
+@hint
+`member_id INTEGER NOT NULL REFERENCES members(id)`
+@hint
+The members get the ids 1 and 2, in the order in which you add them.
+@hint
+`JOIN members m ON m.id = l.member_id WHERE l.back = 0`
+@answer
+CREATE TABLE members (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL
+);
+CREATE TABLE loans (
+  id INTEGER PRIMARY KEY,
+  member_id INTEGER NOT NULL REFERENCES members(id),
+  book TEXT NOT NULL,
+  back INTEGER NOT NULL DEFAULT 0
+);
+INSERT INTO members (name) VALUES ('Ana'), ('Ben');
+INSERT INTO loans (member_id, book) VALUES (1, 'Dune'), (1, 'Emma'), (2, 'Heidi');
+UPDATE loans SET back = 1 WHERE book = 'Emma';
+SELECT m.name, l.book
+FROM loans l
+JOIN members m ON m.id = l.member_id
+WHERE l.back = 0
+ORDER BY m.name;
+@check
+$src.includes("references members") :: `member_id` points to a member
+$q("select count(*) from members")[0]?.[0] === 2 && $q("select count(*) from loans")[0]?.[0] === 3 :: Two members and three loans
+$q("select back from loans where book = 'Emma'")[0]?.[0] === 1 :: Emma is back
+JSON.stringify($rows) === '[["Ana","Dune"],["Ben","Heidi"]]' :: Show the two books that are still out
+=== world | Expert SQL | Questions inside questions, and speed
+=== lesson | sql-subquery | A question in a question | Use the answer of one question in the next.
+@like
+"Who is taller than the average?" First you work out the average. Then you compare everyone with it.
+@teach
+You can put a whole `SELECT` in round brackets and use its answer. That is a **subquery**.
+
+If it gives one value, you compare with it: `price > (SELECT AVG(price) FROM products)`. If it gives a list, you use `IN`.
+
+With `WITH name AS (...)` you give a question a name, and use it below like a table. Long questions become readable that way, from top to bottom.
+@code
+SELECT name, price FROM products
+WHERE price > (SELECT AVG(price) FROM products);
+
+SELECT name FROM customers
+WHERE id IN (SELECT customer_id FROM orders WHERE amount >= 5);
+
+WITH spent AS (
+  SELECT customer_id, SUM(amount) AS things FROM orders GROUP BY customer_id
+)
+SELECT c.name, s.things FROM spent s
+JOIN customers c ON c.id = s.customer_id
+WHERE s.things > 3;
+@data
+shop
+@parts
+(SELECT AVG(price) FROM products) :: Is worked out first, and gives one number.
+IN (SELECT customer_id FROM orders WHERE amount >= 5) :: A list of numbers from another table.
+WITH spent AS ( :: Gives this question the name spent.
+FROM spent s :: And here you use it like a table.
+@play
+Show all products that cost exactly as much as the lamp.
+@quiz
+What does WITH do?
+* It gives a question a name, so you can use it below
+- It joins two tables
+- It makes a new table for ever
+? After the command, the name is gone.
+@do
+Show the `name` and `age` of the oldest customer, with a subquery and without `ORDER BY` and `LIMIT`.
+@start
+
+@data
+shop
+@hint
+The oldest age is `(SELECT MAX(age) FROM customers)`.
+@answer
+SELECT name, age FROM customers
+WHERE age = (SELECT MAX(age) FROM customers);
+@check
+($src.match(/select/g) || []).length >= 2 :: Use a question inside a question
+!$src.includes("limit") :: Don't use `LIMIT`
+JSON.stringify($rows) === '[["Eva",61]]' :: Eva is the oldest, with 61
+=== lesson | sql-case | If in a table | CASE gives each row its own answer.
+@like
+Stickers on parcels: "small", "medium" or "big", depending on the weight.
+@teach
+`CASE WHEN price < 10 THEN 'cheap' ELSE 'expensive' END` works like an if. It takes the first line that fits. Don't forget the `END`.
+
+`COALESCE(city, 'unknown')` gives the first value that isn't empty. Nice for showing a word in place of `NULL`.
+
+A useful trick: `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` counts only the rows that fit. So you can count several things in one question.
+@code
+SELECT name,
+  CASE
+    WHEN price < 5 THEN 'cheap'
+    WHEN price < 50 THEN 'normal'
+    ELSE 'expensive'
+  END AS label
+FROM products;
+
+SELECT name, COALESCE(city, 'unknown') AS city FROM customers;
+
+SELECT SUM(CASE WHEN age < 30 THEN 1 ELSE 0 END) AS young, COUNT(*) AS everyone
+FROM customers;
+@data
+shop
+@parts
+WHEN price < 5 THEN 'cheap' :: If this is true, the answer is cheap, and it stops here.
+ELSE 'expensive' :: Everything else.
+END AS label :: The end of the CASE, and a name for the column.
+COALESCE(city, 'unknown') :: The city, or this word when it is empty.
+THEN 1 ELSE 0 END :: 1 for each row that fits, so the sum counts them.
+@play
+Swap the two `WHEN` lines. Why is nothing cheap any more?
+@quiz
+What does COALESCE(NULL, 'x') give?
+* x
+- NULL
+- An error
+? It takes the first value that isn't empty.
+@do
+Show the `name` of every pet and a column `stage`: `baby` under 3, `adult` under 10, and else `senior`. Sort by age.
+@start
+
+@data
+pets
+@hint
+`CASE WHEN age < 3 THEN 'baby' WHEN age < 10 THEN 'adult' ELSE 'senior' END AS stage`
+@answer
+SELECT name,
+  CASE WHEN age < 3 THEN 'baby' WHEN age < 10 THEN 'adult' ELSE 'senior' END AS stage
+FROM pets
+ORDER BY age;
+@check
+$src.includes("case") && $src.includes("end") :: Use `CASE`
+$cols.join() === "name,stage" :: Show `name` and `stage`
+$rows.map(r => r.join(":")).join() === "Kiwi:baby,Bo:baby,Miso:adult,Luna:adult,Rex:adult,Tom:senior" :: Every pet has the right word, sorted by age
+=== lesson | sql-window | Compare with the neighbours | Window functions look at other rows without heaping them up.
+@like
+In a race you want to know your place. For that you look at the others, but you stay yourself.
+@teach
+`GROUP BY` turns many rows into one. A **window function** keeps all rows, and gives each one something extra.
+
+`RANK() OVER (ORDER BY price DESC)` gives each row its place. `SUM(x) OVER (ORDER BY day)` adds up as it goes along: a running total.
+
+`PARTITION BY kind` starts again for each kind. So you get the best of **each** group. To filter on it, put the question in a `WITH` first.
+@code
+SELECT name, kind, price,
+  RANK() OVER (PARTITION BY kind ORDER BY price DESC) AS place
+FROM products;
+
+SELECT day, amount,
+  SUM(amount) OVER (ORDER BY id) AS so_far,
+  LAG(amount) OVER (ORDER BY id) AS one_before
+FROM orders;
+@data
+shop
+@parts
+RANK() OVER ( :: The place of this row in the window.
+PARTITION BY kind :: Each kind has its own race.
+ORDER BY price DESC) AS place :: The most expensive is number 1.
+SUM(amount) OVER (ORDER BY id) AS so_far :: Everything up to and including this row.
+LAG(amount) :: The value from the row before.
+@play
+Take the `PARTITION BY kind` out.
+@quiz
+What is the difference between GROUP BY and OVER?
+* With OVER, all rows stay
+- OVER is faster
+- There is none
+? Each row keeps its own line, and gets a value from the others.
+@do
+Show only the oldest pet of each `kind`: the columns `kind`, `name` and `age`, sorted by kind.
+@start
+
+@data
+pets
+@hint
+First number them: `RANK() OVER (PARTITION BY kind ORDER BY age DESC) AS place`
+@hint
+Put that in a `WITH ranked AS (...)`, and then take `WHERE place = 1`.
+@answer
+WITH ranked AS (
+  SELECT kind, name, age, RANK() OVER (PARTITION BY kind ORDER BY age DESC) AS place
+  FROM pets
+)
+SELECT kind, name, age FROM ranked
+WHERE place = 1
+ORDER BY kind;
+@check
+$src.includes("over") && $src.includes("partition by") :: Use `OVER` and `PARTITION BY`
+$cols.join() === "kind,name,age" :: Show `kind`, `name` and `age`
+JSON.stringify($rows) === '[["bird","Kiwi",1],["cat","Tom",11],["dog","Rex",7]]' :: Kiwi, Tom and Rex are the oldest of their kind
+=== lesson | sql-index | Speed | An index finds rows without reading the whole table.
+@like
+In a thick book, you look in the index at the back: "volcano, page 212". Without it, you would turn every page.
+@teach
+Without help, a database reads **every** row to find the right ones. With a million rows, that takes time.
+
+An **index** is a sorted list of one column that knows where each row is. `CREATE INDEX name ON table (column)` makes one. The primary key has one already.
+
+It isn't free: every new row must also go into the index. So make one for columns that you search or join on a lot, and not for everything.
+
+`EXPLAIN QUERY PLAN` shows what the database is going to do. `SCAN` means it reads everything. `SEARCH` means it uses an index.
+@code
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 3;
+
+CREATE INDEX orders_by_customer ON orders (customer_id);
+
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 3;
+@data
+shop
+@parts
+EXPLAIN QUERY PLAN :: Don't do it, only tell me how you would.
+CREATE INDEX orders_by_customer :: Makes an index with this name.
+ON orders (customer_id) :: For this column of this table.
+@play
+Look for `amount = 6` in the same way. There is no index for that.
+@quiz
+Why not make an index for every column?
+* Every new row costs more time and space
+- Only one index is allowed
+- Indexes are only for numbers
+? Reading gets faster, but writing gets slower.
+@do
+The shop often looks for customers by city. Make an index for that. Then show with `EXPLAIN QUERY PLAN` that `SELECT * FROM customers WHERE city = 'Rome'` uses it.
+@start
+
+@data
+shop
+@hint
+`CREATE INDEX customers_by_city ON customers (city);`
+@answer
+CREATE INDEX customers_by_city ON customers (city);
+EXPLAIN QUERY PLAN
+SELECT * FROM customers WHERE city = 'Rome';
+@check
+/create (unique )?index/.test($src) :: Make an index
+$q("select count(*) from pragma_index_list('customers')")[0][0] >= 1 :: The index is on `customers`
+$text.includes("SEARCH") && $text.includes("INDEX") :: The plan says `SEARCH ... USING INDEX`
+=== project | sql-p2 | Final project: the month report | Everything together, as in a real job.
+@do
+The shop wants one table with its sales for each month.
+
+The first 7 letters of a day are the month: `substr(day, 1, 7)` gives `2026-01`.
+
+Show these columns, sorted by month:
+
+`month`, `orders` (how many), `income` (price times amount, added up), `so_far` (the income up to and including this month), and `best` (the name of the product that brought in the most money that month).
+@start
+
+@data
+shop
+@hint
+Build it in steps with `WITH`. First step: every order with its month, product name and money.
+@hint
+Second step: money per month and product, with `RANK() OVER (PARTITION BY month ORDER BY SUM(money) DESC)`. Place 1 is the best.
+@hint
+Third step: orders and income per month. Then join it with the best ones, and add `SUM(income) OVER (ORDER BY month)`.
+@hint
+You write several steps with one `WITH` and commas: `WITH a AS (...), b AS (...), c AS (...) SELECT ...`
+@answer
+WITH sales AS (
+  SELECT substr(o.day, 1, 7) AS month, p.name, p.price * o.amount AS money
+  FROM orders o JOIN products p ON p.id = o.product_id
+),
+ranked AS (
+  SELECT month, name, RANK() OVER (PARTITION BY month ORDER BY SUM(money) DESC) AS place
+  FROM sales GROUP BY month, name
+),
+months AS (
+  SELECT month, COUNT(*) AS orders, SUM(money) AS income
+  FROM sales GROUP BY month
+)
+SELECT m.month, m.orders, m.income, SUM(m.income) OVER (ORDER BY m.month) AS so_far, r.name AS best
+FROM months m
+JOIN ranked r ON r.month = m.month AND r.place = 1
+ORDER BY m.month;
+@check
+$cols.join() === "month,orders,income,so_far,best" :: Show the five columns
+$rows.length === 3 && $rows.map(r => r[0]).join() === "2026-01,2026-02,2026-03" :: One row for each month, in order
+$rows.map(r => r[1] + ":" + r[2]).join() === "2:55,2:180,3:96" :: The number of orders and the income are right
+$rows.map(r => r[3]).join() === "55,235,331" :: `so_far` goes 55, 235, 331
+$rows.map(r => r[4]).join() === "Lamp,Chair,Mug" :: The best are the lamp, the chair and the mug

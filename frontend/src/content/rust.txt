@@ -1,0 +1,1376 @@
+=== world | First steps | Your first program and the basic types
+=== lesson | rs-hello | Say hello | Rust is fast and very careful.
+@like
+A strict but kind driving teacher. They stop you before you hit the wall, and then explain what you should have done.
+@teach
+Rust is as fast as C, but it finds a whole family of memory mistakes before your program runs. Parts of Windows, Android and Linux are written in it.
+
+A program starts in `fn main()`. `println!` shows a line of text. The `!` says that it is a **macro**, a helper that writes some code for you. For now, just don't forget it.
+
+The messages of the Rust compiler are very good. Read them: often they tell you the exact words to type.
+@code
+fn main() {
+    println!("Hello, world!");
+    println!("I am {}.", "Rust");
+    println!("{}", 3 + 4);
+}
+@parts
+fn main() { :: The program starts here. fn is short for function.
+println!( :: Shows a line of text. The ! belongs to the name.
+"Hello, world!" :: Text in double quotes.
+{} :: A gap. The value behind the comma goes in here.
+; :: Ends the command.
+@play
+Take the `!` away and read what the compiler says.
+@quiz
+What does {} do inside println!?
+* It is a gap for a value
+- It starts a block of code
+- It shows two brackets
+? The values come after the text, in the same order as the gaps.
+@do
+Show two lines: `I speak Rust` and then your name.
+@start
+fn main() {
+
+}
+@hint
+`println!("I speak Rust");`
+@answer
+fn main() {
+    println!("I speak Rust");
+    println!("Sam");
+}
+@check
+$lines[0] === "I speak Rust" :: The first line is `I speak Rust`
+$lines.length >= 2 && $lines[1].length > 0 :: Your name is on the second line
+=== lesson | rs-variables | Variables | In Rust, a variable doesn't change, unless you say so.
+@like
+Writing with a pen or with a pencil. Rust gives you a pen. If you want a pencil, you have to ask for it.
+@teach
+`let age = 30;` makes a variable. It **can't change**. That sounds strange, but it means you can trust it.
+
+If it should change, write `let mut age = 30;`. `mut` is short for "mutable", which means changeable.
+
+Rust finds out the type by itself. You can also write it: `let age: i32 = 30;`. `i32` is a whole number, `f64` a number with a dot, `bool` is true or false, and `char` is one letter.
+
+You can put a variable right in the gap: `{age}`.
+@code
+fn main() {
+    let name = "Ana";
+    let mut age = 30;
+    let height: f64 = 1.68;
+    let member = true;
+    age += 1;
+    println!("{name} is {age} and {height} m tall");
+    println!("Member: {member}, next year {}", age + 1);
+}
+@parts
+let name = "Ana"; :: A variable that can't change.
+let mut age = 30; :: mut: this one can change.
+let height: f64 = 1.68; :: Here the type is written down. f64 has a dot.
+age += 1; :: Adds 1. Without mut, this would be a mistake.
+{name} is {age} :: Variables, right inside the text.
+@play
+Take away the `mut` and read the message. It even shows you the line you should write.
+@quiz
+What does mut mean?
+* The value may change
+- The value is silent
+- The value is a number
+? Without mut, a variable keeps its first value.
+@do
+Make a variable `points` that starts at 10. Add 5 to it, and then double it with `*=`. Show `Points: 30`.
+@start
+fn main() {
+
+}
+@hint
+It has to change, so it needs `mut`.
+@answer
+fn main() {
+    let mut points = 10;
+    points += 5;
+    points *= 2;
+    println!("Points: {points}");
+}
+@check
+/let mut points/.test($src) :: Make `points` changeable
+$flat.includes("*=2") || $flat.includes("points*2") :: Double it with `*=`
+$out === "Points: 30" :: Show `Points: 30`
+=== lesson | rs-numbers | Numbers | Every number has an exact size.
+@like
+Measuring cups come in fixed sizes. If you pour too much in, it runs over. Rust shouts before that happens.
+@teach
+`i32` holds whole numbers up to about 2 billion, also negative. `u32` can't be negative (the u means unsigned). `u8` goes from 0 to 255. `usize` is for counting and for places in a list.
+
+Whole numbers divide to whole numbers: `7 / 2` is 3, and `%` gives what is left.
+
+Rust never mixes types by itself. `7 as f64` turns a 7 into 7.0. `{:.2}` shows two places after the dot.
+@code
+fn main() {
+    let apples = 7;
+    let people = 2;
+    println!("{} each, {} left", apples / people, apples % people);
+    println!("{:.2}", apples as f64 / people as f64);
+    println!("{}", 2_i32.pow(10));
+    let small: u8 = 250;
+    println!("{:?}", small.checked_add(10));
+    println!("{}", 9.max(4));
+}
+@parts
+apples / people :: Whole numbers, so the answer is 3.
+apples as f64 :: Turns it into a number with a dot.
+{:.2} :: Shows two places after the dot.
+2_i32.pow(10) :: 2 to the power of 10. The _i32 says which type the 2 is.
+small.checked_add(10) :: 260 doesn't fit in a u8, so the answer is None: nothing.
+9.max(4) :: The bigger one.
+@play
+Write `let x: u8 = 300;` and read the message.
+@quiz
+Which type can't hold -5?
+* u32
+- i32
+- f64
+? The u stands for unsigned: there is no minus sign.
+@do
+There are 500 seconds. Show `8 min 20 s`, worked out with `/` and `%`.
+@start
+fn main() {
+    let seconds = 500;
+
+}
+@hint
+`println!("{} min {} s", seconds / 60, seconds % 60);`
+@answer
+fn main() {
+    let seconds = 500;
+    println!("{} min {} s", seconds / 60, seconds % 60);
+}
+@check
+$flat.includes("seconds=500") || $flat.includes("seconds:i32=500") || $flat.includes("seconds:u32=500") :: Keep `seconds` at 500
+$flat.includes("%60") :: Use `%` for the seconds that are left
+$out === "8 min 20 s" :: Show `8 min 20 s`
+=== lesson | rs-if | Decisions | if and match give you an answer.
+@like
+At the airport, a sign sends you to the right gate. There is a gate for everyone, nobody is left standing.
+@teach
+`if` needs no round brackets. The question must be a real true or false.
+
+`if` gives back a value, so you can put it in a variable: `let word = if x > 5 { "big" } else { "small" };`. Without a `;` inside, the last value is the answer.
+
+`match` compares with several patterns. `1..=5` means 1 up to and including 5, and `_` means everything else. Rust checks that **no case is missing**.
+@code
+fn main() {
+    let score = 72;
+    if score >= 60 && score < 90 {
+        println!("Well done");
+    } else {
+        println!("Something else");
+    }
+    let kind = if score % 2 == 0 { "even" } else { "odd" };
+    let medal = match score {
+        90..=100 => "Gold",
+        60..=89 => "Silver",
+        _ => "None",
+    };
+    println!("{kind}, {medal}");
+}
+@parts
+if score >= 60 && score < 90 { :: Both must be true.
+let kind = if :: The if gives an answer, and it goes into kind.
+{ "even" } :: No ; here: this is the answer.
+match score { :: Looks at score and takes the first line that fits.
+60..=89 => "Silver", :: From 60 up to and including 89.
+_ => "None", :: Everything else.
+@play
+Take the line with `_` away. Rust tells you exactly which numbers you forgot.
+@quiz
+What does match do that a row of ifs doesn't?
+* It checks that every possible case has an answer
+- It is only for text
+- It runs all lines
+? If you forget one, your program doesn't even start.
+@do
+Set `hour` to 20. Use `match` to show `Morning` for 6 to 11, `Afternoon` for 12 to 17, `Evening` for 18 to 22, and `Night` for the rest.
+@start
+fn main() {
+    let hour = 20;
+
+}
+@hint
+`6..=11 => "Morning",`
+@answer
+fn main() {
+    let hour = 20;
+    let word = match hour {
+        6..=11 => "Morning",
+        12..=17 => "Afternoon",
+        18..=22 => "Evening",
+        _ => "Night",
+    };
+    println!("{word}");
+}
+@check
+/match hour/.test($src) :: Use `match`
+$out === "Evening" :: 20 is `Evening`
+["Morning","Afternoon","Night"].every(w => $src.includes('"' + w)) :: Write the other answers as well
+$flat.includes("6..=11") || $flat.includes("6..12") :: Use ranges such as `6..=11`
+=== mix | rs-m1 | FizzBuzz | A loop with decisions inside.
+@do
+`for i in 1..=5` counts from 1 up to and including 5. `while question { }` goes on as long as something is true. `loop { }` goes on until you say `break`.
+
+Count from 1 to 15, one line each. If the number can be divided by 3, show `Fizz`. By 5: `Buzz`. By both: `FizzBuzz`. Else show the number.
+@start
+fn main() {
+
+}
+@hint
+Ask for both first: `if i % 3 == 0 && i % 5 == 0`.
+@hint
+A nice way: `match (i % 3, i % 5) { (0, 0) => ..., (0, _) => ..., (_, 0) => ..., _ => ... }`
+@answer
+fn main() {
+    for i in 1..=15 {
+        match (i % 3, i % 5) {
+            (0, 0) => println!("FizzBuzz"),
+            (0, _) => println!("Fizz"),
+            (_, 0) => println!("Buzz"),
+            _ => println!("{i}"),
+        }
+    }
+}
+@check
+/\b(for|while|loop)\b/.test($src) :: Use a loop
+$lines.length === 15 && $lines[0] === "1" :: Show 15 lines
+$lines[2] === "Fizz" && $lines[4] === "Buzz" :: 3 is `Fizz`, and 5 is `Buzz`
+$lines[14] === "FizzBuzz" :: 15 is `FizzBuzz`
+=== world | Owning things | The idea that makes Rust special
+=== lesson | rs-functions | Functions | What goes in and what comes out is always written down.
+@like
+A recipe says what you need and what you get. Nobody has to guess.
+@teach
+Every parameter has a type: `fn add(a: i32, b: i32) -> i32`. The arrow `->` shows what comes out. Without an arrow, nothing comes out.
+
+The last line **without** a `;` is the answer. You only need `return` if you want to leave early.
+
+If you put a `;` behind it by accident, the function gives back nothing, and Rust complains. This happens to everyone.
+@code
+fn area(width: i32, height: i32) -> i32 {
+    width * height
+}
+
+fn grade(score: i32) -> char {
+    if score < 0 {
+        return '?';
+    }
+    if score >= 60 { 'A' } else { 'B' }
+}
+
+fn shout(text: &str) {
+    println!("{}!", text.to_uppercase());
+}
+
+fn main() {
+    println!("{}", area(3, 4));
+    println!("{} {}", grade(75), grade(-1));
+    shout("hey");
+}
+@parts
+width: i32, height: i32 :: Two whole numbers go in.
+-> i32 :: One whole number comes out.
+width * height :: No ; so this is the answer.
+return '?'; :: Leaves early.
+text: &str :: A piece of text to look at. We come to the & soon.
+@play
+Put a `;` behind `width * height` and read the message.
+@quiz
+What is the answer of fn f() -> i32 { 5 }?
+* 5
+- Nothing
+- It needs return
+? The last line without a ; is what comes out.
+@do
+Write a function `largest(a: i32, b: i32, c: i32) -> i32` that gives back the biggest of the three. The lines in `main` are done.
+@start
+fn main() {
+    println!("{}", largest(3, 9, 4));
+    println!("{}", largest(-1, -7, -3));
+}
+@hint
+`a.max(b)` gives the bigger of two. You can go on: `.max(c)`.
+@answer
+fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.max(b).max(c)
+}
+
+fn main() {
+    println!("{}", largest(3, 9, 4));
+    println!("{}", largest(-1, -7, -3));
+}
+@check
+/fn largest\s*\([^)]*\)\s*->\s*i32/.test($src) :: Write the function `largest`
+$lines[0] === "9" :: The biggest of 3, 9 and 4 is 9
+$lines[1] === "-1" :: The biggest of -1, -7 and -3 is -1
+=== lesson | rs-ownership | One owner | Every value has exactly one owner.
+@like
+You give a friend your bicycle. Now it is theirs. If you walk to the shed to ride it, it isn't there.
+@teach
+This is the heart of Rust. Every value has **one owner**. When the owner reaches the end of its block, the value is cleaned up. You never call "free", and nothing is forgotten.
+
+When you write `let b = a;` with a `String`, the value **moves** to `b`. After that, `a` is empty, and Rust doesn't let you use it.
+
+Numbers, true and false are so small that they are simply copied. For big things you ask for a copy yourself: `a.clone()`.
+
+`String` is text that you own and can change. `"text"` in quotes is a `&str`, text that you only look at.
+@code
+fn eat(food: String) {
+    println!("Yum, {food}");
+}
+
+fn main() {
+    let a = String::from("cake");
+    let b = a.clone();
+    let c = a;
+    println!("{b} and {c}");
+
+    eat(b);
+    println!("{c} is still here");
+
+    let x = 5;
+    let y = x;
+    println!("{x} {y}");
+}
+@parts
+String::from("cake") :: Makes a text that a owns.
+a.clone() :: A real copy. Now there are two cakes.
+let c = a; :: Moves the cake to c. From here on, a can't be used.
+eat(b); :: Gives the cake to the function. It is gone afterwards.
+let y = x; :: Small numbers are copied, so x still works.
+@play
+Add `println!("{a}");` at the end. The compiler shows you where the cake moved to.
+@quiz
+After let b = a; with a String, who owns the text?
+* b
+- a
+- Both
+? There is always exactly one owner.
+@do
+This program doesn't run, because `name` is given away and then used again. Repair it with **one** `clone`, so that it shows `Bye Ana` and then `Ana was here`.
+@start
+fn goodbye(name: String) {
+    println!("Bye {name}");
+}
+
+fn main() {
+    let name = String::from("Ana");
+    goodbye(name);
+    println!("{name} was here");
+}
+@hint
+Give away a copy, and keep the real one.
+@hint
+`goodbye(name.clone());`
+@answer
+fn goodbye(name: String) {
+    println!("Bye {name}");
+}
+
+fn main() {
+    let name = String::from("Ana");
+    goodbye(name.clone());
+    println!("{name} was here");
+}
+@check
+($src.match(/\.clone\(\)/g) || []).length === 1 :: Use one `clone`
+$out === "Bye Ana\nAna was here" :: Show both lines
+=== lesson | rs-borrow | Lend it out | A reference lets others look without owning.
+@like
+You lend a book to a friend. They read it and give it back. Many can read over your shoulder, but only one can write in it, and nobody reads while they do.
+@teach
+`&name` **lends** the value. The function can use it, but you stay the owner. That is almost always better than `clone`.
+
+With `&mut` you lend it for changing. The rule of Rust: **many readers, or one writer, never both at the same time**. This rule stops a whole family of bugs.
+
+For text that you only want to read, take a `&str`. It works for a `String` and for text in quotes.
+@code
+fn length(text: &str) -> usize {
+    text.len()
+}
+
+fn add_star(text: &mut String) {
+    text.push('*');
+}
+
+fn main() {
+    let mut word = String::from("Rust");
+    println!("{}", length(&word));
+    add_star(&mut word);
+    add_star(&mut word);
+    println!("{word}");
+    println!("{}", length("hi"));
+}
+@parts
+text: &str :: Borrows a text, only to read.
+length(&word) :: Lends the word. main stays the owner.
+text: &mut String :: Borrows it to change it.
+text.push('*'); :: Changes the real word.
+add_star(&mut word); :: You see right here that word may change.
+@play
+Take `mut` away from `let mut word`. What does Rust tell you?
+@quiz
+What is allowed at the same time?
+* Many & or one &mut
+- Many &mut
+- One & and one &mut
+? Nobody may read while someone else is writing.
+@do
+Write `fn double_all(list: &mut Vec<i32>)` that doubles every number in a list. A `Vec` is a list. The lines in `main` are done.
+@start
+fn main() {
+    let mut list = vec![1, 5, 10];
+    double_all(&mut list);
+    println!("{list:?}");
+}
+@hint
+`for n in list.iter_mut()` gives you every number to change.
+@hint
+`n` is a reference. `*n *= 2;` goes to the number itself.
+@answer
+fn double_all(list: &mut Vec<i32>) {
+    for n in list.iter_mut() {
+        *n *= 2;
+    }
+}
+
+fn main() {
+    let mut list = vec![1, 5, 10];
+    double_all(&mut list);
+    println!("{list:?}");
+}
+@check
+/fn double_all\s*\(\s*\w+\s*:\s*&mut/.test($src) :: Borrow the list with `&mut`
+$out === "[2, 10, 20]" :: Show `[2, 10, 20]`
+=== lesson | rs-vec | Lists and text | A Vec is a list that grows.
+@like
+A row of hooks on the wall. You can always screw in one more.
+@teach
+`vec![7, 9, 4]` makes a **Vec**, a list. `push` adds to the end, `len()` counts, and `list[0]` is the first.
+
+`list[9]` stops the program if there is no number 9. `list.get(9)` is the safe way: it gives `Some(value)` or `None`. More about that soon.
+
+In a `for` loop, use `&list`. Then you only borrow it. Without the `&`, the loop eats the list up.
+
+`{:?}` shows things that have no simple text, such as a whole list.
+@code
+fn main() {
+    let mut scores = vec![7, 9, 4];
+    scores.push(10);
+    let mut sum = 0;
+    for s in &scores {
+        sum += s;
+    }
+    println!("{:?} has {} items, sum {sum}", scores, scores.len());
+    println!("{:?} {:?}", scores.get(0), scores.get(9));
+
+    let text = "red green blue";
+    for (i, word) in text.split(' ').enumerate() {
+        println!("{} {word}", i + 1);
+    }
+}
+@parts
+vec![7, 9, 4] :: A list with three numbers.
+scores.push(10); :: Adds one. That is why scores needs mut.
+for s in &scores { :: Borrows the list, and visits every item.
+{:?} :: Shows a whole list.
+scores.get(9) :: There is no number 9, so you get None.
+text.split(' ').enumerate() :: Cuts at the spaces, and gives a number to each piece.
+@play
+Write `scores[9]` and read what happens when it runs.
+@quiz
+Why use &scores in the loop?
+* So the list is still yours after the loop
+- To make a copy
+- To sort the list
+? Without the & the list moves into the loop and is gone.
+@do
+Put all words with more than 3 letters from `text` in a new `Vec` called `long`. Show it with `{:?}`, and then how many there are.
+@start
+fn main() {
+    let text = "the quick fox jumps over a log";
+
+}
+@hint
+`let mut long = Vec::new();`
+@hint
+`for w in text.split(' ') { if w.len() > 3 { long.push(w); } }`
+@answer
+fn main() {
+    let text = "the quick fox jumps over a log";
+    let mut long = Vec::new();
+    for w in text.split(' ') {
+        if w.len() > 3 {
+            long.push(w);
+        }
+    }
+    println!("{long:?}");
+    println!("{}", long.len());
+}
+@check
+/split/.test($src) && $src.includes(".len()") :: Cut the text, and look at the length of each word
+$lines[0] === '["quick", "jumps", "over"]' :: Show the three long words
+$lines[1] === "3" :: Then show 3
+=== project | rs-p1 | Project: the word counter | Borrowing, a map and a loop.
+@do
+A `HashMap` finds a value by its key. A `BTreeMap` does the same, and keeps its keys in order. You bring it in with `use std::collections::BTreeMap;`.
+
+Write a function `count(text: &str) -> BTreeMap<String, usize>` that counts words without looking at big or small letters.
+
+Read all of the input, count the words, and show them by the alphabet, like `cat 2`. At the end show `Longest: ` with the longest word. If two are equally long, take the first in the alphabet.
+@stdin
+The cat saw
+the other Cat
+@start
+use std::collections::BTreeMap;
+use std::io::{self, Read};
+
+fn main() {
+    let mut text = String::new();
+    io::stdin().read_to_string(&mut text).unwrap();
+
+}
+@hint
+`text.split_whitespace()` cuts at spaces and at new lines.
+@hint
+`*map.entry(word.to_lowercase()).or_insert(0) += 1;` starts at 0 for a new word, and adds 1.
+@hint
+For the longest: keep a `let mut longest = "";` and compare the lengths in the loop `for (word, n) in &counts`.
+@answer
+use std::collections::BTreeMap;
+use std::io::{self, Read};
+
+fn count(text: &str) -> BTreeMap<String, usize> {
+    let mut map = BTreeMap::new();
+    for word in text.split_whitespace() {
+        *map.entry(word.to_lowercase()).or_insert(0) += 1;
+    }
+    map
+}
+
+fn main() {
+    let mut text = String::new();
+    io::stdin().read_to_string(&mut text).unwrap();
+    let counts = count(&text);
+    let mut longest = "";
+    for (word, n) in &counts {
+        println!("{word} {n}");
+        if word.len() > longest.len() {
+            longest = word;
+        }
+    }
+    println!("Longest: {longest}");
+}
+@check
+/fn count\s*\(\s*\w+\s*:\s*&str\s*\)\s*->\s*BTreeMap/.test($src) :: `count` borrows the text and gives back a map
+$lines.slice(0, 4).join() === "cat 2,other 1,saw 1,the 2" :: Count every word, by the alphabet
+$lines[4] === "Longest: other" :: The longest is `other`
+$out === "a 2\nbb 1\ncc 1\nLongest: bb" :: It works for other text too :: cc A bb a
+=== world | Your own types | Describe things so that mistakes can't happen
+=== lesson | rs-structs | Structs and methods | Put things that belong together in one type.
+@like
+A plane ticket has a name, a seat and a time on one paper. They only make sense together.
+@teach
+A `struct` is your own type with fields. What it can do stands in an `impl` block.
+
+A method starts with `&self` when it only looks, and with `&mut self` when it changes something. A function without `self`, often called `new`, belongs to the type itself. You call it with `::`.
+
+`#[derive(Debug)]` above the struct lets Rust write some code for you: here, how to show it with `{:?}`.
+@code
+#[derive(Debug)]
+struct Pet {
+    name: String,
+    age: u32,
+}
+
+impl Pet {
+    fn new(name: &str) -> Pet {
+        Pet { name: name.to_string(), age: 0 }
+    }
+    fn birthday(&mut self) {
+        self.age += 1;
+    }
+    fn describe(&self) -> String {
+        format!("{} is {}", self.name, self.age)
+    }
+}
+
+fn main() {
+    let mut cat = Pet::new("Miso");
+    cat.birthday();
+    println!("{}", cat.describe());
+    println!("{cat:?}");
+}
+@parts
+#[derive(Debug)] :: Lets Rust write the code that shows a Pet with {:?}.
+struct Pet { :: Your own type with two fields.
+impl Pet { :: What a Pet can do.
+fn new(name: &str) -> Pet { :: Makes a new pet. It has no self, because there is no pet yet.
+fn birthday(&mut self) { :: Changes this pet.
+format!( :: Like println!, but it gives back the text.
+Pet::new("Miso") :: Two colons, because new belongs to the type.
+@play
+Change `&mut self` to `&self` and read the message.
+@quiz
+What does &self mean in a method?
+* It looks at the value without changing it
+- It makes a copy
+- It takes the value away
+? For changing it, you need &mut self.
+@do
+Make a struct `Account` with `money: i64`. Give it `new()` (it starts at 0), `add(&mut self, n: i64)` and `money(&self) -> i64`. The lines in `main` are done.
+@start
+fn main() {
+    let mut a = Account::new();
+    a.add(50);
+    a.add(20);
+    println!("{}", a.money());
+}
+@hint
+A method may have the same name as a field.
+@answer
+struct Account {
+    money: i64,
+}
+
+impl Account {
+    fn new() -> Account {
+        Account { money: 0 }
+    }
+    fn add(&mut self, n: i64) {
+        self.money += n;
+    }
+    fn money(&self) -> i64 {
+        self.money
+    }
+}
+
+fn main() {
+    let mut a = Account::new();
+    a.add(50);
+    a.add(20);
+    println!("{}", a.money());
+}
+@check
+/struct Account/.test($src) && /impl Account/.test($src) :: Make `Account` with an `impl` block
+/&mut self/.test($src) && /\(\s*&self/.test($src) :: `add` changes it, and `money` only looks
+$out === "70" :: Show 70
+=== lesson | rs-enums | Enums | One of several kinds, each with its own data.
+@like
+A parcel comes by post, by courier, or you pick it up. For the post you need an address, for a pick-up only a time.
+@teach
+An `enum` lists all possible kinds. Each kind can carry its **own** data: `Circle(f64)` or `Rect { w: f64, h: f64 }`.
+
+With `match` you look at which kind it is, and take out what is inside. Rust checks that you handle all of them. If you add a kind next year, the compiler shows you every place that needs work.
+
+This is one of the best loved parts of Rust.
+@code
+enum Shape {
+    Circle(f64),
+    Rect { w: f64, h: f64 },
+    Point,
+}
+
+impl Shape {
+    fn area(&self) -> f64 {
+        match self {
+            Shape::Circle(r) => std::f64::consts::PI * r * r,
+            Shape::Rect { w, h } => w * h,
+            Shape::Point => 0.0,
+        }
+    }
+}
+
+fn main() {
+    let shapes = [Shape::Circle(1.0), Shape::Rect { w: 2.0, h: 5.0 }, Shape::Point];
+    for s in &shapes {
+        println!("{:.2}", s.area());
+    }
+}
+@parts
+enum Shape { :: A Shape is exactly one of these.
+Circle(f64), :: A circle carries one number.
+Rect { w: f64, h: f64 }, :: A rectangle carries two, with names.
+Point, :: A point carries nothing.
+Shape::Circle(r) => :: Is it a circle? Then call its number r.
+Shape::Rect { w, h } => :: Is it a rectangle? Take out both.
+@play
+Add a kind `Square(f64)`. The compiler shows you what is missing.
+@quiz
+What happens if match forgets one kind?
+* The program doesn't build
+- It crashes later
+- It takes the first kind
+? You hear about it now, and not from an angry user.
+@do
+Make an enum `Command` with `Up(i32)`, `Down(i32)` and `Stop`. Write `fn run(commands: &[Command]) -> i32` that starts at 0, goes up and down, and ends at `Stop`. The lines in `main` are done.
+@start
+fn main() {
+    let list = [Command::Up(10), Command::Down(3), Command::Stop, Command::Up(100)];
+    println!("{}", run(&list));
+}
+@hint
+`for c in commands { match c { Command::Up(n) => at += n, ... } }`
+@hint
+At `Command::Stop` you can write `return at` or `break`.
+@answer
+enum Command {
+    Up(i32),
+    Down(i32),
+    Stop,
+}
+
+fn run(commands: &[Command]) -> i32 {
+    let mut at = 0;
+    for c in commands {
+        match c {
+            Command::Up(n) => at += n,
+            Command::Down(n) => at -= n,
+            Command::Stop => break,
+        }
+    }
+    at
+}
+
+fn main() {
+    let list = [Command::Up(10), Command::Down(3), Command::Stop, Command::Up(100)];
+    println!("{}", run(&list));
+}
+@check
+/enum Command/.test($src) && /Up\s*\(\s*i32\s*\)/.test($src) :: Make the enum `Command`
+/match\b/.test($src) :: Use `match`
+$out === "7" :: Up 10 and down 3 gives 7, and then it stops
+=== lesson | rs-option | Maybe something | Option says honestly that there may be nothing.
+@like
+You ask: "Is there cake?" You get a box. It holds a cake, or it is empty. You open it and look, every time.
+@teach
+Rust has no `null`. If something may be missing, the type says so: `Option<T>` is `Some(value)` or `None`.
+
+You can't use the value without opening the box, so you can't forget the empty case.
+
+`if let Some(x) = box` opens it when there is something inside. `unwrap_or(0)` gives a spare value. `map` changes what is inside. And `unwrap()` says "I'm sure": if you are wrong, the program stops.
+@code
+fn find(list: &[&str], word: &str) -> Option<usize> {
+    for (i, w) in list.iter().enumerate() {
+        if *w == word {
+            return Some(i);
+        }
+    }
+    None
+}
+
+fn main() {
+    let pets = ["cat", "dog", "cow"];
+    if let Some(i) = find(&pets, "dog") {
+        println!("dog is at {i}");
+    }
+    match find(&pets, "ant") {
+        Some(i) => println!("ant is at {i}"),
+        None => println!("no ant"),
+    }
+    println!("{}", find(&pets, "cow").map(|i| i + 1).unwrap_or(0));
+}
+@parts
+-> Option<usize> { :: Gives back a place, or nothing.
+return Some(i); :: Found: a full box.
+None :: Not found: an empty box.
+if let Some(i) = :: Only when the box is full. Its content is called i.
+.map(|i| i + 1) :: Changes what is inside, if there is anything.
+.unwrap_or(0) :: Opens the box, with a spare value for an empty one.
+@play
+Write `find(&pets, "ant").unwrap()` and run it.
+@quiz
+What does None.unwrap_or(5) give?
+* 5
+- None
+- An error
+? The box is empty, so you get the spare value.
+@do
+Write `fn first_even(list: &[i32]) -> Option<i32>` that gives back the first even number. The lines in `main` are done.
+@start
+fn main() {
+    println!("{:?}", first_even(&[3, 8, 5, 2]));
+    println!("{:?}", first_even(&[1, 7]));
+}
+@hint
+`for n in list { if n % 2 == 0 { return Some(*n); } }`
+@hint
+Behind the loop stands only `None`.
+@answer
+fn first_even(list: &[i32]) -> Option<i32> {
+    for n in list {
+        if n % 2 == 0 {
+            return Some(*n);
+        }
+    }
+    None
+}
+
+fn main() {
+    println!("{:?}", first_even(&[3, 8, 5, 2]));
+    println!("{:?}", first_even(&[1, 7]));
+}
+@check
+/fn first_even\s*\([^)]*\)\s*->\s*Option<i32>/.test($src) :: Give back an `Option<i32>`
+$lines[0] === "Some(8)" :: The first even number is 8
+$lines[1] === "None" :: Without an even number you get `None`
+=== lesson | rs-result | When things go wrong | Result is an answer or an error.
+@like
+You send someone to the shop. They come back with milk, or with a good reason why not.
+@teach
+`Result<T, E>` is `Ok(value)` or `Err(reason)`. Every function that can fail gives you one, and Rust warns you if you ignore it.
+
+The sign `?` is pure gold: "if this is an error, leave the function and hand the error on. If not, give me the value." So your code stays short, and no error gets lost.
+
+`"42".parse::<i32>()` turns text into a number and gives a `Result`. `map_err` changes the reason into one of your own.
+@code
+fn read_age(text: &str) -> Result<u32, String> {
+    let age: u32 = text.trim().parse().map_err(|_| format!("'{text}' is not a number"))?;
+    if age > 150 {
+        return Err(format!("{age} is too old"));
+    }
+    Ok(age)
+}
+
+fn total(a: &str, b: &str) -> Result<u32, String> {
+    Ok(read_age(a)? + read_age(b)?)
+}
+
+fn main() {
+    for (a, b) in [("30", "12"), ("30", "cat"), ("200", "1")] {
+        match total(a, b) {
+            Ok(n) => println!("Together: {n}"),
+            Err(e) => println!("Problem: {e}"),
+        }
+    }
+}
+@parts
+-> Result<u32, String> { :: A number, or a text that says what went wrong.
+.parse() :: Tries to make a number out of the text.
+.map_err(|_| format!("'{text}' is not a number")) :: Changes the error into our own words.
+return Err(format!("{age} is too old")); :: Our own rule: this is an error too.
+Ok(age) :: All is well.
+read_age(a)? :: The number, or leave with the error.
+@play
+Take one `?` away and read the message.
+@quiz
+What does ? do with an Err?
+* It leaves the function and hands the error on
+- It ignores the error
+- It stops the whole program
+? The caller then decides what to do with it.
+@do
+Write `fn divide(a: &str, b: &str) -> Result<i32, String>`. It turns both into numbers, with the error `not a number` if that fails. If the second is 0, the error is `can't divide by zero`. The lines in `main` are done.
+@start
+fn main() {
+    for (a, b) in [("10", "2"), ("1", "0"), ("x", "2")] {
+        match divide(a, b) {
+            Ok(n) => println!("{n}"),
+            Err(e) => println!("Problem: {e}"),
+        }
+    }
+}
+@hint
+`let a: i32 = a.parse().map_err(|_| "not a number".to_string())?;`
+@answer
+fn divide(a: &str, b: &str) -> Result<i32, String> {
+    let a: i32 = a.parse().map_err(|_| "not a number".to_string())?;
+    let b: i32 = b.parse().map_err(|_| "not a number".to_string())?;
+    if b == 0 {
+        return Err("can't divide by zero".to_string());
+    }
+    Ok(a / b)
+}
+
+fn main() {
+    for (a, b) in [("10", "2"), ("1", "0"), ("x", "2")] {
+        match divide(a, b) {
+            Ok(n) => println!("{n}"),
+            Err(e) => println!("Problem: {e}"),
+        }
+    }
+}
+@check
+/fn divide\s*\([^)]*\)\s*->\s*Result</.test($src) :: Give back a `Result`
+$lines[0] === "5" :: 10 / 2 is 5
+$lines[1] === "Problem: can't divide by zero" :: 1 / 0 is a problem
+$lines[2] === "Problem: not a number" :: x isn't a number
+=== mix | rs-m2 | The vending machine | An enum for everything that can go wrong.
+@do
+Make an enum `Problem` with `Unknown`, `SoldOut` and `Missing(u32)` (how much money is missing). Put `#[derive(Debug)]` above it.
+
+Write `fn buy(stock: &mut HashMap<&str, (u32, u32)>, name: &str, money: u32) -> Result<u32, Problem>`. In the map stands the price and how many there are. When all is well, it takes one away and gives back the change. Check first if it exists, then if it is sold out, and then the money. The lines in `main` are done.
+@start
+use std::collections::HashMap;
+
+fn main() {
+    let mut stock = HashMap::from([("cola", (3, 1)), ("water", (2, 5))]);
+    println!("{:?}", buy(&mut stock, "cola", 5));
+    println!("{:?}", buy(&mut stock, "cola", 5));
+    println!("{:?}", buy(&mut stock, "water", 1));
+    println!("{:?}", buy(&mut stock, "tea", 9));
+    println!("{:?}", stock["water"]);
+}
+@hint
+`let (price, count) = stock.get_mut(name).ok_or(Problem::Unknown)?;` makes an error of a missing name.
+@hint
+`price` and `count` are references, so write `*price` and `*count`.
+@hint
+Missing money: `return Err(Problem::Missing(*price - money));`
+@answer
+use std::collections::HashMap;
+
+#[derive(Debug)]
+enum Problem {
+    Unknown,
+    SoldOut,
+    #[allow(dead_code)]
+    Missing(u32),
+}
+
+fn buy(stock: &mut HashMap<&str, (u32, u32)>, name: &str, money: u32) -> Result<u32, Problem> {
+    let (price, count) = stock.get_mut(name).ok_or(Problem::Unknown)?;
+    if *count == 0 {
+        return Err(Problem::SoldOut);
+    }
+    if money < *price {
+        return Err(Problem::Missing(*price - money));
+    }
+    *count -= 1;
+    Ok(money - *price)
+}
+
+fn main() {
+    let mut stock = HashMap::from([("cola", (3, 1)), ("water", (2, 5))]);
+    println!("{:?}", buy(&mut stock, "cola", 5));
+    println!("{:?}", buy(&mut stock, "cola", 5));
+    println!("{:?}", buy(&mut stock, "water", 1));
+    println!("{:?}", buy(&mut stock, "tea", 9));
+    println!("{:?}", stock["water"]);
+}
+@check
+/enum Problem/.test($src) :: Make the enum `Problem`
+$lines[0] === "Ok(2)" :: The first cola gives 2 back
+$lines[1] === "Err(SoldOut)" :: The second cola is sold out
+$lines[2] === "Err(Missing(1))" :: For the water, 1 is missing
+$lines[3] === "Err(Unknown)" && $lines[4] === "(2, 5)" :: There is no tea, and no water was taken
+=== world | Expert Rust | Shared behaviour, chains and safe threads
+=== lesson | rs-traits | Traits and generics | Say what a type must be able to do.
+@like
+"Whoever has a driving licence may drive the van." It doesn't matter who you are, only what you can do.
+@teach
+A `trait` lists methods. With `impl Trait for Type` a type gets them. A trait can also bring a ready-made method that everyone gets for free.
+
+`fn show(x: &impl Speak)` takes anything that can speak. The long way is `<T: Speak>`. For every type, Rust makes its own fast version.
+
+For one list with **different** types, you use `Box<dyn Speak>`: a box with "something that can speak".
+
+Well known traits are `Display` (how to show it with `{}`) and `PartialOrd` (how to compare it).
+@code
+use std::fmt;
+
+trait Speak {
+    fn name(&self) -> String;
+    fn hello(&self) -> String {
+        format!("{} says hi", self.name())
+    }
+}
+struct Dog;
+struct Robot(u32);
+
+impl Speak for Dog {
+    fn name(&self) -> String { "Dog".into() }
+}
+impl Speak for Robot {
+    fn name(&self) -> String { format!("Robot {}", self.0) }
+    fn hello(&self) -> String { "BEEP".into() }
+}
+impl fmt::Display for Robot {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { write!(f, "[R{}]", self.0) }
+}
+
+fn biggest<T: PartialOrd + Copy>(list: &[T]) -> T {
+    let mut best = list[0];
+    for &x in list { if x > best { best = x; } }
+    best
+}
+
+fn main() {
+    let all: Vec<Box<dyn Speak>> = vec![Box::new(Dog), Box::new(Robot(7))];
+    for s in &all { println!("{}", s.hello()); }
+    println!("{} {} {}", Robot(7), biggest(&[3, 9, 4]), biggest(&[0.5, 0.1]));
+}
+@parts
+trait Speak { :: Whoever is Speak has these methods.
+fn hello(&self) -> String { :: A ready-made method. You may replace it.
+impl Speak for Dog { :: Now a Dog can speak.
+self.0 :: The first field of a struct without field names.
+impl fmt::Display for Robot { :: Says how {} shows a Robot.
+<T: PartialOrd + Copy> :: Any type that you can compare and copy.
+Vec<Box<dyn Speak>> :: One list with different types that can all speak.
+@play
+Give `Dog` its own `hello`.
+@quiz
+What does T: PartialOrd say?
+* T must be a type that you can compare
+- T is a number
+- T is sorted
+? Then you may use < and > on it.
+@do
+Make a trait `Area` with `fn area(&self) -> f64`. Make the structs `Square(f64)` and `Rect(f64, f64)` with it. Write `fn total(list: &[Box<dyn Area>]) -> f64`. The lines in `main` are done.
+@start
+fn main() {
+    let list: Vec<Box<dyn Area>> = vec![Box::new(Square(3.0)), Box::new(Rect(2.0, 5.5))];
+    println!("{}", total(&list));
+}
+@hint
+`impl Area for Rect { fn area(&self) -> f64 { self.0 * self.1 } }`
+@hint
+In `total`, add up `s.area()` in a loop.
+@answer
+trait Area {
+    fn area(&self) -> f64;
+}
+struct Square(f64);
+struct Rect(f64, f64);
+
+impl Area for Square {
+    fn area(&self) -> f64 { self.0 * self.0 }
+}
+impl Area for Rect {
+    fn area(&self) -> f64 { self.0 * self.1 }
+}
+
+fn total(list: &[Box<dyn Area>]) -> f64 {
+    let mut sum = 0.0;
+    for s in list {
+        sum += s.area();
+    }
+    sum
+}
+
+fn main() {
+    let list: Vec<Box<dyn Area>> = vec![Box::new(Square(3.0)), Box::new(Rect(2.0, 5.5))];
+    println!("{}", total(&list));
+}
+@check
+/trait Area/.test($src) :: Make the trait `Area`
+($src.match(/impl Area for/g) || []).length === 2 :: Both structs have it
+$out === "20" :: 9 and 11 make 20
+=== lesson | rs-iterators | Iterators | Chains of small steps instead of loops.
+@like
+A conveyor belt: wash, peel, cut, into the pan. Each step does one thing.
+@teach
+`list.iter()` puts the items on the belt. `filter` keeps some, `map` changes each one, and `sum`, `count` or `max` give one result.
+
+`|n| n * 2` is a **closure**, a tiny function without a name. Between the bars stands what goes in.
+
+`collect()` makes a new list out of it. Rust must know which kind you want, so you write `Vec<_>`. The `_` means "find out the rest yourself".
+
+It is lazy: without a last step, nothing happens. And it is just as fast as a loop that you write by hand.
+@code
+fn main() {
+    let prices = [30, 2, 45, 8];
+    let total: i32 = prices.iter().sum();
+    let cheap: Vec<i32> = prices.iter().filter(|p| **p < 40).map(|p| p * 2).collect();
+    println!("{total} {cheap:?}");
+
+    let words = ["go", "rust", "is", "nice"];
+    let long: Vec<String> = words.iter().filter(|w| w.len() > 2).map(|w| w.to_uppercase()).collect();
+    println!("{}", long.join(" "));
+    println!("{}", words.iter().any(|w| *w == "rust"));
+    println!("{:?}", prices.iter().max());
+}
+@parts
+prices.iter().sum() :: Adds up everything.
+.filter(|p| **p < 40) :: Keeps what is under 40. The stars go to the number itself.
+.map(|p| p * 2) :: Doubles each one.
+.collect() :: Makes a list. The type stands at the let.
+.any(|w| *w == "rust") :: Is there at least one?
+prices.iter().max() :: Gives an Option, because a list may be empty.
+@play
+Count the words with 2 letters, with `.count()`.
+@quiz
+What does collect do?
+* It makes a new list from the items on the belt
+- It adds them up
+- It throws them away
+? Without a last step like this, nothing runs at all.
+@do
+Add up the squares of all odd numbers from 1 to 9, without a loop. `(1..=9)` is already an iterator. Show 165.
+@start
+fn main() {
+
+}
+@hint
+`(1..=9).filter(|n| n % 2 == 1)`
+@hint
+Then `.map(|n| n * n).sum()`, and the type at the `let`: `let sum: i32 = ...`
+@answer
+fn main() {
+    let sum: i32 = (1..=9).filter(|n| n % 2 == 1).map(|n| n * n).sum();
+    println!("{sum}");
+}
+@check
+$src.includes(".filter(") || $src.includes(".step_by(") :: Take only the odd numbers
+$src.includes(".map(") && /\.(sum|fold)/.test($src) :: Use `map` and `sum`
+!/\bfor\b|\bwhile\b|\bloop\b/.test($src) :: Don't use a loop
+$out === "165" && !$src.includes("165") :: Show 165
+=== lesson | rs-lifetimes | How long it lives | Rust makes sure that you never look at something that is gone.
+@like
+You write down a friend's address. If the friend moves away, your note is worthless. Rust checks that the house is still there.
+@teach
+A reference may never live longer than what it points to. Most of the time Rust works this out alone.
+
+When a function takes two references and gives one back, Rust can't know which of the two it is. Then you give the time a name: `'a`. `fn longer<'a>(a: &'a str, b: &'a str) -> &'a str` says: "the answer lives as long as both of these".
+
+You change nothing about how long things live. You only describe it.
+
+If a struct keeps a reference, it needs such a name too. If it all gets too hard: own the text with a `String`. That is fine.
+@code
+fn longer<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.len() >= b.len() { a } else { b }
+}
+
+struct Quote<'a> {
+    text: &'a str,
+}
+
+impl Quote<'_> {
+    fn first_word(&self) -> &str {
+        self.text.split(' ').next().unwrap_or("")
+    }
+}
+
+fn main() {
+    let book = String::from("Call me Ishmael");
+    println!("{}", longer(&book, "short"));
+    let q = Quote { text: &book };
+    println!("{}", q.first_word());
+}
+@parts
+<'a> :: Gives a stretch of time a name.
+a: &'a str :: This reference lives at least that long.
+-> &'a str { :: And the answer does too.
+struct Quote<'a> { :: A Quote can't live longer than the text it looks at.
+impl Quote<'_> { :: '_ means: there is a time here, but it needs no name.
+@play
+Take away all `'a` in `longer`, and read the message. It tells you what to write.
+@quiz
+What does 'a do?
+* It describes how long a reference is good for
+- It makes a value live longer
+- It copies the text
+? It is only a label for the compiler. Nothing changes when the program runs.
+@do
+Write `first_with` that takes two texts `a` and `b` and a `char`. It gives back the first of the two texts that contains the letter, as an `Option<&str>`. The lines in `main` are done.
+@start
+fn main() {
+    println!("{:?}", first_with("sun", "moon", 'o'));
+    println!("{:?}", first_with("sun", "moon", 'n'));
+    println!("{:?}", first_with("sun", "moon", 'x'));
+}
+@hint
+`fn first_with<'a>(a: &'a str, b: &'a str, c: char) -> Option<&'a str> {`
+@hint
+`if a.contains(c) { Some(a) } else if ...`
+@answer
+fn first_with<'a>(a: &'a str, b: &'a str, c: char) -> Option<&'a str> {
+    if a.contains(c) {
+        Some(a)
+    } else if b.contains(c) {
+        Some(b)
+    } else {
+        None
+    }
+}
+
+fn main() {
+    println!("{:?}", first_with("sun", "moon", 'o'));
+    println!("{:?}", first_with("sun", "moon", 'n'));
+    println!("{:?}", first_with("sun", "moon", 'x'));
+}
+@check
+/fn first_with\s*<\s*'\w+/.test($src) :: Give the time a name, such as `'a`
+$lines[0] === 'Some("moon")' :: Only moon has an o
+$lines[1] === 'Some("sun")' :: Both have an n, so the first
+$lines[2] === "None" :: Nobody has an x
+=== lesson | rs-threads | At the same time | Threads, without the usual accidents.
+@like
+Three painters and one ladder. Only the one who holds the ladder may climb. Rust doesn't let anyone climb without it.
+@teach
+`thread::spawn` starts a worker, and `join()` waits for it. With `move` the worker takes over the variables it uses.
+
+A `Mutex` guards a value. You can **only** get to it through `lock()`, so nobody can forget the lock. It opens again by itself at the end of the block.
+
+Several threads can't all be the one owner. `Arc` shares the ownership, and `Arc::clone` gives each worker its own ticket.
+
+Two threads that change the same thing without a lock: in Rust, that doesn't build. This is called "fearless concurrency".
+@code
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let total = Arc::new(Mutex::new(0));
+    let mut workers = Vec::new();
+    for w in 1..=4 {
+        let total = Arc::clone(&total);
+        workers.push(thread::spawn(move || {
+            let mine: i32 = (0..1000).map(|_| w).sum();
+            *total.lock().unwrap() += mine;
+            w * 10
+        }));
+    }
+    let answers: Vec<i32> = workers.into_iter().map(|t| t.join().unwrap()).collect();
+    println!("{} {answers:?}", total.lock().unwrap());
+}
+@parts
+Arc::new(Mutex::new(0)) :: A number behind a lock, that can be shared.
+Arc::clone(&total) :: One more ticket to the same number. The number isn't copied.
+thread::spawn(move || { :: Starts a worker. move: it takes over what it uses.
+*total.lock().unwrap() += mine; :: Takes the lock, adds, and lets go at once.
+t.join().unwrap() :: Waits for the worker, and gets its answer.
+@play
+Take the `move` away and read the message.
+@quiz
+How do you get to the value in a Mutex?
+* Only through lock()
+- Directly
+- With unwrap()
+? That is why you can't forget to lock.
+@do
+Start 8 threads that each add 1 to a shared counter, 100 times. Wait for all of them, and show the counter: 800.
+@start
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+
+}
+@hint
+Build it like the example. In the thread: `for _ in 0..100 { *count.lock().unwrap() += 1; }`
+@hint
+Wait with `for w in workers { w.join().unwrap(); }`
+@answer
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let count = Arc::new(Mutex::new(0));
+    let mut workers = Vec::new();
+    for _ in 0..8 {
+        let count = Arc::clone(&count);
+        workers.push(thread::spawn(move || {
+            for _ in 0..100 {
+                *count.lock().unwrap() += 1;
+            }
+        }));
+    }
+    for w in workers {
+        w.join().unwrap();
+    }
+    println!("{}", *count.lock().unwrap());
+}
+@check
+/spawn\s*\(/.test($src) :: Start threads
+$src.includes("Mutex::new") || $src.includes("Atomic") :: Guard the counter
+$out === "800" && !$src.includes("800") :: Show 800
+=== project | rs-p2 | Final project: a calculator | Enums, Results, match and iterators together.
+@do
+Build a calculator that reads sums like `3 + 4 * 2`, with spaces between everything. It works from left to right, so this gives 14.
+
+Make an enum `Token` with `Number(f64)` and `Sign(char)`.
+
+Write `fn read(line: &str) -> Result<Vec<Token>, String>`. For something it doesn't know, the error is `What is 'x'?`.
+
+Write `fn solve(tokens: &[Token]) -> Result<f64, String>`. The errors are `Can't divide by zero`, and `That is not a sum` when the order is wrong, such as `3 +` or `+ 3`.
+
+For each line of input, show the line with its answer, like `1 + 2 = 3`, or `Problem: ` and the error.
+@stdin
+1 + 2
+3 + 4 * 2
+9 / 2 - 0.5
+1 / 0
+2 + x
+3 +
+@start
+use std::io;
+
+fn main() {
+    for line in io::stdin().lines() {
+        let line = line.unwrap();
+
+    }
+}
+@hint
+In `read`: `line.split_whitespace().map(|p| ...).collect()`. If the pieces are `Result`s, `collect` makes one `Result` with a list, or the first error.
+@hint
+A piece is a sign when it is one of `+ - * /`. Else try `p.parse::<f64>()`.
+@hint
+A sum has an odd number of pieces: `let [Token::Number(first), rest @ ..] = tokens else { return Err(...) };`
+@hint
+Then take two at a time: `for pair in rest.chunks(2)`, and `match pair { [Token::Sign(s), Token::Number(n)] => ..., _ => return Err(...) }`.
+@answer
+use std::io;
+
+enum Token {
+    Number(f64),
+    Sign(char),
+}
+
+fn read(line: &str) -> Result<Vec<Token>, String> {
+    line.split_whitespace()
+        .map(|p| match p {
+            "+" | "-" | "*" | "/" => Ok(Token::Sign(p.chars().next().unwrap())),
+            _ => p.parse().map(Token::Number).map_err(|_| format!("What is '{p}'?")),
+        })
+        .collect()
+}
+
+fn solve(tokens: &[Token]) -> Result<f64, String> {
+    let wrong = || "That is not a sum".to_string();
+    let [Token::Number(first), rest @ ..] = tokens else {
+        return Err(wrong());
+    };
+    let mut sum = *first;
+    for pair in rest.chunks(2) {
+        let [Token::Sign(sign), Token::Number(n)] = pair else {
+            return Err(wrong());
+        };
+        match sign {
+            '+' => sum += n,
+            '-' => sum -= n,
+            '*' => sum *= n,
+            _ if *n == 0.0 => return Err("Can't divide by zero".to_string()),
+            _ => sum /= n,
+        }
+    }
+    Ok(sum)
+}
+
+fn main() {
+    for line in io::stdin().lines() {
+        let line = line.unwrap();
+        match read(&line).and_then(|t| solve(&t)) {
+            Ok(n) => println!("{line} = {n}"),
+            Err(e) => println!("Problem: {e}"),
+        }
+    }
+}
+@check
+/enum Token/.test($src) :: Make the enum `Token`
+/fn read\s*\([^)]*\)\s*->\s*Result/.test($src) && /fn solve\s*\([^)]*\)\s*->\s*Result/.test($src) :: Both functions give back a `Result`
+$lines[0] === "1 + 2 = 3" && $lines[1] === "3 + 4 * 2 = 14" && $lines[2] === "9 / 2 - 0.5 = 4" :: Solve the first three
+$lines[3] === "Problem: Can't divide by zero" :: 1 / 0 is a problem
+$lines[4] === "Problem: What is 'x'?" :: x isn't known
+$lines[5] === "Problem: That is not a sum" :: `3 +` is not a sum
+$out === "5 = 5\nProblem: That is not a sum" :: It works for other lines too :: 5\n+ 3

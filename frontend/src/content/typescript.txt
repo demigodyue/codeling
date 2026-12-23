@@ -1,0 +1,1090 @@
+=== world | Types | Say what kind of value belongs in each box
+=== lesson | ts-first | Boxes with a type | A type says what kind of value a variable may hold.
+@like
+Think of a jar with a label that says "sugar". If someone tries to put salt in it, a friend stops them. TypeScript is that friend for your code.
+@teach
+**TypeScript** is JavaScript with labels. Everything you know from JavaScript still works.
+
+You write a `:` and a **type** after the name. The three you need first are `string` (text), `number` and `boolean` (true or false).
+
+Before your code runs, TypeScript reads all of it. If a value doesn't fit its label, it tells you at once. In JavaScript you would only find out later, when something breaks.
+@code
+let city: string = "Oslo";
+let people: number = 700000;
+let cold: boolean = true;
+console.log(city, people, cold);
+@parts
+city :: The name of the box, as in JavaScript.
+: string :: The label. Only text may go in here.
+: number :: Only numbers. TypeScript has one type for whole numbers and numbers with a dot.
+: boolean :: Only true or false.
+console.log(city, people, cold); :: Shows all three. The labels are gone when the code runs.
+@play
+Change 700000 to "many" and press Run. Read the note you get.
+@quiz
+When does TypeScript check the types?
+* Before the code runs
+- While the code runs
+- After the code has finished
+? It reads your code first. If something doesn't fit, the code doesn't even start.
+@do
+Make a `string` called `food`, a `number` called `price` and a `boolean` called `spicy`. Write the type of each one. Then show all three with one `console.log`.
+@start
+
+@hint
+The first one looks like `let food: string = "...";`
+@hint
+Show them with `console.log(food, price, spicy);`
+@answer
+let food: string = "Curry";
+let price: number = 9;
+let spicy: boolean = true;
+console.log(food, price, spicy);
+@check
+/(let|const)food:string=/.test($flat) :: Make `food` with the type `string`
+/(let|const)price:number=/.test($flat) :: Make `price` with the type `number`
+/(let|const)spicy:boolean=/.test($flat) :: Make `spicy` with the type `boolean`
+/\d/.test($out) && /true|false/.test($out) :: Show all three
+=== lesson | ts-infer | TypeScript can guess | You don't have to write every type yourself.
+@like
+If someone hands you a banana, you don't need a label to know it is fruit. TypeScript looks at the value and knows the type.
+@teach
+When you give a variable a value straight away, TypeScript works out the type. This is called **inference**.
+
+So `let age = 30` already means "age is a number". You can't put text in it later.
+
+Write a type yourself when there is no value yet, and in functions. Everywhere else, let TypeScript guess.
+@code
+let age = 30;
+age = 31;
+
+let winner: string;
+winner = "Ana";
+
+console.log(age, winner);
+@parts
+let age = 30; :: No label, but TypeScript sees 30 and decides: this is a number.
+age = 31; :: Fine, 31 is a number too.
+let winner: string; :: There is no value yet, so here you write the type.
+winner = "Ana"; :: Now it gets a value that fits.
+@play
+Change `age = 31` to `age = "old"`. Who notices the mistake?
+@quiz
+After let open = true, what can you put in open?
+* Only true or false
+- Anything
+- Only true
+? TypeScript saw a boolean, so it stays a boolean.
+@do
+Someone wrote text into a number box. Repair the code so that `points` is 15 at the end and gets shown. Don't change the first line.
+@start
+let points = 10;
+points = "15";
+console.log(points);
+@hint
+What makes "15" text? Look at the signs around it.
+@hint
+Take the quotes away: `points = 15;`
+@answer
+let points = 10;
+points = 15;
+console.log(points);
+@check
+$out === "15" :: Show 15
+$flat.startsWith("letpoints=10;") :: Leave the first line as it is
+!$src.includes("any") :: Don't switch the checking off with `any`
+=== lesson | ts-functions | Functions with types | Say what goes in and what comes out.
+@like
+A vending machine has a sign: "coins in, drink out". Nobody tries to push in a shoe. Types are the sign on your function.
+@teach
+Every **parameter** gets a type: `(price: number)`. TypeScript can't guess these, so you must write them.
+
+After the brackets comes the type of the answer: `: number`. If a function gives nothing back, its type is `void`.
+
+Now nobody can call your function in the wrong way, not even you next month.
+@code
+function total(price: number, count: number): number {
+  return price * count;
+}
+
+function shout(text: string): void {
+  console.log(text.toUpperCase() + "!");
+}
+
+shout("total");
+console.log(total(4, 3));
+@parts
+price: number :: The first thing you hand in must be a number.
+): number { :: The function promises to give a number back.
+text: string :: This one wants text.
+: void :: Gives nothing back. It only does something.
+total(4, 3) :: Two numbers, as the sign says. The answer is 12.
+@play
+Call `total("4", 3)`. Then take the `return` line out and see what TypeScript says.
+@quiz
+What does void after the brackets mean?
+* The function gives nothing back
+- The function takes nothing
+- The function is broken
+? The type after the brackets is about what comes out.
+@do
+Write a function `greet` that takes a `name` (text) and an `age` (number) and gives back text like `Ana is 30`. Write all three types. Show `greet("Ana", 30)`.
+@start
+
+@hint
+Start with `function greet(name: string, age: number): string {`
+@hint
+Give the text back with a template: return `${name} is ${age}`;
+@answer
+function greet(name: string, age: number): string {
+  return `${name} is ${age}`;
+}
+console.log(greet("Ana", 30));
+@check
+$flat.includes("name:string") && $flat.includes("age:number") :: Give `name` and `age` a type
+/\):string(\{|=>)/.test($flat) :: Say that the function gives back a `string`
+$src.includes("return") || $flat.includes("=>") :: Use `return` to give the text back
+$lines.includes("Ana is 30") :: `greet("Ana", 30)` should give `Ana is 30`
+=== lesson | ts-arrays | Lists with a type | A list can promise that everything in it is the same kind.
+@like
+An egg box holds eggs. You always know what you get when you take one out.
+@teach
+`string[]` means "a list of strings". `number[]` is a list of numbers. The brackets come after the type.
+
+You can also write `Array<string>`. It means the same.
+
+Because TypeScript knows what is inside, it also knows what you can do with each item. For text it will offer `toUpperCase`, for numbers it won't.
+@code
+const names: string[] = ["Ana", "Ben"];
+names.push("Cy");
+
+const scores: number[] = [7, 9, 4];
+const best = Math.max(...scores);
+
+console.log(names.join(", "));
+console.log(best);
+@parts
+string[] :: A list where every item is text.
+names.push("Cy"); :: Allowed, because "Cy" is text.
+number[] :: A list where every item is a number.
+Math.max(...scores) :: The three dots hand over all numbers in the list, one by one.
+@play
+Try `names.push(5)`. Then try `scores.push(5)`.
+@quiz
+Which one is a list of numbers?
+* number[]
+- [number]
+- number()
+? The type of one item comes first, then the empty brackets. `[number]` is something else: a list with exactly one number.
+@do
+Make a list `prices` with the type `number[]` and the values 5, 12 and 8. Write a function `sum` that takes a `number[]` and gives back a `number`. Show the sum.
+@start
+
+@hint
+Inside `sum`, start with `let total = 0;` and loop with `for (const n of list)`.
+@hint
+The first line of the function: `function sum(list: number[]): number {`
+@answer
+const prices: number[] = [5, 12, 8];
+function sum(list: number[]): number {
+  let total = 0;
+  for (const n of list) total += n;
+  return total;
+}
+console.log(sum(prices));
+@check
+$flat.includes("prices:number[]") :: Give `prices` the type `number[]`
+/sum(=|\()[\s\S]*:number\[\]/.test($flat) :: `sum` should take a `number[]`
+/\):number(\{|=>)/.test($flat) :: `sum` should give back a `number`
+$lines.includes("25") :: Show the sum, 25
+=== mix | ts-m1 | The bill | Use typed functions and lists together.
+@do
+Write a function `bill` that takes a list of prices (`number[]`) and a number of `friends`, and gives back what each friend pays (a `number`). Then show `bill([10, 20, 30], 3)` and `bill([9, 6], 2)`.
+@start
+function bill(prices, friends) {
+
+}
+
+console.log(bill([10, 20, 30], 3));
+console.log(bill([9, 6], 2));
+@hint
+Add the types first: `prices: number[]`, `friends: number`, and `: number` after the brackets.
+@hint
+Add all prices up in a loop, then `return total / friends;`
+@answer
+function bill(prices: number[], friends: number): number {
+  let total = 0;
+  for (const p of prices) total += p;
+  return total / friends;
+}
+
+console.log(bill([10, 20, 30], 3));
+console.log(bill([9, 6], 2));
+@check
+$flat.includes("prices:number[]") && $flat.includes("friends:number") :: Give both parameters a type
+/\):number\{/.test($flat) :: Say that the answer is a `number`
+$lines[0] === "20" :: The first bill is 20 each
+$lines[1] === "7.5" :: The second bill is 7.5 each
+!/return(20|7\.5)/.test($flat) :: Work it out, don't write the answer down
+=== world | Shapes | Describe your own kinds of things
+=== lesson | ts-objects | Your own types | A type can describe a whole object.
+@like
+A form at the doctor has fixed fields: name, age, phone. Every form looks the same, only the answers differ.
+@teach
+With `type` you make your own type. Inside the curly brackets you list every field and its type.
+
+By habit, names of types start with a big letter: `Pet`, `User`, `Order`.
+
+If you forget a field, or spell one wrong, TypeScript tells you which one.
+@code
+type Pet = {
+  name: string;
+  age: number;
+};
+
+const cat: Pet = { name: "Miso", age: 3 };
+
+function describe(pet: Pet): string {
+  return `${pet.name} is ${pet.age}`;
+}
+console.log(describe(cat));
+@parts
+type Pet = :: Makes a new type called Pet.
+name: string; :: Every Pet must have a name, and it is text.
+cat: Pet :: This object must fit the form.
+(pet: Pet) :: Your own type works everywhere, also in functions.
+pet.age :: TypeScript knows this exists. A field that doesn't exist would be a mistake.
+@play
+Take `age: 3` out of the cat. Then put it back and write `pet.aeg` in the function.
+@quiz
+What happens if an object misses a field of its type?
+* TypeScript shows a mistake
+- The field becomes 0
+- Nothing
+? A type is a promise that all fields are there.
+@do
+Make a type `Book` with a `title` (text) and `pages` (number). Make one book with the type `Book`, and show its title and its pages.
+@start
+
+@hint
+Look at the Pet example: a `type`, then a `const` with `: Book`.
+@hint
+`const book: Book = { title: "Dune", pages: 600 };`
+@answer
+type Book = {
+  title: string;
+  pages: number;
+};
+const book: Book = { title: "Dune", pages: 600 };
+console.log(book.title, book.pages);
+@check
+/(typeBook=|interfaceBook)\{/.test($flat) :: Make a type called `Book`
+$flat.includes("title:string") && $flat.includes("pages:number") :: Give it a `title` and `pages`
+/\w+:Book=\{/.test($flat) :: Make a variable with the type `Book`
+/\d/.test($out) && /[a-z]/i.test($out) :: Show the title and the pages
+=== lesson | ts-optional | Maybe there, maybe not | A question mark means "this one may be missing".
+@like
+On the form, "middle name" may stay empty. Everything else you must fill in.
+@teach
+Put a `?` after a field name and it becomes **optional**: `phone?: string`.
+
+An optional field may be `undefined`. So TypeScript won't let you use it as if it were always there. You check first.
+
+`??` means "or else": `phone ?? "none"` gives the phone, or "none" if there is no phone.
+@code
+type Contact = {
+  name: string;
+  phone?: string;
+};
+
+const people: Contact[] = [
+  { name: "Ana", phone: "555-1234" },
+  { name: "Ben" },
+];
+
+for (const p of people) {
+  console.log(p.name, p.phone ?? "no phone");
+}
+@parts
+phone?: string; :: The question mark: a contact may have no phone.
+Contact[] :: A list of contacts.
+{ name: "Ben" } :: Fine without a phone, because it is optional.
+p.phone ?? "no phone" :: The phone, or this text if there is none.
+@play
+Take the `?` away. Which person is now a problem?
+@quiz
+What is the value of an optional field that is missing?
+* undefined
+- 0
+- An empty text
+? Nothing was put there, and JavaScript calls that `undefined`.
+@do
+Make a type `Song` with a `title` (text) and an optional `minutes` (number). Write a function `show` that takes a `Song` and gives back `Title: 4 min`, or `Title: ? min` if the minutes are missing. Show both kinds.
+@start
+
+console.log(show({ title: "Rain", minutes: 4 }));
+console.log(show({ title: "Sun" }));
+@hint
+The optional field is written `minutes?: number;`
+@hint
+Inside the template you can write `song.minutes ?? "?"`.
+@answer
+type Song = {
+  title: string;
+  minutes?: number;
+};
+function show(song: Song): string {
+  return `${song.title}: ${song.minutes ?? "?"} min`;
+}
+
+console.log(show({ title: "Rain", minutes: 4 }));
+console.log(show({ title: "Sun" }));
+@check
+$flat.includes("minutes?:number") :: Make `minutes` optional
+$lines.includes("Rain: 4 min") :: With minutes: `Rain: 4 min`
+$lines.includes("Sun: ? min") :: Without minutes: `Sun: ? min`
+=== lesson | ts-union | This or that | A value can be one of a few types.
+@like
+A parking machine takes coins or cards. Both are fine, but a banana isn't.
+@teach
+The sign `|` means "or". `string | number` is a **union**: text or a number.
+
+Before you use the value, find out which one you have. `typeof id === "string"` asks exactly that.
+
+After the check, TypeScript follows along. Inside the `if` it knows the value is text. After it, it knows it must be the number.
+@code
+function label(id: string | number): string {
+  if (typeof id === "string") {
+    return id.toUpperCase();
+  }
+  return `No. ${id.toFixed(0)}`;
+}
+
+console.log(label("ab7"));
+console.log(label(42));
+@parts
+string | number :: Either text or a number. Nothing else.
+typeof id === "string" :: Asks which of the two it is right now.
+id.toUpperCase() :: Allowed here, because we just checked that it is text.
+id.toFixed(0) :: Only a number can arrive here. toFixed(0) shows it without a dot.
+@play
+Move `id.toUpperCase()` above the `if`. What does TypeScript say?
+@quiz
+What does boolean | string allow?
+* true, false or any text
+- Only text that says true
+- A list with both
+? The | sign means one or the other.
+@do
+Write a function `double` that takes a `string | number`. For a number, give back two times the number. For text, give back the text twice (`"ha"` becomes `"haha"`). Show `double(4)` and `double("ha")`.
+@start
+
+@hint
+What comes out can also be two things: `): string | number {`
+@hint
+Text twice is `x + x`, or `x.repeat(2)`.
+@answer
+function double(x: string | number): string | number {
+  if (typeof x === "number") return x * 2;
+  return x + x;
+}
+console.log(double(4));
+console.log(double("ha"));
+@check
+/:(string\|number|number\|string)/.test($flat) :: Use a union of `string` and `number`
+$src.includes("typeof") :: Ask which one it is with `typeof`
+$lines.includes("8") :: `double(4)` is 8
+$lines.includes("haha") :: `double("ha")` is haha
+=== lesson | ts-literal | Only these words | A type can be a short list of exact values.
+@like
+A traffic light is red, yellow or green. Never "blue", and never "gren".
+@teach
+A type can be one exact value, such as `"red"`. Join a few with `|` and you have a list of allowed words.
+
+This is one of the most useful tricks in TypeScript. A spelling mistake in a word like `"gren"` is found before the code runs.
+
+Your editor also shows you the allowed words while you type.
+@code
+type Light = "red" | "yellow" | "green";
+
+function next(light: Light): Light {
+  if (light === "red") return "green";
+  if (light === "green") return "yellow";
+  return "red";
+}
+
+let now: Light = "red";
+now = next(now);
+console.log(now);
+@parts
+"red" | "yellow" | "green" :: The only three values that fit.
+(light: Light): Light :: Takes one of the three words and gives one of the three back.
+return "green"; :: Must be one of the three words, or TypeScript complains.
+now = next(now); :: Moves the light one step on.
+@play
+Change `"yellow"` in the second `return` to `"orange"`.
+@quiz
+Which value fits type Size = "S" | "M" | "L"?
+* "M"
+- "XL"
+- "m"
+? Only the exact words count, and big letters matter.
+@do
+Make a type `Move` that allows only `"up"`, `"down"`, `"left"` and `"right"`. Write a function `opposite` that takes a `Move` and gives back the opposite `Move`. Show `opposite("up")` and `opposite("left")`.
+@start
+
+@hint
+`type Move = "up" | "down" | "left" | "right";`
+@hint
+Four short lines will do: `if (m === "up") return "down";` and so on.
+@answer
+type Move = "up" | "down" | "left" | "right";
+function opposite(m: Move): Move {
+  if (m === "up") return "down";
+  if (m === "down") return "up";
+  if (m === "left") return "right";
+  return "left";
+}
+console.log(opposite("up"));
+console.log(opposite("left"));
+@check
+/typeMove=/.test($flat) && ["up","down","left","right"].every(w => $flat.split("typeMove=")[1].split(";")[0].includes(w)) :: Make the type `Move` with four words
+/:Move\):Move/.test($flat) :: `opposite` takes a `Move` and gives back a `Move`
+$lines.includes("down") :: The opposite of up is down
+$lines.includes("right") :: The opposite of left is right
+=== project | ts-p1 | Project: a shopping cart | Types, lists and functions in one small program.
+@do
+Build a cart.
+
+Make a type `Item` with `name` (text), `price` (number) and an optional `count` (number). When `count` is missing, it means 1.
+
+Write a function `total` that takes an `Item[]` and gives back what everything costs. Then show each item as `Milk x2 = 4`, and at the end `Total: ` with the total.
+@start
+const cart = [
+  { name: "Milk", price: 2, count: 2 },
+  { name: "Bread", price: 3 },
+  { name: "Apple", price: 1, count: 5 },
+];
+@hint
+Write the type first, then give the cart that type: `const cart: Item[] = [`
+@hint
+In the loop, find the count with `const n = item.count ?? 1;`
+@hint
+One line of output: console.log(`${item.name} x${n} = ${item.price * n}`);
+@answer
+type Item = { name: string; price: number; count?: number };
+
+const cart: Item[] = [
+  { name: "Milk", price: 2, count: 2 },
+  { name: "Bread", price: 3 },
+  { name: "Apple", price: 1, count: 5 },
+];
+
+function total(items: Item[]): number {
+  let sum = 0;
+  for (const i of items) sum += i.price * (i.count ?? 1);
+  return sum;
+}
+
+for (const item of cart) {
+  const n = item.count ?? 1;
+  console.log(`${item.name} x${n} = ${item.price * n}`);
+}
+console.log(`Total: ${total(cart)}`);
+@check
+/(typeItem=|interfaceItem)\{/.test($flat) && $flat.includes("count?:number") :: Make the type `Item` with an optional `count`
+/total(=|\()[\s\S]*Item\[\]\):number/.test($flat) :: `total` takes an `Item[]` and gives back a `number`
+$lines.includes("Milk x2 = 4") && $lines.includes("Apple x5 = 5") :: Show the milk and the apples
+$lines.includes("Bread x1 = 3") :: A missing count means 1
+$lines.includes("Total: 12") :: The total is 12
+=== world | Safe code | Let TypeScript stop problems before they happen
+=== lesson | ts-null | Nothing there | null means "there is nothing", and TypeScript makes you check.
+@like
+You knock on a door. Sometimes nobody is home. If you start talking without looking, you talk to an empty hall.
+@teach
+Many functions can find nothing. Then they give `null` or `undefined`. In JavaScript, using that crashes your program.
+
+TypeScript shows it in the type: `Pet | undefined`. You must check with an `if` before you use the value.
+
+`?.` is the short way: `pet?.name` gives the name, or `undefined` if there is no pet. It never crashes.
+@code
+type Pet = { name: string; age: number };
+const pets: Pet[] = [{ name: "Miso", age: 3 }];
+
+const found = pets.find((p) => p.name === "Rex");
+
+if (found) {
+  console.log(found.age);
+} else {
+  console.log("Nobody is called Rex");
+}
+console.log(found?.age ?? "no age");
+@parts
+pets.find((p) => p.name === "Rex") :: Looks for the first match. It may find nothing, so the type is Pet | undefined.
+if (found) :: True only when there is a pet. Inside, TypeScript knows it is safe.
+found?.age :: The age if there is a pet, else undefined.
+?? "no age" :: What to use when there was nothing.
+@play
+Take the `if` away and write only `console.log(found.age)`. Then search for "Miso".
+@quiz
+What does user?.name give when user is undefined?
+* undefined
+- A crash
+- An empty text
+? The ?. stops quietly when there is nothing on its left.
+@do
+Write a function `ageOf` that takes a name and gives back that person's age, or `-1` if nobody has that name. Use `find`. Show `ageOf("Ana")` and `ageOf("Zoe")`.
+@start
+type Person = { name: string; age: number };
+const people: Person[] = [
+  { name: "Ana", age: 30 },
+  { name: "Ben", age: 25 },
+];
+
+@hint
+`const p = people.find((x) => x.name === name);`
+@hint
+`p` may be undefined. `return p?.age ?? -1;` handles both cases.
+@answer
+type Person = { name: string; age: number };
+const people: Person[] = [
+  { name: "Ana", age: 30 },
+  { name: "Ben", age: 25 },
+];
+
+function ageOf(name: string): number {
+  const p = people.find((x) => x.name === name);
+  return p?.age ?? -1;
+}
+console.log(ageOf("Ana"));
+console.log(ageOf("Zoe"));
+@check
+$src.includes(".find(") :: Search with `find`
+$lines.includes("30") :: Ana is 30
+$lines.includes("-1") :: Zoe isn't there, so -1
+!$flat.includes("!.") :: Check for nothing instead of using `!`
+=== lesson | ts-interface | Interfaces | An interface is another way to describe an object, and it can grow.
+@like
+Every employee has a name. A driver is an employee who also has a licence. You don't write the whole form again, you add one line.
+@teach
+`interface` does almost the same job as `type` for objects. Many teams use it for the main things in their program.
+
+With `extends` an interface takes over all fields of another one and adds its own.
+
+A function that wants an `Employee` also takes a `Driver`, because a driver has everything an employee has.
+@code
+interface Employee {
+  name: string;
+  hours: number;
+}
+interface Driver extends Employee {
+  licence: string;
+}
+
+function pay(e: Employee): number {
+  return e.hours * 20;
+}
+
+const kim: Driver = { name: "Kim", hours: 8, licence: "B" };
+console.log(kim.name, pay(kim));
+@parts
+interface Employee :: Describes an object, like type does. There is no = sign.
+extends Employee :: Starts with everything an Employee has.
+licence: string; :: And adds one more field.
+(e: Employee) :: Wants at least a name and hours.
+pay(kim) :: Kim is a Driver, so Kim is also an Employee.
+@play
+Take `hours: 8` away from Kim. Which interface asks for it?
+@quiz
+What does interface Dog extends Animal give Dog?
+* All fields of Animal, plus its own
+- Only its own fields
+- A copy of one animal
+? extends means: start with all of that, then add.
+@do
+Make an interface `Shape` with a `name` (text). Make an interface `Box` that extends `Shape` and adds `width` and `height` (numbers). Write a function `area` that takes a `Box` and gives back width times height. Show the area of a box of 3 by 4.
+@start
+
+@hint
+`interface Box extends Shape {` and then two lines.
+@hint
+Don't forget the `name` when you make the box: it comes from `Shape`.
+@answer
+interface Shape {
+  name: string;
+}
+interface Box extends Shape {
+  width: number;
+  height: number;
+}
+function area(b: Box): number {
+  return b.width * b.height;
+}
+console.log(area({ name: "box", width: 3, height: 4 }));
+@check
+$flat.includes("interfaceShape{") :: Make the interface `Shape`
+$flat.includes("interfaceBoxextendsShape{") :: Let `Box` extend `Shape`
+/area(=|\()[\s\S]*:Box/.test($flat) :: `area` takes a `Box`
+$lines.includes("12") :: The area is 12
+=== lesson | ts-readonly | Don't touch | readonly protects a value after it is made.
+@like
+Your date of birth never changes. Your address can.
+@teach
+`readonly` in front of a field means: set it once, never change it.
+
+For lists, write `readonly string[]`. Then `push` and other changes are not allowed, and nobody can break your list by accident.
+
+`as const` freezes a whole value and also makes its type exact: the words themselves become the type.
+@code
+type User = {
+  readonly id: number;
+  name: string;
+};
+const user: User = { id: 1, name: "Ana" };
+user.name = "Anna";
+
+const sizes = ["S", "M", "L"] as const;
+type Size = (typeof sizes)[number];
+const mine: Size = "M";
+
+console.log(user.id, user.name, mine);
+@parts
+readonly id: number; :: The id is set when the user is made, and stays.
+user.name = "Anna"; :: Fine, the name isn't readonly.
+as const :: Freezes the list. Nobody can add or change a size.
+(typeof sizes)[number] :: Makes a type out of the list: "S" | "M" | "L". Now you write the words only once.
+@play
+Add the line `user.id = 2;`. Then try `const mine: Size = "XL";`
+@quiz
+What does readonly stop?
+* Changing the value later
+- Reading the value
+- Showing the value
+? You can always read it. You just can't write to it again.
+@do
+Give the type `Account` a `readonly` `id` (text) and a `money` field (number) that can change. Make an account with 100, add 50 to its money, and show the money.
+@start
+
+@hint
+`readonly id: string;` goes inside the type.
+@hint
+`account.money += 50;` is allowed, because `money` isn't readonly.
+@answer
+type Account = {
+  readonly id: string;
+  money: number;
+};
+const account: Account = { id: "a1", money: 100 };
+account.money += 50;
+console.log(account.money);
+@check
+$flat.includes("readonlyid:string") :: Make `id` readonly
+$flat.includes("money:number") && !$flat.includes("readonlymoney") :: `money` can change
+$lines.includes("150") :: Show 150
+=== lesson | ts-unknown | Values you can't trust | unknown means "I don't know yet, so check first".
+@like
+A parcel without a label arrives. You don't bite into it. You open it and look first.
+@teach
+Data from outside (a file, a website, a user) can be anything. `any` means "don't check at all". It turns TypeScript off, so avoid it.
+
+`unknown` is the safe choice. You may hold the value, but you can't use it until you have checked what it is.
+
+`JSON.parse` gives you `any`. Put the result in an `unknown` and check it.
+@code
+function readAge(text: string): number {
+  const data: unknown = JSON.parse(text);
+  if (typeof data === "object" && data !== null && "age" in data && typeof data.age === "number") {
+    return data.age;
+  }
+  throw new Error("There is no age in here");
+}
+
+console.log(readAge('{"age": 30}'));
+try {
+  readAge('{"name": "Ana"}');
+} catch (e) {
+  console.log(e instanceof Error ? e.message : "Something else");
+}
+@parts
+data: unknown :: We hold something, but we don't know what.
+typeof data === "object" && data !== null :: First: is it an object? null also says "object", so that is checked too.
+"age" in data :: Second: does it have a field called age?
+typeof data.age === "number" :: Third: is that a number? Now it is safe.
+throw new Error("There is no age in here") :: Stops with a clear message when the data is wrong.
+e instanceof Error :: What you catch is unknown too, so check it.
+@play
+Hand in `'{"age": "old"}'`. Then change `unknown` to `any` and remove the checks.
+@quiz
+Why is unknown better than any?
+* It makes you check before you use the value
+- It is faster
+- It accepts more values
+? Both accept everything. Only unknown keeps you safe afterwards.
+@do
+Write a function `size` that takes an `unknown` and gives back a `number`: for text its length, for a list its length, and for anything else 0. Show `size("hello")`, `size([1, 2, 3])` and `size(true)`.
+@start
+
+@hint
+Text: `typeof x === "string"`. A list: `Array.isArray(x)`.
+@hint
+After each check, TypeScript lets you use `x.length`.
+@answer
+function size(x: unknown): number {
+  if (typeof x === "string") return x.length;
+  if (Array.isArray(x)) return x.length;
+  return 0;
+}
+console.log(size("hello"));
+console.log(size([1, 2, 3]));
+console.log(size(true));
+@check
+$flat.includes(":unknown") :: Take an `unknown`
+!/:any\b/.test($flat) :: Don't use `any`
+$lines[0] === "5" :: Text gives its length
+$lines[1] === "3" :: A list gives its length
+$lines[2] === "0" :: Anything else gives 0
+=== mix | ts-m2 | Clean up the visitors | Check data you can't trust.
+@do
+The list `raw` came from an old system. Some rows are broken.
+
+Write a function `isVisitor` that says whether a value is an object with a `name` that is text and an `age` that is a number. Then show the names of the good rows, joined with `, `.
+@start
+const raw: unknown[] = [
+  { name: "Ana", age: 30 },
+  { name: "Ben" },
+  "Cy",
+  null,
+  { name: "Dee", age: 41 },
+  { name: 7, age: 7 },
+];
+@hint
+Check in this order: an object, not null, has `name`, has `age`, and then the types of both.
+@hint
+Say `x is Visitor` after the brackets, and `filter` will know the type: `function isVisitor(x: unknown): x is Visitor {`
+@hint
+`raw.filter(isVisitor).map((v) => v.name).join(", ")`
+@answer
+type Visitor = { name: string; age: number };
+const raw: unknown[] = [
+  { name: "Ana", age: 30 },
+  { name: "Ben" },
+  "Cy",
+  null,
+  { name: "Dee", age: 41 },
+  { name: 7, age: 7 },
+];
+function isVisitor(x: unknown): x is Visitor {
+  return typeof x === "object" && x !== null && "name" in x && "age" in x && typeof x.name === "string" && typeof x.age === "number";
+}
+console.log(raw.filter(isVisitor).map((v) => v.name).join(", "));
+@check
+$src.includes("isVisitor") :: Write `isVisitor`
+$flat.includes("constraw:unknown[]") && !/:any\b|asany/.test($flat) :: Keep `raw` unknown and don't use `any`
+$lines.includes("Ana, Dee") :: Show `Ana, Dee`
+!/["'`]Ana,Dee/.test($flat) :: Find them with code, don't write them down
+=== world | Expert TypeScript | Write once, use for every type
+=== lesson | ts-generics | Generics | A type can be a blank that is filled in later.
+@like
+A gift box can hold a book or a scarf. The box doesn't care. But once you put a book in, you know a book comes out.
+@teach
+Sometimes a function works for every type. `any` would work, but then you lose the type on the way out.
+
+A **generic** keeps it. `<T>` is a blank: "some type, I'll call it T". When you call the function, TypeScript fills in the blank.
+
+`Array<string>` that you saw before is a generic too: a list with the blank filled in.
+@code
+function last<T>(list: T[]): T | undefined {
+  return list[list.length - 1];
+}
+
+const word = last(["a", "b", "c"]);
+const num = last([1, 2, 3]);
+
+console.log(word?.toUpperCase());
+console.log((num ?? 0) + 1);
+@parts
+last<T> :: T is a blank for a type. You can pick any name, but T is the habit.
+list: T[] :: A list of that type, whatever it is.
+): T | undefined :: Gives back one item of the same type, or nothing for an empty list.
+last(["a", "b", "c"]) :: Here T becomes string, so word is text.
+last([1, 2, 3]) :: Here T becomes number.
+@play
+Try `num?.toUpperCase()`. TypeScript still knows that `num` is a number.
+@quiz
+In first<T>(list: T[]): T, what is T when you pass [true, false]?
+* boolean
+- T
+- any
+? TypeScript looks at what you pass and fills in the blank.
+@do
+Write a generic function `swap` that takes two values `a` and `b` of any two types and gives them back in a list, the other way round. Show `swap("x", 1)`.
+@start
+
+@hint
+Two types means two blanks: `function swap<A, B>(a: A, b: B)`
+@hint
+The type of the answer is `[B, A]`: a list with exactly two places.
+@answer
+function swap<A, B>(a: A, b: B): [B, A] {
+  return [b, a];
+}
+console.log(swap("x", 1));
+@check
+/swap(=)?<\w+,\w+>\(/.test($flat) :: Use two blanks, such as `<A, B>`
+!/:any\b/.test($flat) :: Don't use `any`
+/\[ ?1, ?'x' ?\]/.test($out) :: `swap("x", 1)` gives `[ 1, 'x' ]`
+=== lesson | ts-classes | Classes with types | Say who may touch the inside of a class.
+@like
+A coffee machine has buttons on the outside. The pipes are inside, behind a cover. You use the buttons and leave the pipes alone.
+@teach
+Class fields get types, just like variables.
+
+`private` means: only code inside the class may use this. That way nobody can set your money to a million from outside.
+
+`implements` says that a class keeps a promise. The interface lists what must be there, and TypeScript checks that nothing is missing.
+@code
+interface Counter {
+  add(): void;
+  value(): number;
+}
+
+class ClickCounter implements Counter {
+  private clicks = 0;
+
+  add(): void {
+    this.clicks++;
+  }
+  value(): number {
+    return this.clicks;
+  }
+}
+
+const c = new ClickCounter();
+c.add();
+c.add();
+console.log(c.value());
+@parts
+interface Counter :: A promise: whoever is a Counter can add and tell its value.
+implements Counter :: This class promises to do both.
+private clicks = 0; :: Hidden inside. TypeScript guesses that it is a number.
+this.clicks++ :: Inside the class you may use it.
+c.value() :: From outside, you ask through a method.
+@play
+Write `c.clicks = 99;` at the end. Then rename `value()` and see the promise break.
+@quiz
+Who may use a private field?
+* Only code inside the class
+- Everyone
+- Only the first object
+? That is the whole idea: the inside stays inside.
+@do
+Make a class `Wallet` with a `private` field `money` that starts at 0. Add a method `put(amount: number)` that adds money, but ignores amounts of 0 or less. Add `total()` that gives the money back. Put in 20, then -5, then show the total.
+@start
+
+@hint
+`private money = 0;` goes at the top of the class.
+@hint
+In `put`: `if (amount > 0) this.money += amount;`
+@answer
+class Wallet {
+  private money = 0;
+  put(amount: number): void {
+    if (amount > 0) this.money += amount;
+  }
+  total(): number {
+    return this.money;
+  }
+}
+const w = new Wallet();
+w.put(20);
+w.put(-5);
+console.log(w.total());
+@check
+$flat.includes("classWallet") :: Make the class `Wallet`
+/private\s+money|#money/.test($src) :: Keep `money` private
+$flat.includes("put(amount:number)") :: `put` takes an `amount` that is a number
+$flat.includes("put(-5)") && $lines.includes("20") :: Show 20, because -5 is ignored
+=== lesson | ts-shapes | One of several shapes | Give each shape a tag, and TypeScript tells them apart.
+@like
+Letters, parcels and postcards all have a stamp that says what they are. The post office looks at the stamp and knows what to do.
+@teach
+Often a thing can have a few different shapes. Give each one a field with an exact word, such as `kind: "circle"`. That is the stamp.
+
+When you check the stamp, TypeScript knows which other fields are there. This is called a **discriminated union**, a big name for a simple idea.
+
+`never` catches what you forgot. If you add a new shape and don't handle it, that line becomes a mistake.
+@code
+type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "box"; width: number; height: number };
+
+function area(s: Shape): number {
+  switch (s.kind) {
+    case "circle":
+      return Math.PI * s.radius ** 2;
+    case "box":
+      return s.width * s.height;
+    default: {
+      const forgotten: never = s;
+      return forgotten;
+    }
+  }
+}
+
+console.log(area({ kind: "box", width: 2, height: 5 }));
+console.log(area({ kind: "circle", radius: 1 }).toFixed(2));
+@parts
+kind: "circle" :: The stamp. Every circle carries this exact word.
+switch (s.kind) :: Looks at the stamp.
+s.radius :: Allowed here, because only a circle can get to this line.
+s.width * s.height :: And only a box gets here.
+const forgotten: never = s; :: never means "this can't happen". If a shape is forgotten, TypeScript complains here.
+@play
+Add a third shape: `| { kind: "line"; length: number }`. Watch the `never` line help you.
+@quiz
+Why does every shape have a kind?
+* So the code can tell which shape it has
+- So it can be shown on the screen
+- Because every type needs one
+? One exact word is enough to know all the other fields.
+@do
+Make a type `Result` that is either `{ ok: true, value: number }` or `{ ok: false, error: string }`. Write `divide(a, b)` that gives back a `Result`: an error `"Can't divide by zero"` when `b` is 0. Write `show(r)` that gives back `Answer: 5` or `Problem: Can't divide by zero`. Show 10 / 2 and 1 / 0.
+@start
+
+@hint
+`type Result = { ok: true; value: number } | { ok: false; error: string };`
+@hint
+In `show`, `if (r.ok)` is the check. Inside it, `r.value` is there. After it, `r.error` is.
+@answer
+type Result = { ok: true; value: number } | { ok: false; error: string };
+function divide(a: number, b: number): Result {
+  if (b === 0) return { ok: false, error: "Can't divide by zero" };
+  return { ok: true, value: a / b };
+}
+function show(r: Result): string {
+  if (r.ok) return `Answer: ${r.value}`;
+  return `Problem: ${r.error}`;
+}
+console.log(show(divide(10, 2)));
+console.log(show(divide(1, 0)));
+@check
+$flat.includes("typeResult=") && $flat.includes("ok:true") && $flat.includes("ok:false") :: Make the type `Result` with two shapes
+/\):Result/.test($flat) :: `divide` gives back a `Result`
+$lines.includes("Answer: 5") :: 10 / 2 shows `Answer: 5`
+$lines.includes("Problem: Can't divide by zero") :: 1 / 0 shows the problem
+=== lesson | ts-utility | Types from types | Make a new type out of one you already have.
+@like
+You have a cookie cutter. With a bit of tape you cover one corner, and now you have a new shape. You didn't have to buy another cutter.
+@teach
+TypeScript comes with ready tools that change a type.
+
+`Partial<User>` makes every field optional. `Pick<User, "name">` keeps only some fields. `Omit<User, "id">` leaves some out. `Record<string, number>` is an object that works like a dictionary.
+
+When `User` changes, all of these change with it. You never repeat yourself.
+@code
+type User = { id: number; name: string; city: string };
+
+function update(user: User, change: Partial<User>): User {
+  return { ...user, ...change };
+}
+type NewUser = Omit<User, "id">;
+
+const fresh: NewUser = { name: "Ana", city: "Rome" };
+const saved: User = { id: 1, ...fresh };
+const moved = update(saved, { city: "Oslo" });
+
+const visits: Record<string, number> = { Ana: 3 };
+visits.Ben = 1;
+console.log(moved, visits);
+@parts
+Partial<User> :: A User where every field may be missing. Just right for a small change.
+{ ...user, ...change } :: A copy of the user, with the changes put on top.
+Omit<User, "id"> :: A User without the id, because a new one has no id yet.
+Record<string, number> :: Names on the left, numbers on the right.
+@play
+Send `{ town: "Oslo" }` to `update`. Then add a field `age: number` to `User` and see which lines need work.
+@quiz
+What does Pick<User, "name" | "city"> give?
+* A type with only name and city
+- A user picked from a list
+- A type without name and city
+? Pick keeps, Omit leaves out.
+@do
+Write a function `count` that takes a `string[]` and gives back a `Record<string, number>`: how often each word is in the list. Show `count(["a", "b", "a"])`.
+@start
+
+@hint
+Start with `const out: Record<string, number> = {};`
+@hint
+For each word: `out[w] = (out[w] ?? 0) + 1;`
+@answer
+function count(words: string[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const w of words) out[w] = (out[w] ?? 0) + 1;
+  return out;
+}
+console.log(count(["a", "b", "a"]));
+@check
+$flat.includes("Record<string,number>") :: Use `Record<string, number>`
+$flat.includes(":string[]") :: Take a `string[]`
+/\{ a: 2, b: 1 \}/.test($out) :: Show `{ a: 2, b: 1 }`
+=== project | ts-p2 | Final project: an order machine | Tags, generics and safe results together.
+@do
+Orders come in as events. Build the machine that handles them.
+
+An `Order` has a `status`: `"new"`, `"paid"` or `"sent"`, and `paid` (a number, starting at 0).
+
+An `Event` is either `{ type: "pay", amount: number }` or `{ type: "send" }`.
+
+Write `step(order, event)`, which gives back a **new** order. Paying adds the amount and makes a new order `"paid"`. Sending makes a paid order `"sent"`. Sending an order that isn't paid must throw an `Error` with the message `Not paid yet`.
+
+Run the events that are given and show the status after each one. Then show what happens when you send a new order.
+@start
+type Status = "new" | "paid" | "sent";
+
+const events = [
+  { type: "pay", amount: 20 },
+  { type: "send" },
+];
+@hint
+Give the list its type: `const events: Event[] = [`. If the name `Event` is in your way, call it `OrderEvent`.
+@hint
+A new order is a copy with a change: `return { ...order, paid: order.paid + event.amount, status: "paid" };`
+@hint
+For the last part, use `try { step(start, { type: "send" }); } catch (e) { ... }` and show `e.message` after an `instanceof Error` check.
+@answer
+type Status = "new" | "paid" | "sent";
+type Order = { readonly status: Status; readonly paid: number };
+type OrderEvent = { type: "pay"; amount: number } | { type: "send" };
+
+function step(order: Order, event: OrderEvent): Order {
+  switch (event.type) {
+    case "pay":
+      return { status: "paid", paid: order.paid + event.amount };
+    case "send":
+      if (order.status !== "paid") throw new Error("Not paid yet");
+      return { ...order, status: "sent" };
+  }
+}
+
+const events: OrderEvent[] = [
+  { type: "pay", amount: 20 },
+  { type: "send" },
+];
+const start: Order = { status: "new", paid: 0 };
+let order = start;
+for (const e of events) {
+  order = step(order, e);
+  console.log(order.status);
+}
+try {
+  step(start, { type: "send" });
+} catch (e) {
+  if (e instanceof Error) console.log(e.message);
+}
+@check
+/type\w+=\|?\{type:"pay";?,?amount:number;?\}\|\{type:"send";?\}/.test($flat) || ($flat.includes('type:"pay";amount:number') && $flat.includes('type:"send"')) :: Describe both events in one type
+/step(=|\()/.test($flat) :: Write the function `step`
+$lines.indexOf("paid") >= 0 && $lines.indexOf("sent") > $lines.indexOf("paid") :: Show `paid`, then `sent`
+$lines.includes("Not paid yet") :: Sending a new order says `Not paid yet`
+!/:any\b|asany/.test($flat) :: Don't use `any`

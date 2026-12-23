@@ -1,0 +1,1526 @@
+=== world | First steps | Your first program and the basic types
+=== lesson | cpp-hello | Say hello | C++ builds games, browsers and robots.
+@like
+C is a box of sharp tools. C++ is the same box with power tools added.
+@teach
+A C++ program starts in `main`. `std::cout` is the screen. You send things to it with `<<`, as if you push them to the left.
+
+The toolbox for this is called `iostream`, so you ask for it at the top.
+
+`std::` means "from the standard toolbox". Many examples on the internet leave it out with a trick. Here we write it, so you always see where a name comes from.
+@code
+#include <iostream>
+
+int main() {
+    std::cout << "Hello, world!\n";
+    std::cout << "I am C++, " << 2026 - 1985 << " years old.\n";
+}
+@parts
+#include <iostream> :: The toolbox for input and output.
+int main() { :: The program starts here.
+std::cout :: The screen.
+<< :: Pushes what is on the right to the screen.
+"Hello, world!\n" :: Text in double quotes. \n starts a new line.
+2026 - 1985 :: Is worked out first. The answer is shown.
+@play
+Send three things in a row: a text, a number and `"\n"`.
+@quiz
+What does << do with std::cout?
+* It sends something to the screen
+- It compares two numbers
+- It reads what you type
+? Think of an arrow that points to the screen.
+@do
+Show two lines: `I speak C++` and then your name.
+@start
+#include <iostream>
+
+int main() {
+
+}
+@hint
+`std::cout << "I speak C++\n";`
+@answer
+#include <iostream>
+
+int main() {
+    std::cout << "I speak C++\n";
+    std::cout << "Sam\n";
+}
+@check
+$lines[0] === "I speak C++" :: The first line is `I speak C++`
+$lines.length >= 2 && $lines[1].length > 0 :: Your name is on the second line
+=== lesson | cpp-variables | Variables and text | Say the type, or let C++ find it out.
+@like
+A label on every jar. And if you put sugar in an empty jar, the helper writes the label for you.
+@teach
+The type comes first: `int` for whole numbers, `double` for numbers with a dot, `bool` for true or false, and `std::string` for text.
+
+With `auto`, C++ looks at the value and picks the type by itself.
+
+`const` means "this never changes". Use it as often as you can. It keeps you from changing something by accident.
+@code
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string name = "Ana";
+    int age = 30;
+    const double height = 1.68;
+    auto next = age + 1;
+
+    name += " Smith";
+    std::cout << name << " is " << age << ", then " << next << "\n";
+    std::cout << height << " " << name.size() << "\n";
+}
+@parts
+#include <string> :: The toolbox for text.
+std::string name = "Ana"; :: A box for text.
+const double height = 1.68; :: A number with a dot that never changes.
+auto next = age + 1; :: C++ sees that this is an int.
+name += " Smith"; :: Glues more text to the end.
+name.size() :: How many letters there are.
+@play
+Try `height = 1.70;` and read the note.
+@quiz
+What is the type of auto x = 2.5;?
+* double
+- int
+- auto
+? auto isn't a type. It says: take the type of the value.
+@do
+Make a `std::string` called `city` with a city and an `int` called `people`. Add `!` to the end of `city` with `+=`. Show both on one line.
+@start
+#include <iostream>
+#include <string>
+
+int main() {
+
+}
+@hint
+`city += "!";`
+@answer
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string city = "Oslo";
+    int people = 700000;
+    city += "!";
+    std::cout << city << " " << people << "\n";
+}
+@check
+/std::string city/.test($src) :: Make the text `city`
+/int people/.test($src) :: Make the whole number `people`
+/city\+=/.test($flat) :: Add the `!` with `+=`
+/^\S.*! \d+$/.test($out) :: Show both on one line
+=== lesson | cpp-input | Read an answer | std::cin reads what is typed.
+@like
+`cout` is your mouth, `cin` is your ear. The arrows show which way the words go.
+@teach
+`std::cin >> age` reads a number and puts it in `age`. Now the arrows point **into** the box.
+
+For text, `>>` stops at the first space. To read a whole line, use `std::getline(std::cin, line)`.
+
+Reading can fail, when someone types a word instead of a number. `if (std::cin >> age)` asks whether it worked.
+@code
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string name;
+    std::getline(std::cin, name);
+
+    int age;
+    if (std::cin >> age) {
+        std::cout << "Hi " << name << ", in 10 years you are " << age + 10 << "\n";
+    } else {
+        std::cout << "That is not a number\n";
+    }
+}
+@stdin
+Ana Smith
+30
+@parts
+std::getline(std::cin, name); :: Reads the whole first line, also the space.
+if (std::cin >> age) { :: Reads a number, and asks at once whether that worked.
+age + 10 :: A real number, so you can count with it.
+else { :: Runs when what was typed isn't a number.
+@play
+Type `old` instead of the 30.
+@quiz
+Someone types Ana Smith. What does std::cin >> name read?
+* Ana
+- Ana Smith
+- Smith
+? >> stops at a space. Use getline for the whole line.
+@do
+Read two numbers with a dot: a width and a height. Show the area as `Area: 7.5`.
+@stdin
+2.5 3
+@start
+#include <iostream>
+
+int main() {
+    double width, height;
+
+}
+@hint
+You can read both in one go: `std::cin >> width >> height;`
+@answer
+#include <iostream>
+
+int main() {
+    double width, height;
+    std::cin >> width >> height;
+    std::cout << "Area: " << width * height << "\n";
+}
+@check
+$src.includes("std::cin") || $src.includes("cin >>") :: Read with `std::cin`
+$out === "Area: 7.5" :: 2.5 times 3 is 7.5
+$out === "Area: 1" :: 0.5 times 2 is 1 :: 0.5 2
+=== lesson | cpp-if | Decisions and maths | if chooses, and whole numbers divide in their own way.
+@like
+At a fork in the road, you look at the sign and take one way. Never both.
+@teach
+The question goes in round brackets. `==` compares, `&&` means "and", `||` means "or", `!` means "not". In C++ you can compare text with `==` too.
+
+Two ints give an int: `7 / 2` is 3. With `7 / 2.0` you get 3.5. `%` gives what is left over.
+
+`question ? a : b` is a short if: `a` when it is true, else `b`.
+@code
+#include <iostream>
+#include <string>
+
+int main() {
+    int score = 72;
+    if (score >= 90) {
+        std::cout << "Gold\n";
+    } else if (score >= 60 && score < 90) {
+        std::cout << "Silver\n";
+    } else {
+        std::cout << "Try again\n";
+    }
+    std::string kind = score % 2 == 0 ? "even" : "odd";
+    std::cout << kind << " " << 7 / 2 << " " << 7 / 2.0 << "\n";
+}
+@parts
+if (score >= 90) { :: 72 isn't 90 or more, so this part is skipped.
+score >= 60 && score < 90 :: Both must be true.
+score % 2 == 0 :: Is there nothing left after dividing by 2? Then it is even.
+? "even" : "odd" :: The short if: this when true, that when not.
+7 / 2.0 :: One of them has a dot, so nothing is lost.
+@play
+Change the score to 95, and then to 41.
+@quiz
+What is 5 / 2 in C++?
+* 2
+- 2.5
+- 3
+? Both are whole numbers, so the part after the dot is dropped.
+@do
+Read a number. Show `Fizz` if it can be divided by 3, `Buzz` if it can be divided by 5, `FizzBuzz` for both, and else the number itself.
+@stdin
+15
+@start
+#include <iostream>
+
+int main() {
+    int n;
+    std::cin >> n;
+
+}
+@hint
+Ask for "both" first: `if (n % 3 == 0 && n % 5 == 0)`.
+@answer
+#include <iostream>
+
+int main() {
+    int n;
+    std::cin >> n;
+    if (n % 3 == 0 && n % 5 == 0) std::cout << "FizzBuzz\n";
+    else if (n % 3 == 0) std::cout << "Fizz\n";
+    else if (n % 5 == 0) std::cout << "Buzz\n";
+    else std::cout << n << "\n";
+}
+@check
+$out === "FizzBuzz" :: 15 gives `FizzBuzz`
+$out === "Fizz" :: 9 gives `Fizz` :: 9
+$out === "Buzz" :: 20 gives `Buzz` :: 20
+$out === "7" :: 7 gives `7` :: 7
+=== mix | cpp-m1 | Count down | A loop, and a decision inside it.
+@do
+Loops look the same as in many languages: `for (int i = 0; i < 3; i++) { ... }` and `while (question) { ... }`.
+
+Read a number and count down to 1, one number on each line. Then show `Liftoff!`. If the number is 0 or less, show only `Nothing to count`.
+@stdin
+3
+@start
+#include <iostream>
+
+int main() {
+    int n;
+    std::cin >> n;
+
+}
+@hint
+Deal with the small numbers first: `if (n <= 0) { ...; return 0; }`
+@hint
+`for (int i = n; i >= 1; i--) std::cout << i << "\n";`
+@answer
+#include <iostream>
+
+int main() {
+    int n;
+    std::cin >> n;
+    if (n <= 0) {
+        std::cout << "Nothing to count\n";
+        return 0;
+    }
+    for (int i = n; i >= 1; i--) {
+        std::cout << i << "\n";
+    }
+    std::cout << "Liftoff!\n";
+}
+@check
+/for\s*\(|while\s*\(/.test($src) :: Use a loop
+$out === "3\n2\n1\nLiftoff!" :: 3 counts down, and then `Liftoff!`
+$out === "Nothing to count" :: 0 gives `Nothing to count` :: 0
+$out === "1\nLiftoff!" :: 1 works too :: 1
+=== world | Collections and functions | Keep many things and write your own commands
+=== lesson | cpp-vector | Lists | A vector is a list that grows by itself.
+@like
+A train with wagons. You can always hang one more on the end.
+@teach
+`std::vector<int>` is a list of ints. Between `<` and `>` you say what goes in.
+
+`push_back` adds to the end, `size()` counts, and `list[0]` is the first item. `list.at(9)` also checks that the place exists. `list[9]` doesn't check, and then anything can happen.
+
+`for (int n : list)` visits every item.
+@code
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> scores = {7, 9, 4};
+    scores.push_back(10);
+
+    int sum = 0;
+    for (int s : scores) {
+        sum += s;
+    }
+    std::cout << scores.size() << " scores, sum " << sum << "\n";
+    std::cout << "first " << scores[0] << ", last " << scores.back() << "\n";
+}
+@parts
+#include <vector> :: The toolbox for lists.
+std::vector<int> scores = {7, 9, 4}; :: A list of ints with three items.
+scores.push_back(10); :: Hangs one more on the end.
+for (int s : scores) { :: For every item in scores, call it s.
+scores.size() :: How many there are now.
+scores.back() :: The last one.
+@play
+Ask for `scores.at(9)` and read what happens.
+@quiz
+What does push_back do?
+* It adds an item to the end
+- It removes the last item
+- It moves all items back
+? The list gets one longer, and you don't have to care about memory.
+@do
+Read whole numbers until the input ends, and put them in a vector. Show how many there are, and then the biggest one, as `4 numbers, biggest 12`.
+@stdin
+3 12 5 8
+@start
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> list;
+    int n;
+    while (std::cin >> n) {
+
+    }
+
+}
+@hint
+The `while` goes on as long as there is another number. Inside: `list.push_back(n);`
+@hint
+Start the biggest with `list[0]`, and compare all the others.
+@answer
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> list;
+    int n;
+    while (std::cin >> n) {
+        list.push_back(n);
+    }
+    int best = list[0];
+    for (int x : list) {
+        if (x > best) best = x;
+    }
+    std::cout << list.size() << " numbers, biggest " << best << "\n";
+}
+@check
+$src.includes("push_back") :: Put them in the vector with `push_back`
+$out === "4 numbers, biggest 12" :: Show `4 numbers, biggest 12`
+$out === "2 numbers, biggest -1" :: It works for negative numbers too :: -5 -1
+=== lesson | cpp-functions | Functions and references | Hand over a copy, or the real thing.
+@like
+You can give a friend a photocopy of your drawing, or the drawing itself. If they draw on the copy, yours stays clean.
+@teach
+A function normally gets a **copy**. With an `&` after the type, it gets the **real thing** and can change it. That is a **reference**.
+
+For big things such as text and lists, copying is slow. `const std::string&` means: "let me look at the real one, I promise not to change it". You will see this everywhere.
+
+The rule: small things by value, big things by `const &`, and `&` only when you want to change it.
+@code
+#include <iostream>
+#include <string>
+
+int twice(int n) {
+    return n * 2;
+}
+void shout(std::string& text) {
+    text += "!";
+}
+void show(const std::string& text) {
+    std::cout << text << " (" << text.size() << ")\n";
+}
+
+int main() {
+    std::string word = "Hey";
+    shout(word);
+    shout(word);
+    show(word);
+    std::cout << twice(21) << "\n";
+}
+@parts
+int twice(int n) { :: Gets a copy of the number. Fine for small things.
+std::string& text :: The real text. Changes stay.
+const std::string& text :: The real text, but only to look at.
+shout(word); :: You don't see here that word can change. So give functions clear names.
+@play
+Take the `&` in `shout` away. What is shown now?
+@quiz
+What does const std::string& promise?
+* No copy is made, and the text won't change
+- The text is copied
+- The function gives text back
+? You get the speed without the danger.
+@do
+Write `void doubleAll(std::vector<int>& list)` that doubles every number in the list. The lines in `main` are done.
+@start
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> list = {1, 5, 10};
+    doubleAll(list);
+    for (int n : list) std::cout << n << " ";
+    std::cout << "\n";
+}
+@hint
+In the loop you also need the real items: `for (int& n : list)`.
+@hint
+Inside: `n *= 2;`
+@answer
+#include <iostream>
+#include <vector>
+
+void doubleAll(std::vector<int>& list) {
+    for (int& n : list) {
+        n *= 2;
+    }
+}
+
+int main() {
+    std::vector<int> list = {1, 5, 10};
+    doubleAll(list);
+    for (int n : list) std::cout << n << " ";
+    std::cout << "\n";
+}
+@check
+/void doubleAll\s*\(\s*(std::)?vector<int>\s*&/.test($src) :: Take the list by reference, with `&`
+$flat.includes("list={1,5,10};") :: Leave the list in `main` as it is
+$out === "2 10 20" :: Show `2 10 20`
+=== lesson | cpp-map | Find by name | A map finds a value by its key.
+@like
+In a cloakroom you hand in your number and get your coat. Nobody looks through all the coats.
+@teach
+`std::map<std::string, int>` has text as the key and a number as the value.
+
+`ages["Ana"] = 30` puts something in. Careful: **reading** `ages["Zoe"]` also makes a new Zoe, with 0. Ask `ages.contains("Zoe")` first.
+
+When you go through a map, you get pairs, in the order of the keys. `auto& [name, age]` unpacks each pair.
+@code
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, int> ages = {{"Ben", 25}, {"Ana", 30}};
+    ages["Cy"] = 41;
+    ages["Ben"]++;
+
+    if (!ages.contains("Zoe")) std::cout << "No Zoe here\n";
+    for (const auto& [name, age] : ages) {
+        std::cout << name << ": " << age << "\n";
+    }
+}
+@parts
+std::map<std::string, int> ages :: Names as keys, numbers as values.
+ages["Cy"] = 41; :: Adds a new pair.
+ages["Ben"]++; :: Finds Ben and adds 1.
+ages.contains("Zoe") :: Looks without making anything new.
+const auto& [name, age] :: Takes each pair apart, without copying.
+@play
+Write `std::cout << ages["Zoe"];` before the loop, and watch who appears.
+@quiz
+In which order does a std::map give its items?
+* In the order of the keys
+- In the order you added them
+- In any order
+? The map keeps itself sorted. That is why Ana comes first here.
+@do
+Read words until the input ends, and count how often each one comes. Show them like `cat 2`.
+@stdin
+dog cat bird cat
+@start
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, int> counts;
+    std::string word;
+
+}
+@hint
+`while (std::cin >> word)` reads word by word.
+@hint
+`counts[word]++;` is enough. A new word starts at 0 by itself.
+@answer
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, int> counts;
+    std::string word;
+    while (std::cin >> word) {
+        counts[word]++;
+    }
+    for (const auto& [w, n] : counts) {
+        std::cout << w << " " << n << "\n";
+    }
+}
+@check
+/counts\[/.test($src) :: Count in the map
+$out === "bird 1\ncat 2\ndog 1" :: Show every word with its count
+$out === "a 3" :: It works for other words too :: a a a
+=== lesson | cpp-algorithms | Ready-made work | Sort, find and count without writing loops.
+@like
+You could sort a pack of cards by hand. Or you use the machine that does it in a second and never makes a mistake.
+@teach
+The toolbox `algorithm` has more than a hundred tested tools. `std::ranges::sort(list)` sorts a whole list.
+
+`count_if` counts items for which your question is true. You ask the question with a **lambda**, a small function without a name: `[](int n) { return n > 5; }`.
+
+The square brackets say which variables from outside it may use. `[limit]` takes a copy of `limit`, and `[&]` means "all of them, the real ones".
+@code
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<int> list = {5, 2, 9, 1};
+    std::ranges::sort(list);
+    for (int n : list) std::cout << n << " ";
+    std::cout << "\n";
+
+    int limit = 4;
+    auto big = std::ranges::count_if(list, [limit](int n) { return n > limit; });
+    std::cout << big << " above " << limit << "\n";
+
+    std::vector<std::string> words = {"pear", "fig", "banana"};
+    std::ranges::sort(words, [](const std::string& a, const std::string& b) { return a.size() < b.size(); });
+    std::cout << words[0] << "\n";
+}
+@parts
+#include <algorithm> :: The toolbox with sort, count_if and many more.
+std::ranges::sort(list); :: From small to big.
+[limit](int n) { return n > limit; } :: A small question: is n more than limit?
+std::ranges::count_if( :: Counts how often the answer is yes.
+a.size() < b.size() :: Your own order: the shorter word comes first.
+@play
+Sort from big to small with `std::ranges::sort(list, std::greater{});`
+@quiz
+What is [](int n) { return n > 5; }?
+* A small function without a name
+- A list with one number
+- A loop
+? You can write it right where you need it.
+@do
+Read whole numbers, sort them from big to small, and show them on one line. On the next line, show how many are even, like `2 even`.
+@stdin
+4 7 10 1
+@start
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> list;
+    int n;
+    while (std::cin >> n) list.push_back(n);
+
+}
+@hint
+`std::ranges::sort(list, std::greater{});`
+@hint
+The question is `[](int x) { return x % 2 == 0; }`.
+@answer
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> list;
+    int n;
+    while (std::cin >> n) list.push_back(n);
+    std::ranges::sort(list, std::greater{});
+    for (int x : list) std::cout << x << " ";
+    std::cout << "\n";
+    std::cout << std::ranges::count_if(list, [](int x) { return x % 2 == 0; }) << " even\n";
+}
+@check
+/sort\s*\(/.test($src) :: Sort with a tool from the toolbox
+$out === "10 7 4 1\n2 even" :: Show `10 7 4 1` and `2 even`
+$out === "5 3\n0 even" :: It works for other numbers too :: 3 5
+=== project | cpp-p1 | Project: the high scores | Read, sort and show with your own type.
+@do
+A `struct` puts things that belong together in one type: `struct Player { std::string name; int score; };`. You open it with a dot: `p.score`.
+
+Each line of input is a name and a score. Read them all into a vector of `Player`. Show the best three, the highest first, like `1. Ana 90`. With the same score, the name that comes first in the alphabet wins. At the end show the average of **all** players, like `Average 67.5`.
+@stdin
+Ben 70
+Ana 90
+Dee 40
+Cy 70
+@start
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Player {
+    std::string name;
+    int score;
+};
+
+int main() {
+    std::vector<Player> players;
+    Player p;
+    while (std::cin >> p.name >> p.score) {
+
+    }
+
+}
+@hint
+Your order: `if (a.score != b.score) return a.score > b.score;` and then `return a.name < b.name;`
+@hint
+There may be fewer than three: `for (size_t i = 0; i < players.size() && i < 3; i++)`.
+@hint
+Make the sum a `double`, so the average keeps its dot.
+@answer
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Player {
+    std::string name;
+    int score;
+};
+
+int main() {
+    std::vector<Player> players;
+    Player p;
+    while (std::cin >> p.name >> p.score) {
+        players.push_back(p);
+    }
+    std::ranges::sort(players, [](const Player& a, const Player& b) {
+        if (a.score != b.score) return a.score > b.score;
+        return a.name < b.name;
+    });
+    for (size_t i = 0; i < players.size() && i < 3; i++) {
+        std::cout << i + 1 << ". " << players[i].name << " " << players[i].score << "\n";
+    }
+    double sum = 0;
+    for (const Player& x : players) sum += x.score;
+    std::cout << "Average " << sum / players.size() << "\n";
+}
+@check
+$lines[0] === "1. Ana 90" :: Ana is first with 90
+$lines[1] === "2. Ben 70" && $lines[2] === "3. Cy 70" :: Ben comes before Cy
+$lines[3] === "Average 67.5" :: Only three players are shown, and the average is 67.5
+$out === "1. Zoe 5\nAverage 5" :: One player works too :: Zoe 5
+=== world | Objects and memory | Things that look after themselves
+=== lesson | cpp-classes | Classes | Data and the code that looks after it, together.
+@like
+A coffee machine has buttons on the outside. The pipes are inside, and you never touch them.
+@teach
+A `class` has data and functions. What stands under `private:` can only be used inside the class. What stands under `public:` is for everyone.
+
+The **constructor** has the same name as the class. The part after `:` fills in the data before anything else happens.
+
+`const` after a function means: "this one only looks, it changes nothing". By habit, private names end with an underscore.
+@code
+#include <iostream>
+#include <string>
+
+class Account {
+public:
+    explicit Account(std::string owner) : owner_(owner) {}
+
+    void add(int amount) {
+        if (amount > 0) money_ += amount;
+    }
+    int money() const { return money_; }
+    const std::string& owner() const { return owner_; }
+
+private:
+    std::string owner_;
+    int money_ = 0;
+};
+
+int main() {
+    Account a("Ana");
+    a.add(50);
+    a.add(-500);
+    std::cout << a.owner() << " has " << a.money() << "\n";
+}
+@parts
+public: :: From here on, everyone may use it.
+explicit Account(std::string owner) :: The constructor. It runs when an account is made.
+: owner_(owner) {} :: Fills in the data.
+int money() const { return money_; } :: Only looks. const makes that a promise.
+private: :: From here on, only the class itself may use it.
+Account a("Ana"); :: Makes an account. In C++ you don't need the word new.
+@play
+Write `a.money_ = 1000;` in `main` and read the note.
+@quiz
+What does private protect against?
+* Other code that changes the data without your checks
+- Other people who read your code
+- A slow program
+? All changes go through your functions, so your rules always count.
+@do
+Make a class `Counter` with a private number that starts at 0, a function `up()` that adds 1, and a `value()` that is `const`. The lines in `main` are done.
+@start
+#include <iostream>
+
+int main() {
+    Counter c;
+    c.up();
+    c.up();
+    std::cout << c.value() << "\n";
+}
+@hint
+Without a constructor it works too, if you write `int count_ = 0;`
+@hint
+Don't forget the `;` after the last `}` of the class.
+@answer
+#include <iostream>
+
+class Counter {
+public:
+    void up() { count_++; }
+    int value() const { return count_; }
+
+private:
+    int count_ = 0;
+};
+
+int main() {
+    Counter c;
+    c.up();
+    c.up();
+    std::cout << c.value() << "\n";
+}
+@check
+/class Counter/.test($src) && $src.includes("private:") || /class Counter\s*\{\s*int/.test($src) :: Make the class `Counter` with private data
+/int value\s*\(\s*\)\s*const/.test($src) :: Make `value()` a `const` function
+$out === "2" :: After two times up, the value is 2
+=== lesson | cpp-raii | Things that clean up | When a variable ends, C++ tidies up by itself.
+@like
+The light in a fridge goes off when you close the door. Nobody has to remember it.
+@teach
+A variable lives until the `}` of its block. At that moment its **destructor** runs, a function with a `~` in front of its name.
+
+So a file closes itself, a list gives its memory back, and a lock opens again. Even when an error jumps out of the middle. This idea is called **RAII**. It is the heart of C++.
+
+That is why you hardly ever need to clean up by hand.
+@code
+#include <iostream>
+#include <string>
+
+class Door {
+public:
+    explicit Door(std::string name) : name_(name) { std::cout << "open " << name_ << "\n"; }
+    ~Door() { std::cout << "close " << name_ << "\n"; }
+
+private:
+    std::string name_;
+};
+
+int main() {
+    Door house("house");
+    {
+        Door room("room");
+        std::cout << "inside the room\n";
+    }
+    std::cout << "back in the house\n";
+}
+@parts
+explicit Door(std::string name) :: Runs when a door is made.
+~Door() :: The destructor. It runs when the door reaches the end of its block.
+Door room("room"); :: Lives only between these curly brackets.
+Door house("house"); :: Lives until the end of main, so it closes last.
+@play
+Make a third door after `house`. In which order do they close?
+@quiz
+When does a destructor run?
+* When the variable reaches the end of its block
+- When you call it
+- When the computer has time
+? You always know the exact moment. In many other languages you don't.
+@do
+Make a class `Timer`. Its constructor shows `start`, its destructor shows `stop`. Use one in `main`, so that the output is `start`, `work`, `stop`, `done`.
+@start
+#include <iostream>
+
+int main() {
+    {
+
+        std::cout << "work\n";
+    }
+    std::cout << "done\n";
+}
+@hint
+The class needs `public:`, `Timer()` and `~Timer()`.
+@hint
+In the inner block: `Timer t;`
+@answer
+#include <iostream>
+
+class Timer {
+public:
+    Timer() { std::cout << "start\n"; }
+    ~Timer() { std::cout << "stop\n"; }
+};
+
+int main() {
+    {
+        Timer t;
+        std::cout << "work\n";
+    }
+    std::cout << "done\n";
+}
+@check
+/~Timer\s*\(\s*\)/.test($src) :: Write the destructor `~Timer()`
+$out === "start\nwork\nstop\ndone" :: Show `start`, `work`, `stop`, `done`
+($src.match(/"stop/g) || []).length === 1 && !/\.~|stop\\n";\s*\}\s*std::cout << "done/.test($src) :: Let the destructor say `stop`
+=== lesson | cpp-pointers | Smart pointers | A pointer that gives its memory back by itself.
+@like
+A library book with a chip. When nobody holds it any more, it goes back to the shelf on its own.
+@teach
+Sometimes a thing must live longer than its block, or you don't know its exact type yet. Then you make it somewhere in memory and keep a **pointer** to it.
+
+`std::unique_ptr` is the only owner of its thing. When the pointer ends, the thing is cleaned up. You make one with `std::make_unique`.
+
+You can't copy it, because then there would be two owners. You can hand it over with `std::move`. `std::shared_ptr` is for the rare case where several owners share one thing. Old code uses `new` and `delete`. You don't need them.
+@code
+#include <iostream>
+#include <memory>
+#include <string>
+
+struct Robot {
+    std::string name;
+    ~Robot() { std::cout << name << " is gone\n"; }
+};
+
+int main() {
+    std::unique_ptr<Robot> a = std::make_unique<Robot>("R2");
+    std::cout << a->name << "\n";
+
+    std::unique_ptr<Robot> b = std::move(a);
+    std::cout << (a ? "a has it" : "a is empty") << "\n";
+    b->name = "D2";
+}
+@parts
+#include <memory> :: The toolbox for smart pointers.
+std::make_unique<Robot>("R2") :: Makes a robot in memory, and its one owner.
+a->name :: An arrow goes to the thing and opens it.
+std::move(a) :: Hands the robot over. a is empty after this.
+(a ? "a has it" : "a is empty") :: A pointer counts as true when it holds something.
+@play
+Write `auto c = b;` and read why that isn't allowed.
+@quiz
+How many owners does a unique_ptr allow?
+* One
+- Two
+- As many as you like
+? So it is always clear who cleans up.
+@do
+Write a function `makeRobot` that takes a name and gives back a `std::unique_ptr<Robot>`. Make two robots with it and put them in the vector. Show their names from the vector.
+@start
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct Robot {
+    std::string name;
+};
+
+int main() {
+    std::vector<std::unique_ptr<Robot>> robots;
+    robots.push_back(makeRobot("Ada"));
+    robots.push_back(makeRobot("Bob"));
+
+}
+@hint
+`std::unique_ptr<Robot> makeRobot(const std::string& name) { ... }`
+@hint
+In the loop you need a reference, because you can't copy: `for (const auto& r : robots)`.
+@answer
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct Robot {
+    std::string name;
+};
+
+std::unique_ptr<Robot> makeRobot(const std::string& name) {
+    return std::make_unique<Robot>(name);
+}
+
+int main() {
+    std::vector<std::unique_ptr<Robot>> robots;
+    robots.push_back(makeRobot("Ada"));
+    robots.push_back(makeRobot("Bob"));
+    for (const auto& r : robots) std::cout << r->name << "\n";
+}
+@check
+/unique_ptr<Robot> makeRobot\s*\(|auto makeRobot\s*\(/.test($src) :: Write `makeRobot`
+$src.includes("make_unique") && !/\bnew\b/.test($src) :: Use `std::make_unique`, not `new`
+$out === "Ada\nBob" :: Show both names
+=== lesson | cpp-virtual | One question, many answers | Each class answers in its own way.
+@like
+You press "play" on a radio, a film or a game. The button is the same, but each does its own thing.
+@teach
+A **base class** says what all its children can do. `virtual ... = 0` means: "every child must write this one itself".
+
+A child writes `: public Shape` and marks its version with `override`. Then the compiler checks that you spelled it right.
+
+You use them through a pointer or a reference to the base class. A base class also needs `virtual ~Shape() = default;`, so that children are cleaned up in the right way.
+@code
+#include <iostream>
+#include <memory>
+#include <vector>
+
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const = 0;
+};
+class Square : public Shape {
+public:
+    explicit Square(double side) : side_(side) {}
+    double area() const override { return side_ * side_; }
+private:
+    double side_;
+};
+class Circle : public Shape {
+public:
+    explicit Circle(double r) : r_(r) {}
+    double area() const override { return 3.14159 * r_ * r_; }
+private:
+    double r_;
+};
+
+int main() {
+    std::vector<std::unique_ptr<Shape>> shapes;
+    shapes.push_back(std::make_unique<Square>(3));
+    shapes.push_back(std::make_unique<Circle>(1));
+    for (const auto& s : shapes) std::cout << s->area() << "\n";
+}
+@parts
+virtual ~Shape() = default; :: Makes sure that children are cleaned up well.
+virtual double area() const = 0; :: A promise. Every child has to fill it in.
+class Square : public Shape { :: A Square is a Shape.
+double area() const override :: The version of the Square.
+std::vector<std::unique_ptr<Shape>> shapes; :: One list for all kinds of shapes.
+s->area() :: The right version runs, whatever kind it is.
+@play
+Add a `Rect`. The loop stays the same.
+@quiz
+What does = 0 after a virtual function mean?
+* Every child class must write it
+- It gives back 0
+- It is switched off
+? You can't make a plain Shape either, because it wouldn't know its area.
+@do
+Make a base class `Animal` with a virtual `sound()` that gives back text. Make `Dog` (`Woof`) and `Cat` (`Meow`). The lines in `main` are done.
+@start
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::unique_ptr<Animal>> farm;
+    farm.push_back(std::make_unique<Dog>());
+    farm.push_back(std::make_unique<Cat>());
+    for (const auto& a : farm) std::cout << a->sound() << "\n";
+}
+@hint
+`virtual std::string sound() const = 0;`
+@hint
+`class Dog : public Animal { public: std::string sound() const override { return "Woof"; } };`
+@answer
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+class Animal {
+public:
+    virtual ~Animal() = default;
+    virtual std::string sound() const = 0;
+};
+class Dog : public Animal {
+public:
+    std::string sound() const override { return "Woof"; }
+};
+class Cat : public Animal {
+public:
+    std::string sound() const override { return "Meow"; }
+};
+
+int main() {
+    std::vector<std::unique_ptr<Animal>> farm;
+    farm.push_back(std::make_unique<Dog>());
+    farm.push_back(std::make_unique<Cat>());
+    for (const auto& a : farm) std::cout << a->sound() << "\n";
+}
+@check
+$src.includes("virtual") && /virtual\s*~Animal/.test($src) :: Give `Animal` a virtual `sound()` and a virtual destructor
+($src.match(/override/g) || []).length >= 2 :: Mark both versions with `override`
+$out === "Woof\nMeow" :: Show `Woof` and `Meow`
+=== mix | cpp-m2 | The shopping basket | A class with a list inside.
+@do
+Make a class `Basket`. `add(name, price)` puts something in. `total()` gives the sum. `cheapest()` gives the name of the cheapest thing, or `nothing` when the basket is empty. Both of these only look, so make them `const`. The lines in `main` are done.
+@start
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    Basket b;
+    std::cout << b.cheapest() << " " << b.total() << "\n";
+    b.add("milk", 1.5);
+    b.add("egg", 0.25);
+    b.add("bread", 2.25);
+    std::cout << b.cheapest() << " " << b.total() << "\n";
+}
+@hint
+Inside the class you can have `struct Item { std::string name; double price; };` and `std::vector<Item> items_;`
+@hint
+Begin `cheapest` with `if (items_.empty()) return "nothing";`
+@answer
+#include <iostream>
+#include <string>
+#include <vector>
+
+class Basket {
+public:
+    void add(const std::string& name, double price) { items_.push_back({name, price}); }
+    double total() const {
+        double sum = 0;
+        for (const Item& i : items_) sum += i.price;
+        return sum;
+    }
+    std::string cheapest() const {
+        if (items_.empty()) return "nothing";
+        const Item* best = &items_[0];
+        for (const Item& i : items_) {
+            if (i.price < best->price) best = &i;
+        }
+        return best->name;
+    }
+
+private:
+    struct Item {
+        std::string name;
+        double price;
+    };
+    std::vector<Item> items_;
+};
+
+int main() {
+    Basket b;
+    std::cout << b.cheapest() << " " << b.total() << "\n";
+    b.add("milk", 1.5);
+    b.add("egg", 0.25);
+    b.add("bread", 2.25);
+    std::cout << b.cheapest() << " " << b.total() << "\n";
+}
+@check
+/class Basket/.test($src) :: Make the class `Basket`
+($src.match(/\)\s*const/g) || []).length >= 2 :: Make `total` and `cheapest` `const`
+$lines[0] === "nothing 0" :: An empty basket says `nothing 0`
+$lines[1] === "egg 4" :: The cheapest is the egg, and the total is 4
+=== world | Expert C++ | The tools behind big programs
+=== lesson | cpp-templates | Templates | Write it once, for every type.
+@like
+A cake tin works for chocolate, lemon and carrot cake. You don't need a new tin for each.
+@teach
+A **template** has a blank for a type. `template <typename T>` says: "T is a type, you will hear later which one".
+
+When you use it, the compiler fills in the blank and makes a version for that type. `std::vector<int>` is a template too.
+
+A **concept** says what T must be able to do. `std::totally_ordered` means "you can compare it with <". Then you get a clear message when someone uses the wrong type.
+@code
+#include <concepts>
+#include <iostream>
+#include <string>
+#include <vector>
+
+template <std::totally_ordered T>
+T biggest(const std::vector<T>& list) {
+    T best = list.at(0);
+    for (const T& x : list) {
+        if (x > best) best = x;
+    }
+    return best;
+}
+
+int main() {
+    std::cout << biggest(std::vector<int>{3, 9, 4}) << "\n";
+    std::cout << biggest(std::vector<std::string>{"pear", "apple", "plum"}) << "\n";
+}
+@parts
+template <std::totally_ordered T> :: T is a blank for any type that you can compare.
+const std::vector<T>& list :: A list of that type, whatever it is.
+T best = list.at(0); :: at also checks that there is a first item.
+biggest(std::vector<int>{3, 9, 4}) :: Here T is int.
+"pear", "apple", "plum" :: Here T is text. The biggest is the last in the alphabet.
+@play
+Use it with a list of doubles.
+@quiz
+When does a template get its type?
+* When the compiler sees how you use it
+- While the program runs
+- Never
+? So it is just as fast as a version you write by hand.
+@do
+Write a template `contains` that takes a vector of any type and a value, and tells whether the value is in it. The lines in `main` are done.
+@start
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::cout << contains(std::vector<int>{1, 2, 3}, 2) << "\n";
+    std::cout << contains(std::vector<char>{'a', 'b'}, 'z') << "\n";
+}
+@hint
+`template <typename T>` and on the next line `bool contains(const std::vector<T>& list, const T& value) {`
+@answer
+#include <iostream>
+#include <string>
+#include <vector>
+
+template <typename T>
+bool contains(const std::vector<T>& list, const T& value) {
+    for (const T& x : list) {
+        if (x == value) return true;
+    }
+    return false;
+}
+
+int main() {
+    std::cout << contains(std::vector<int>{1, 2, 3}, 2) << "\n";
+    std::cout << contains(std::vector<char>{'a', 'b'}, 'z') << "\n";
+}
+@check
+/template\s*</.test($src) || /contains\s*\([^)]*auto/.test($src) :: Write a template
+$lines[0] === "1" :: 2 is in the first list. C++ shows true as 1
+$lines[1] === "0" :: z isn't in the second list
+=== lesson | cpp-errors | Errors and maybe | Throw a problem up, or say "maybe".
+@like
+If the oven burns, you shout for help. If a shop has no milk, you just say "no milk today".
+@teach
+For real trouble, `throw std::runtime_error("...")` stops the work and sends the problem up, until a `catch` takes it. On the way, all variables clean up after themselves.
+
+When "nothing" is a normal answer, use `std::optional<T>`: maybe there is a value, maybe not. `value_or(0)` opens it, with a spare value.
+
+Always catch by `const &`, and catch `std::exception` to get all the usual ones.
+@code
+#include <iostream>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+std::optional<int> find(const std::vector<std::string>& list, const std::string& word) {
+    for (size_t i = 0; i < list.size(); i++) {
+        if (list[i] == word) return i;
+    }
+    return std::nullopt;
+}
+double divide(double a, double b) {
+    if (b == 0) throw std::invalid_argument("can't divide by zero");
+    return a / b;
+}
+
+int main() {
+    std::vector<std::string> pets = {"cat", "dog"};
+    if (auto at = find(pets, "dog")) std::cout << "dog is at " << *at << "\n";
+    std::cout << find(pets, "cow").value_or(-1) << "\n";
+    try {
+        divide(1, 0);
+    } catch (const std::exception& e) {
+        std::cout << "Problem: " << e.what() << "\n";
+    }
+}
+@parts
+std::optional<int> find( :: Gives back a number, or nothing.
+return std::nullopt; :: The nothing.
+if (auto at = find(pets, "dog")) :: True when there is something. *at opens it.
+.value_or(-1) :: The value, or -1 when it is empty.
+throw std::invalid_argument( :: Real trouble: stop, and send it up.
+catch (const std::exception& e) { :: Takes every usual kind of error.
+e.what() :: The text that came with it.
+@play
+Take the `try` away and read what the program says.
+@quiz
+A search finds nothing, and that happens every day. What fits best?
+* std::optional
+- throw
+- Give back 0
+? Nothing is broken. "Not found" is a normal answer here.
+@do
+Write `std::optional<int> toNumber(const std::string& text)`. Use `std::stoi`, which throws when the text isn't a number. Catch that, and give back nothing. The lines in `main` are done.
+@start
+#include <iostream>
+#include <optional>
+#include <string>
+
+int main() {
+    std::cout << toNumber("42").value_or(-1) << "\n";
+    std::cout << toNumber("cat").value_or(-1) << "\n";
+}
+@hint
+`try { return std::stoi(text); } catch (...) { ... }`
+@hint
+In the catch: `return std::nullopt;`. Catch `const std::exception&`.
+@answer
+#include <iostream>
+#include <optional>
+#include <string>
+
+std::optional<int> toNumber(const std::string& text) {
+    try {
+        return std::stoi(text);
+    } catch (const std::exception&) {
+        return std::nullopt;
+    }
+}
+
+int main() {
+    std::cout << toNumber("42").value_or(-1) << "\n";
+    std::cout << toNumber("cat").value_or(-1) << "\n";
+}
+@check
+/optional<int>\s+toNumber\s*\(/.test($src) :: Give back a `std::optional<int>`
+$src.includes("catch") :: Catch the problem
+$lines[0] === "42" :: `"42"` gives 42
+$lines[1] === "-1" :: `"cat"` gives nothing, so -1
+=== lesson | cpp-move | Move instead of copy | Hand over what you don't need any more.
+@like
+When you move house, you don't buy a copy of all your furniture. You carry it over, and the old house is empty.
+@teach
+A copy of a big list takes time and memory. If you don't need the old one any more, **move** it. Only a pointer changes hands, and that takes no time at all.
+
+`std::move(x)` says: "you may take what is in x". After that, don't use the old value of `x` again.
+
+C++ often does this by itself, for example when a function gives back a local list. So `return list;` is already fast. Don't write `std::move` there.
+@code
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Playlist {
+public:
+    explicit Playlist(std::vector<std::string> songs) : songs_(std::move(songs)) {}
+    size_t size() const { return songs_.size(); }
+
+private:
+    std::vector<std::string> songs_;
+};
+
+int main() {
+    std::vector<std::string> songs = {"Rain", "Sun", "Snow"};
+    std::vector<std::string> copy = songs;
+    std::cout << copy.size() << " " << songs.size() << "\n";
+
+    Playlist list(std::move(songs));
+    std::cout << list.size() << " " << songs.size() << "\n";
+}
+@parts
+std::vector<std::string> copy = songs; :: A real copy. Now there are two lists.
+std::move(songs) :: Hands the list over. No song is copied.
+: songs_(std::move(songs)) {} :: The class takes the list and keeps it.
+@play
+Take away the `std::move` in `main`. What is the last number now?
+@quiz
+What does std::move(x) allow?
+* That the content of x is taken away
+- That x is copied faster
+- That x can't change
+? Afterwards x still exists, but you shouldn't count on what is in it.
+@do
+The class `Box` holds a text. Give it a constructor that takes the text **by value** and moves it into `text_`. In `main`, make a box and hand `long_text` over with a move. The last line then shows `5000 0`.
+@start
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Box {
+public:
+
+    size_t size() const { return text_.size(); }
+
+private:
+    std::string text_;
+};
+
+int main() {
+    std::string long_text(5000, 'x');
+
+    std::cout << box.size() << " " << long_text.size() << "\n";
+}
+@hint
+`explicit Box(std::string text) : text_(std::move(text)) {}`
+@hint
+`Box box(std::move(long_text));`
+@answer
+#include <iostream>
+#include <string>
+#include <utility>
+
+class Box {
+public:
+    explicit Box(std::string text) : text_(std::move(text)) {}
+    size_t size() const { return text_.size(); }
+
+private:
+    std::string text_;
+};
+
+int main() {
+    std::string long_text(5000, 'x');
+    Box box(std::move(long_text));
+    std::cout << box.size() << " " << long_text.size() << "\n";
+}
+@check
+($src.match(/move\s*\(/g) || []).length >= 2 :: Move two times: into the box, and into `text_`
+$out === "5000 0" :: Show `5000 0`
+!/clear\s*\(/.test($src) :: Let the move do it, without `clear`
+=== lesson | cpp-threads | At the same time | Several workers, and one key for the door.
+@like
+Two people write in the same diary at the same moment. The page becomes a mess. So they agree: only the one with the pen may write.
+@teach
+A **thread** is a worker. `std::jthread` starts one, and waits for it at the end of its block.
+
+If two threads change the same thing at once, you get a **data race**, and the result is garbage. A `std::mutex` is the pen. `std::scoped_lock` takes it, and gives it back at the end of the block.
+
+For a single counter, `std::atomic<int>` is easier: every change happens in one step.
+@code
+#include <iostream>
+#include <mutex>
+#include <thread>
+#include <vector>
+
+int main() {
+    int total = 0;
+    std::mutex pen;
+    {
+        std::vector<std::jthread> workers;
+        for (int w = 1; w <= 4; w++) {
+            workers.emplace_back([&total, &pen, w] {
+                int mine = 0;
+                for (int i = 0; i < 1000; i++) mine += w;
+                std::scoped_lock lock(pen);
+                total += mine;
+            });
+        }
+    }
+    std::cout << total << "\n";
+}
+@parts
+std::mutex pen; :: Only one worker at a time can hold it.
+std::vector<std::jthread> workers; :: The workers. At the end of this block we wait for all of them.
+[&total, &pen, w] :: Uses the real total and the real pen, and its own copy of w.
+mine += w; :: Each worker counts alone first. Nobody has to wait for that.
+std::scoped_lock lock(pen); :: Takes the pen. If someone else has it, it waits.
+total += mine; :: Safe now. After the next } the pen is free again.
+@play
+Use 20 workers.
+@quiz
+What does a mutex do?
+* It lets only one thread in at a time
+- It makes threads faster
+- It counts threads
+? It costs a little time, so hold the lock as short as you can.
+@do
+Start 8 threads that each add 1 to `count`, 1000 times. Make `count` a `std::atomic<int>`. Show it at the end: 8000, every time.
+@start
+#include <atomic>
+#include <iostream>
+#include <thread>
+#include <vector>
+
+int main() {
+
+}
+@hint
+`std::atomic<int> count = 0;` and in the thread `count++;`
+@hint
+Put the vector with the threads in its own block, so you wait for them before you show the number.
+@answer
+#include <atomic>
+#include <iostream>
+#include <thread>
+#include <vector>
+
+int main() {
+    std::atomic<int> count = 0;
+    {
+        std::vector<std::jthread> workers;
+        for (int w = 0; w < 8; w++) {
+            workers.emplace_back([&count] {
+                for (int i = 0; i < 1000; i++) count++;
+            });
+        }
+    }
+    std::cout << count << "\n";
+}
+@check
+/atomic<int>|atomic_int/.test($src) :: Make `count` atomic
+/thread/.test($src.replace(/#include.*/g, "")) :: Start threads
+$out === "8000" :: Show 8000
+!$src.includes("8000") :: Let the threads count
+=== project | cpp-p2 | Final project: a text calculator | Classes, errors, maps and clean code together.
+@do
+Build a calculator that reads one command on each line:
+
+`set x 5` stores a number under a name. `add x 3`, `sub x 1` and `mul x 2` change it. `show x` shows it, like `x = 14`.
+
+When a name isn't known, show `Unknown name y`. When a command isn't known, show `Unknown command fly`. The program goes on after a mistake.
+
+Put the numbers in a class `Memory` with a `std::map`. Its `get` gives you a reference to the number, or throws a `std::runtime_error`.
+@stdin
+set x 5
+add x 3
+sub x 1
+mul x 2
+show x
+show y
+fly x 1
+set y -4
+show y
+@start
+#include <iostream>
+#include <map>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+
+int main() {
+    std::string line;
+    while (std::getline(std::cin, line)) {
+        std::istringstream in(line);
+        std::string command, name;
+        int n = 0;
+        in >> command >> name >> n;
+
+    }
+}
+@hint
+An `istringstream` reads from a text as if someone typed it. That part is done.
+@hint
+`int& get(const std::string& name) { auto at = numbers_.find(name); if (at == numbers_.end()) throw ...; return at->second; }`
+@hint
+Because `get` gives a reference, `memory.get(name) += n;` changes the real number.
+@hint
+Put the commands in a `try` inside the loop, so one mistake doesn't stop the program.
+@answer
+#include <iostream>
+#include <map>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+
+class Memory {
+public:
+    void set(const std::string& name, int n) { numbers_[name] = n; }
+    int& get(const std::string& name) {
+        auto at = numbers_.find(name);
+        if (at == numbers_.end()) throw std::runtime_error("Unknown name " + name);
+        return at->second;
+    }
+
+private:
+    std::map<std::string, int> numbers_;
+};
+
+int main() {
+    Memory memory;
+    std::string line;
+    while (std::getline(std::cin, line)) {
+        std::istringstream in(line);
+        std::string command, name;
+        int n = 0;
+        in >> command >> name >> n;
+        try {
+            if (command == "set") memory.set(name, n);
+            else if (command == "add") memory.get(name) += n;
+            else if (command == "sub") memory.get(name) -= n;
+            else if (command == "mul") memory.get(name) *= n;
+            else if (command == "show") std::cout << name << " = " << memory.get(name) << "\n";
+            else throw std::runtime_error("Unknown command " + command);
+        } catch (const std::runtime_error& e) {
+            std::cout << e.what() << "\n";
+        }
+    }
+}
+@check
+/class Memory/.test($src) && /map</.test($src) :: Make the class `Memory` with a map
+$lines[0] === "x = 14" :: x becomes 14
+$lines[1] === "Unknown name y" :: y isn't known yet
+$lines[2] === "Unknown command fly" :: `fly` isn't a command
+$lines[3] === "y = -4" :: After `set`, y is known
+$out === "Unknown name a\na = 7" :: It works for other commands too :: add a 1\nset a 7\nshow a

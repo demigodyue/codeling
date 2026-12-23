@@ -1,0 +1,1435 @@
+=== world | First steps | Your first program and the basic types
+=== lesson | cc-hello | Say hello | C is small, old, and close to the machine.
+@like
+Most languages are like ordering in a restaurant. C is like standing in the kitchen yourself. You do more, and you learn how the food is really made.
+@teach
+C is about fifty years old, and it still runs nearly everything: phones, cars, and the inside of other languages.
+
+A program starts in the function `main`. `printf` shows text. It lives in a toolbox called `stdio.h`, so you ask for that box at the top with `#include`.
+
+A **compiler** first turns your code into machine code, and then the program runs. If it finds a mistake, nothing runs at all.
+@code
+#include <stdio.h>
+
+int main(void) {
+    printf("Hello, world!\n");
+    printf("I am C.\n");
+    return 0;
+}
+@parts
+#include <stdio.h> :: Brings in the toolbox for input and output. No ; at the end.
+int main(void) { :: Every C program starts here.
+printf("Hello, world!\n"); :: Shows the text. It must be in double quotes.
+\n :: Starts a new line. printf doesn't do that by itself.
+return 0; :: Tells the computer: "I'm done, and all went well."
+@play
+Take out the first `\n`. Then take out a `;` and read the note.
+@quiz
+What does the compiler do?
+* It turns your code into machine code before it runs
+- It runs your code line by line
+- It corrects your spelling
+? That is why C is fast: the computer gets finished machine code.
+@do
+Show two lines: `I speak C` and then your name.
+@start
+#include <stdio.h>
+
+int main(void) {
+
+    return 0;
+}
+@hint
+You need two `printf` lines before the `return`.
+@hint
+`printf("I speak C\n");`
+@answer
+#include <stdio.h>
+
+int main(void) {
+    printf("I speak C\n");
+    printf("Sam\n");
+    return 0;
+}
+@check
+$lines[0] === "I speak C" :: The first line is `I speak C`
+$lines.length >= 2 && $lines[1].length > 0 :: Your name is on the second line
+=== lesson | cc-variables | Variables and printf | Say the type, then leave a gap for the value.
+@like
+A birthday card says "Dear ____, you are now ____ years old". You fill in the gaps.
+@teach
+You write the type first: `int` for whole numbers, `double` for numbers with a dot, and `char` for one single letter in **single** quotes.
+
+`printf` has gaps that start with `%`. After the text you list the values, in the same order.
+
+`%d` is a gap for an int, `%.2f` for a double with two places after the dot, `%c` for a letter, and `%s` for text.
+@code
+#include <stdio.h>
+
+int main(void) {
+    int age = 30;
+    double height = 1.68;
+    char grade = 'A';
+    age = age + 1;
+    printf("Age %d, height %.2f, grade %c\n", age, height, grade);
+    return 0;
+}
+@parts
+int age = 30; :: A whole number called age.
+double height = 1.68; :: A number with a dot.
+char grade = 'A'; :: One letter, in single quotes.
+%d :: A gap for a whole number.
+%.2f :: A gap for a double, shown with two places after the dot.
+age, height, grade :: The values for the gaps, in the right order.
+@play
+Swap `age` and `height` at the end. The compiler warns you, and the numbers are nonsense.
+@quiz
+Which gap fits an int?
+* %d
+- %f
+- %s
+? d stands for "decimal", a normal whole number.
+@do
+Make an `int` called `year` with 2026 and a `double` called `price` with 9.5. Show `Year 2026, price 9.50` using gaps.
+@start
+#include <stdio.h>
+
+int main(void) {
+
+    return 0;
+}
+@hint
+The text is `"Year %d, price %.2f\n"`.
+@hint
+After it come the two values: `, year, price);`
+@answer
+#include <stdio.h>
+
+int main(void) {
+    int year = 2026;
+    double price = 9.5;
+    printf("Year %d, price %.2f\n", year, price);
+    return 0;
+}
+@check
+/int year\s*=\s*2026/.test($src) :: Make the `int` called `year`
+/double price\s*=\s*9\.50?/.test($src) :: Make the `double` called `price`
+$src.includes("%d") && $src.includes("%.2f") :: Use the gaps `%d` and `%.2f`
+$out === "Year 2026, price 9.50" :: Show `Year 2026, price 9.50`
+=== lesson | cc-numbers | Numbers | Whole numbers divide in their own way.
+@like
+Seven whole apples for two people: each gets three, and one stays in the bowl.
+@teach
+Two ints give an int: `7 / 2` is **3**. The part after the dot is thrown away.
+
+To get 3.5, turn one of them into a double first: `(double) 7 / 2`. This is called a **cast**.
+
+`%` gives what is left over. For more maths there is `math.h`, with `sqrt` and `pow`.
+@code
+#include <math.h>
+#include <stdio.h>
+
+int main(void) {
+    int apples = 7;
+    int people = 2;
+    printf("%d each, %d left\n", apples / people, apples % people);
+    printf("%.1f each with a knife\n", (double) apples / people);
+    printf("%.0f\n", sqrt(81));
+    return 0;
+}
+@parts
+#include <math.h> :: The toolbox with sqrt, pow and more.
+apples / people :: Two ints, so the answer is a whole number: 3.
+apples % people :: What is left over: 1.
+(double) apples :: Makes 7.0 out of 7, so nothing gets lost.
+sqrt(81) :: The square root. The answer is a double, so it needs %f.
+@play
+Take the `(double)` away. The compiler warns you that `%f` got an int.
+@quiz
+What is 9 / 4 in C?
+* 2
+- 2.25
+- 3
+? Both are ints, so the rest is dropped. It isn't rounded.
+@do
+There are 200 minutes in the variable. Show `3 hours 20 minutes`, worked out with `/` and `%`.
+@start
+#include <stdio.h>
+
+int main(void) {
+    int minutes = 200;
+
+    return 0;
+}
+@hint
+Hours: `minutes / 60`. The rest: `minutes % 60`.
+@answer
+#include <stdio.h>
+
+int main(void) {
+    int minutes = 200;
+    printf("%d hours %d minutes\n", minutes / 60, minutes % 60);
+    return 0;
+}
+@check
+$flat.includes("intminutes=200;") :: Keep `minutes` at 200
+/minutes%60|minutes-/.test($flat) :: Work out the minutes that are left
+$out === "3 hours 20 minutes" :: Show `3 hours 20 minutes`
+=== lesson | cc-input | Read an answer | scanf reads what is typed and puts it in your box.
+@like
+You ask a friend to put a letter in your letterbox. For that, the friend needs to know **where** the box is.
+@teach
+`scanf("%d", &age)` waits for a whole number and puts it in `age`.
+
+The `&` means "the address of". `scanf` must know where the box is, or it can't put anything in. Forgetting the `&` is the most famous mistake in C.
+
+For a double, the gap is `%lf`. `scanf` gives back how many values it could read, so you can check that it worked.
+@code
+#include <stdio.h>
+
+int main(void) {
+    int age;
+    if (scanf("%d", &age) != 1) {
+        printf("That is not a number\n");
+        return 1;
+    }
+    printf("Next year you are %d\n", age + 1);
+    return 0;
+}
+@stdin
+30
+@parts
+int age; :: An empty box. Until something is put in, its value can be anything.
+&age :: The address of the box: where it is in memory.
+!= 1 :: scanf should have read one value. Did it?
+return 1; :: Ends the program. Any number except 0 means that something went wrong.
+@play
+Type a word in the Answers box instead of a number.
+@quiz
+What does &age mean?
+* The place in memory where age is
+- The value of age
+- age and something else
+? With the address, scanf can put a value into your box.
+@do
+Read two whole numbers and show their sum, as `Sum: 12`.
+@stdin
+5 7
+@start
+#include <stdio.h>
+
+int main(void) {
+    int a, b;
+
+    return 0;
+}
+@hint
+One `scanf` can read both: `scanf("%d %d", &a, &b);`
+@answer
+#include <stdio.h>
+
+int main(void) {
+    int a, b;
+    if (scanf("%d %d", &a, &b) != 2) return 1;
+    printf("Sum: %d\n", a + b);
+    return 0;
+}
+@check
+$src.includes("scanf(") :: Read with `scanf`
+$out === "Sum: 12" :: 5 and 7 make 12
+$out === "Sum: -3" :: -10 and 7 make -3 :: -10 7
+=== mix | cc-m1 | How many days | if, else and what is left over.
+@do
+C uses `if`, `else if` and `else`, with the question in round brackets. `&&` means "and", `||` means "or", `==` means "is the same as".
+
+Read a year. A year is a leap year when it can be divided by 4, but not by 100, unless it can also be divided by 400. Show `366 days` for a leap year, and `365 days` for the others.
+@stdin
+2024
+@start
+#include <stdio.h>
+
+int main(void) {
+    int year;
+    if (scanf("%d", &year) != 1) return 1;
+
+    return 0;
+}
+@hint
+"Can be divided by 4" is `year % 4 == 0`.
+@hint
+`if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0)`
+@answer
+#include <stdio.h>
+
+int main(void) {
+    int year;
+    if (scanf("%d", &year) != 1) return 1;
+    if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0) {
+        printf("366 days\n");
+    } else {
+        printf("365 days\n");
+    }
+    return 0;
+}
+@check
+$out === "366 days" :: 2024 has 366 days
+$out === "365 days" :: 2023 has 365 days :: 2023
+$out === "365 days" :: 1900 has 365 days :: 1900
+$out === "366 days" :: 2000 has 366 days :: 2000
+=== world | Loops, functions and arrays | Do more with less code
+=== lesson | cc-loops | Loops | Do something again and again.
+@like
+Walking to school is one step, again and again, until you are there.
+@teach
+`for (int i = 0; i < 3; i++)` has three parts: the start, the question, and what to do after each round.
+
+`while (question)` goes round as long as the answer is yes.
+
+`i++` adds 1. `break` jumps out of the loop.
+@code
+#include <stdio.h>
+
+int main(void) {
+    for (int i = 0; i < 3; i++) {
+        printf("Round %d\n", i);
+    }
+    int n = 40;
+    while (n > 5) {
+        n = n / 2;
+        printf("%d ", n);
+    }
+    printf("\n");
+    return 0;
+}
+@parts
+int i = 0; :: Start counting at 0. In C that is the habit.
+i < 3; :: Go on as long as this is true.
+i++ :: Add 1 after each round.
+while (n > 5) { :: Is n still more than 5? Then once more.
+n = n / 2; :: This change makes sure that the loop ends.
+@play
+Make the first loop count down from 5 to 1.
+@quiz
+What does for (int i = 0; i < 4; i++) count?
+* 0, 1, 2, 3
+- 1, 2, 3, 4
+- 0, 1, 2, 3, 4
+? It stops as soon as i < 4 is no longer true.
+@do
+Read a number `n`. Draw a line of `n` stars, and then start a new line. For 5 that is `*****`.
+@stdin
+5
+@start
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    if (scanf("%d", &n) != 1) return 1;
+
+    return 0;
+}
+@hint
+Show one star in each round: `printf("*");`
+@hint
+The `printf("\n");` comes after the loop.
+@answer
+#include <stdio.h>
+
+int main(void) {
+    int n;
+    if (scanf("%d", &n) != 1) return 1;
+    for (int i = 0; i < n; i++) {
+        printf("*");
+    }
+    printf("\n");
+    return 0;
+}
+@check
+/for\s*\(|while\s*\(/.test($src) :: Use a loop
+$out === "*****" :: 5 gives five stars
+$out === "************" :: 12 gives twelve stars :: 12
+=== lesson | cc-functions | Functions | A function is your own command.
+@like
+A machine in a factory: something goes in, something else comes out. You don't need to look inside every time.
+@teach
+You write what comes out, the name, and what goes in: `int add(int a, int b)`. `void` means "nothing".
+
+The compiler reads from top to bottom. So write a function **above** the place where you use it.
+
+A function gets a **copy** of each value. If it changes the copy, your own variable stays the same.
+@code
+#include <stdio.h>
+
+int square(int n) {
+    n = n * n;
+    return n;
+}
+
+void line(int length) {
+    for (int i = 0; i < length; i++) printf("-");
+    printf("\n");
+}
+
+int main(void) {
+    int side = 5;
+    printf("%d\n", square(side));
+    line(10);
+    printf("side is still %d\n", side);
+    return 0;
+}
+@parts
+int square(int n) { :: Takes a whole number and gives one back.
+n = n * n; :: Changes the copy, not the variable from main.
+return n; :: Hands the answer back.
+void line(int length) { :: Does something, but gives nothing back.
+square(side) :: Becomes 25 here.
+@play
+Move `square` below `main` and read what the compiler says.
+@quiz
+What does a function in C get when you pass a variable?
+* A copy of its value
+- The variable itself
+- Its name
+? That is why `side` is still 5 at the end.
+@do
+Write a function `bigger` that takes two ints and gives the bigger one back. The lines in `main` are done.
+@start
+#include <stdio.h>
+
+int main(void) {
+    printf("%d\n", bigger(3, 8));
+    printf("%d\n", bigger(-1, -6));
+    return 0;
+}
+@hint
+Write it between the `#include` and `main`.
+@hint
+`if (a > b) return a;` and then `return b;`
+@answer
+#include <stdio.h>
+
+int bigger(int a, int b) {
+    if (a > b) return a;
+    return b;
+}
+
+int main(void) {
+    printf("%d\n", bigger(3, 8));
+    printf("%d\n", bigger(-1, -6));
+    return 0;
+}
+@check
+/int bigger\s*\(\s*int/.test($src) :: Write the function `bigger`
+$lines[0] === "8" :: The bigger of 3 and 8 is 8
+$lines[1] === "-1" :: The bigger of -1 and -6 is -1
+=== lesson | cc-arrays | Arrays | A row of boxes, side by side in memory.
+@like
+A row of lockers with numbers on them. They stand next to each other, so when you know where the first one is, you can find them all.
+@teach
+`int scores[5]` makes five boxes in a row. The first is `scores[0]` and the last is `scores[4]`.
+
+An array in C doesn't know its own length. Inside the function where you made it, `sizeof scores / sizeof scores[0]` works it out. Other functions must be told.
+
+**Nobody stops you** from going outside the row. `scores[9]` reads some other memory and gives nonsense, or crashes. This is the cause of many famous security holes.
+@code
+#include <stdio.h>
+
+int sum(const int list[], int count) {
+    int total = 0;
+    for (int i = 0; i < count; i++) total += list[i];
+    return total;
+}
+
+int main(void) {
+    int scores[] = {7, 9, 4};
+    int count = sizeof scores / sizeof scores[0];
+    scores[2] = 10;
+    printf("%d numbers, sum %d\n", count, sum(scores, count));
+    return 0;
+}
+@parts
+const int list[] :: Takes an array. const promises not to change it.
+int count :: The length must be handed over too.
+int scores[] = {7, 9, 4}; :: Three boxes. C counts them for you.
+sizeof scores / sizeof scores[0] :: The size of the whole row, divided by the size of one box.
+scores[2] = 10; :: Changes the third box, because counting starts at 0.
+@play
+Read `scores[3]`. It isn't yours, so the value has no meaning.
+@quiz
+What happens with scores[10] in an array of 3?
+* C reads memory that isn't yours
+- You always get 0
+- The array grows
+? C trusts you completely. Staying inside the row is your job.
+@do
+Write a function `highest` that takes an array and its length and gives back the biggest number. Show the result for the array that is given.
+@start
+#include <stdio.h>
+
+int main(void) {
+    int temps[] = {-4, -9, -2, -7};
+    int count = sizeof temps / sizeof temps[0];
+    printf("%d\n", highest(temps, count));
+    return 0;
+}
+@hint
+Don't start with 0: all these numbers are lower. Start with `list[0]`.
+@hint
+`for (int i = 1; i < count; i++) if (list[i] > best) best = list[i];`
+@answer
+#include <stdio.h>
+
+int highest(const int list[], int count) {
+    int best = list[0];
+    for (int i = 1; i < count; i++) {
+        if (list[i] > best) best = list[i];
+    }
+    return best;
+}
+
+int main(void) {
+    int temps[] = {-4, -9, -2, -7};
+    int count = sizeof temps / sizeof temps[0];
+    printf("%d\n", highest(temps, count));
+    return 0;
+}
+@check
+/int highest\s*\(/.test($src) :: Write the function `highest`
+/for\s*\(|while\s*\(/.test($src) :: Use a loop
+$out === "-2" :: The highest is -2
+=== lesson | cc-text | Text | Text is a row of letters with a zero at the end.
+@like
+Words on a paper strip, with a red mark at the end: "stop reading here".
+@teach
+C has no real type for text. A text is an array of `char`, and the last box holds a **zero**, written `'\0'`. That is the red mark.
+
+So the text "cat" needs **four** boxes. If you forget room for the zero, things go wrong.
+
+`string.h` has the tools: `strlen` counts the letters, `strcmp(a, b)` compares (0 means the same), and `snprintf` writes safely into an array. For reading, `%19s` stops after 19 letters, so it fits in 20 boxes.
+@code
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char name[20] = "Ana";
+    printf("%s has %zu letters\n", name, strlen(name));
+
+    name[0] = 'E';
+    printf("%s\n", name);
+
+    char full[40];
+    snprintf(full, sizeof full, "%s Smith", name);
+    printf("%s\n", full);
+    printf("%s\n", strcmp(name, "Ena") == 0 ? "same" : "different");
+    return 0;
+}
+@parts
+char name[20] = "Ana"; :: Room for 19 letters and the zero at the end.
+strlen(name) :: Counts the letters up to the zero: 3.
+name[0] = 'E'; :: Changes one letter. Single quotes for one letter.
+snprintf(full, sizeof full, :: Writes into full, and never more than fits.
+strcmp(name, "Ena") == 0 :: Zero means: no difference. Never compare text with ==.
+@play
+Make the name longer than 19 letters and read the warning.
+@quiz
+How many boxes does "hello" need?
+* 6
+- 5
+- 4
+? Five letters and the zero at the end.
+@do
+Read one word (at most 49 letters) and show it back to front. `stop` becomes `pots`.
+@stdin
+stop
+@start
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char word[50];
+    if (scanf("%49s", word) != 1) return 1;
+
+    return 0;
+}
+@hint
+The last letter is at `strlen(word) - 1`.
+@hint
+`for (int i = (int) strlen(word) - 1; i >= 0; i--) printf("%c", word[i]);`
+@answer
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char word[50];
+    if (scanf("%49s", word) != 1) return 1;
+    for (int i = (int) strlen(word) - 1; i >= 0; i--) {
+        printf("%c", word[i]);
+    }
+    printf("\n");
+    return 0;
+}
+@check
+/for\s*\(|while\s*\(/.test($src) :: Use a loop
+$out === "pots" :: `stop` becomes `pots`
+$out === "a" :: One letter stays the same :: a
+$out === "drawer" :: `reward` becomes `drawer` :: reward
+=== project | cc-p1 | Project: a bar chart | Input, arrays, functions and loops.
+@do
+The input starts with how many numbers there are (at most 20), and then the numbers.
+
+Read them into an array. For each number, draw a bar with the number behind it, like `### 3`. Then show the average with one place after the dot: `Average 3.0`.
+
+Write a function `void bar(int n)` for one bar.
+@stdin
+3
+3 5 1
+@start
+#include <stdio.h>
+
+int main(void) {
+    int count;
+    int data[20];
+    if (scanf("%d", &count) != 1 || count < 1 || count > 20) return 1;
+
+    return 0;
+}
+@hint
+Read the numbers in a loop: `scanf("%d", &data[i])`.
+@hint
+In `bar`, a loop shows the `#` signs, and then `printf(" %d\n", n);`
+@hint
+The average needs a cast: `(double) sum / count`.
+@answer
+#include <stdio.h>
+
+void bar(int n) {
+    for (int i = 0; i < n; i++) printf("#");
+    printf(" %d\n", n);
+}
+
+int main(void) {
+    int count;
+    int data[20];
+    if (scanf("%d", &count) != 1 || count < 1 || count > 20) return 1;
+    int sum = 0;
+    for (int i = 0; i < count; i++) {
+        if (scanf("%d", &data[i]) != 1) return 1;
+        sum += data[i];
+    }
+    for (int i = 0; i < count; i++) bar(data[i]);
+    printf("Average %.1f\n", (double) sum / count);
+    return 0;
+}
+@check
+/void bar\s*\(\s*int/.test($src) :: Write the function `bar`
+$lines[0] === "### 3" && $lines[1] === "##### 5" && $lines[2] === "# 1" :: Draw the three bars
+$lines[3] === "Average 3.0" :: The average is 3.0
+$out === "## 2\n# 1\nAverage 1.5" :: It works for other numbers too :: 2\n2 1
+=== world | Memory | The part that makes C special
+=== lesson | cc-pointers | Pointers | A pointer holds an address, not a value.
+@like
+A note that says "the treasure is in locker 12". The note isn't the treasure. But with it, you can find the treasure, and even swap it.
+@teach
+Every variable lives somewhere in memory. `&age` gives its **address**. A variable that holds an address is a **pointer**: `int *p = &age;`.
+
+`*p` means "go there": it reads or changes what is at that address.
+
+Why? A function only gets copies. If you hand over an address, it can change **your** variable. That is why `scanf` needs the `&`.
+@code
+#include <stdio.h>
+
+void birthday(int *age) {
+    *age = *age + 1;
+}
+
+int main(void) {
+    int mine = 30;
+    int *p = &mine;
+    printf("%d\n", *p);
+    *p = 40;
+    birthday(&mine);
+    printf("%d\n", mine);
+    return 0;
+}
+@parts
+int *age :: Takes the address of an int.
+*age = *age + 1; :: Goes to that address and adds 1 to what is there.
+int *p = &mine; :: p now holds the address of mine.
+*p = 40; :: Goes there and puts in 40. So mine is 40 now.
+birthday(&mine); :: Hands over the address, so the function can change mine.
+@play
+Show the address itself with `printf("%p\n", (void *) p);`
+@quiz
+If p points to x, what does *p = 5 do?
+* It puts 5 into x
+- It puts 5 into p
+- It multiplies p by 5
+? The star means: go to the address, and work there.
+@do
+Write a function `swap` that swaps the values of two ints. The lines in `main` are done.
+@start
+#include <stdio.h>
+
+int main(void) {
+    int a = 1, b = 2;
+    swap(&a, &b);
+    printf("%d %d\n", a, b);
+    return 0;
+}
+@hint
+It takes two addresses: `void swap(int *x, int *y)`.
+@hint
+You need a third box: `int keep = *x;`, then `*x = *y;`, then `*y = keep;`
+@answer
+#include <stdio.h>
+
+void swap(int *x, int *y) {
+    int keep = *x;
+    *x = *y;
+    *y = keep;
+}
+
+int main(void) {
+    int a = 1, b = 2;
+    swap(&a, &b);
+    printf("%d %d\n", a, b);
+    return 0;
+}
+@check
+/void swap\s*\(\s*int\s*\*/.test($src) :: `swap` takes two pointers
+$flat.includes("inta=1,b=2;") :: Leave `a` and `b` as they are at the start
+$out === "2 1" :: Show `2 1`
+=== lesson | cc-structs | Structs | Put things that belong together in one box.
+@like
+A lunch box has a sandwich, an apple and a drink. You carry one box, not three loose things.
+@teach
+A `struct` is your own type with several fields. With `typedef` in front you can use its name just like `int`.
+
+You open it with a dot: `p.age`. If you have a **pointer** to a struct, you use an arrow: `p->age`. That is short for `(*p).age`.
+
+A struct is copied when you hand it over. Big ones are handed over as a pointer, which is faster.
+@code
+#include <stdio.h>
+
+typedef struct {
+    char name[20];
+    int age;
+} Pet;
+
+void birthday(Pet *p) {
+    p->age++;
+}
+
+int main(void) {
+    Pet cat = {"Miso", 3};
+    birthday(&cat);
+    printf("%s is %d\n", cat.name, cat.age);
+
+    Pet all[] = {cat, {"Rex", 7}};
+    for (int i = 0; i < 2; i++) printf("%s ", all[i].name);
+    printf("\n");
+    return 0;
+}
+@parts
+typedef struct { :: Makes a new type with fields.
+} Pet; :: And calls it Pet.
+p->age++; :: p is a pointer, so an arrow opens it. This changes the real cat.
+Pet cat = {"Miso", 3}; :: Fills the fields in order.
+cat.age :: cat is the thing itself, so a dot opens it.
+all[i].name :: An array of pets: take one, then its name.
+@play
+Take the `*` and `&` away and use `p.age++`. Why doesn't the cat get older?
+@quiz
+When do you use -> instead of a dot?
+* When you have a pointer to the struct
+- When the field is a number
+- When the struct is big
+? The arrow goes to the address first, and then opens the field.
+@do
+Make a type `Point` with the ints `x` and `y`. Write `void move(Point *p, int dx, int dy)` that moves the point. The lines in `main` are done.
+@start
+#include <stdio.h>
+
+int main(void) {
+    Point a = {1, 2};
+    move(&a, 5, -3);
+    printf("%d %d\n", a.x, a.y);
+    return 0;
+}
+@hint
+`typedef struct { int x; int y; } Point;`
+@hint
+Inside `move`: `p->x += dx;` and the same for y.
+@answer
+#include <stdio.h>
+
+typedef struct {
+    int x;
+    int y;
+} Point;
+
+void move(Point *p, int dx, int dy) {
+    p->x += dx;
+    p->y += dy;
+}
+
+int main(void) {
+    Point a = {1, 2};
+    move(&a, 5, -3);
+    printf("%d %d\n", a.x, a.y);
+    return 0;
+}
+@check
+/struct/.test($src) && /\bPoint\b/.test($src) :: Make the type `Point`
+/void move\s*\(\s*Point\s*\*/.test($src) :: `move` takes a pointer to a `Point`
+$src.includes("->") || $src.includes("(*") :: Open it with an arrow
+$out === "6 -1" :: Show `6 -1`
+=== lesson | cc-malloc | Ask for memory | malloc gives you memory, and you must give it back.
+@like
+You borrow chairs for a party. You say how many you need. After the party you bring them back. If you never do, one day there are no chairs left.
+@teach
+Sometimes you only know how much you need while the program runs. `malloc` asks for a piece of memory and gives you a pointer to it.
+
+It can fail. Then it gives `NULL`, a pointer to nowhere. Always check.
+
+When you are done, `free` gives it back. **One malloc, one free.** Forgetting it is a memory leak. Using the memory after `free` is a serious mistake.
+@code
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int count = 5;
+    int *list = malloc(count * sizeof *list);
+    if (list == NULL) return 1;
+
+    for (int i = 0; i < count; i++) list[i] = i * i;
+    for (int i = 0; i < count; i++) printf("%d ", list[i]);
+    printf("\n");
+
+    free(list);
+    return 0;
+}
+@parts
+#include <stdlib.h> :: The toolbox with malloc and free.
+malloc(count * sizeof *list) :: Asks for room for 5 ints. sizeof *list is the size of one.
+if (list == NULL) return 1; :: No memory? Then stop, instead of crashing later.
+list[i] = i * i; :: A pointer to a row works just like an array.
+free(list); :: Gives the memory back.
+@play
+Change `count` to 20.
+@quiz
+What is a memory leak?
+* Memory you asked for and never gave back
+- Memory that is broken
+- A variable without a value
+? In a program that runs for weeks, small leaks add up until nothing is left.
+@do
+Read a number `n`. Ask for room for `n` ints, fill them with 1, 2, 3 and so on, and show them from last to first with spaces in between. Give the memory back.
+@stdin
+4
+@start
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n;
+    if (scanf("%d", &n) != 1 || n < 1) return 1;
+
+    return 0;
+}
+@hint
+`int *list = malloc(n * sizeof *list);` and check for `NULL`.
+@hint
+Fill with `list[i] = i + 1`, and go back with `for (int i = n - 1; i >= 0; i--)`.
+@answer
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n;
+    if (scanf("%d", &n) != 1 || n < 1) return 1;
+    int *list = malloc(n * sizeof *list);
+    if (list == NULL) return 1;
+    for (int i = 0; i < n; i++) list[i] = i + 1;
+    for (int i = n - 1; i >= 0; i--) printf("%d ", list[i]);
+    printf("\n");
+    free(list);
+    return 0;
+}
+@check
+/(m|c)alloc\s*\(/.test($src) :: Ask for memory with `malloc`
+$src.includes("NULL") || /if\s*\(\s*!/.test($src) :: Check that you got it
+/free\s*\(/.test($src) :: Give it back with `free`
+$out === "4 3 2 1" :: 4 gives `4 3 2 1`
+$out === "7 6 5 4 3 2 1" :: It works for 7 too :: 7
+=== lesson | cc-files | Files | Open, use, close.
+@like
+You take a book from the shelf, read it, and put it back. If the book isn't there, you notice that first.
+@teach
+`fopen` opens a file and gives you a `FILE *`. `"w"` makes a new file, `"r"` reads, and `"a"` adds to the end. If it can't open the file, you get `NULL`.
+
+`fprintf` works like `printf`, but writes into the file. `fgets` reads one line, and never more than fits in your array.
+
+`fclose` closes it. Until then, your text may not really be saved.
+@code
+#include <stdio.h>
+
+int main(void) {
+    FILE *out = fopen("notes.txt", "w");
+    if (out == NULL) return 1;
+    fprintf(out, "Milk %d\nBread %d\n", 2, 1);
+    fclose(out);
+
+    FILE *in = fopen("notes.txt", "r");
+    if (in == NULL) return 1;
+    char line[100];
+    while (fgets(line, sizeof line, in) != NULL) {
+        printf("> %s", line);
+    }
+    fclose(in);
+    return 0;
+}
+@parts
+fopen("notes.txt", "w") :: Makes the file, ready for writing.
+if (out == NULL) return 1; :: It can go wrong: a full disk, or no permission.
+fprintf(out, :: printf, but into the file.
+fclose(out); :: Closes the file and saves everything.
+fgets(line, sizeof line, in) :: Reads one line, with its \n. NULL means that the file has ended.
+@play
+Open a file that doesn't exist for reading, and show a message.
+@quiz
+What does fopen give when it fails?
+* NULL
+- 0 letters
+- An empty file
+? Always check for NULL before you use the file.
+@do
+Write the numbers 1 to 5 into `numbers.txt`, one on each line. Close it, open it again, read the numbers with `fscanf`, and show their sum: `Sum 15`.
+@start
+#include <stdio.h>
+
+int main(void) {
+
+    return 0;
+}
+@hint
+`fscanf(in, "%d", &n)` reads a number from the file. It gives back 1 as long as it finds one.
+@hint
+`while (fscanf(in, "%d", &n) == 1) sum += n;`
+@answer
+#include <stdio.h>
+
+int main(void) {
+    FILE *out = fopen("numbers.txt", "w");
+    if (out == NULL) return 1;
+    for (int i = 1; i <= 5; i++) fprintf(out, "%d\n", i);
+    fclose(out);
+
+    FILE *in = fopen("numbers.txt", "r");
+    if (in == NULL) return 1;
+    int n, sum = 0;
+    while (fscanf(in, "%d", &n) == 1) sum += n;
+    fclose(in);
+    printf("Sum %d\n", sum);
+    return 0;
+}
+@check
+($src.match(/fopen\s*\(/g) || []).length >= 2 :: Open the file two times
+($src.match(/fclose\s*\(/g) || []).length >= 2 :: Close it both times
+/fscanf|fgets/.test($src) :: Read the numbers from the file
+$out === "Sum 15" :: Show `Sum 15`
+=== mix | cc-m2 | The oldest pet | Structs and pointers together.
+@do
+Write a function `const Pet *oldest(const Pet list[], int count)` that gives back a pointer to the oldest pet, or `NULL` when `count` is 0. The lines in `main` are done.
+@start
+#include <stdio.h>
+
+typedef struct {
+    char name[20];
+    int age;
+} Pet;
+
+int main(void) {
+    Pet pets[] = {{"Miso", 3}, {"Rex", 11}, {"Bo", 7}};
+    const Pet *p = oldest(pets, 3);
+    if (p != NULL) printf("%s is %d\n", p->name, p->age);
+    if (oldest(pets, 0) == NULL) printf("Nobody\n");
+    return 0;
+}
+@hint
+Start with `if (count == 0) return NULL;`
+@hint
+Keep a pointer to the best so far: `const Pet *best = &list[0];`
+@hint
+In the loop: `if (list[i].age > best->age) best = &list[i];`
+@answer
+#include <stdio.h>
+
+typedef struct {
+    char name[20];
+    int age;
+} Pet;
+
+const Pet *oldest(const Pet list[], int count) {
+    if (count == 0) return NULL;
+    const Pet *best = &list[0];
+    for (int i = 1; i < count; i++) {
+        if (list[i].age > best->age) best = &list[i];
+    }
+    return best;
+}
+
+int main(void) {
+    Pet pets[] = {{"Miso", 3}, {"Rex", 11}, {"Bo", 7}};
+    const Pet *p = oldest(pets, 3);
+    if (p != NULL) printf("%s is %d\n", p->name, p->age);
+    if (oldest(pets, 0) == NULL) printf("Nobody\n");
+    return 0;
+}
+@check
+/Pet\s*\*\s*oldest\s*\(/.test($src) :: Write `oldest`, which gives back a pointer
+$lines[0] === "Rex is 11" :: The oldest is Rex
+$lines[1] === "Nobody" :: Without pets you get `NULL`
+=== world | Expert C | How real C programs are built
+=== lesson | cc-list | A linked list | Boxes that point to the next box.
+@like
+A treasure hunt: every note tells you where the next note is. The last note says "the end".
+@teach
+An array has a fixed size. In a **linked list**, each piece (a **node**) lies somewhere in memory and points to the next one. You can always add one more.
+
+The last node points to `NULL`. To walk through the list, follow the pointers until you get there.
+
+To free the list, remember the next node **before** you free this one. After that, you may not look at it any more.
+@code
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+
+Node *add(Node *first, int value) {
+    Node *n = malloc(sizeof *n);
+    if (n == NULL) exit(1);
+    n->value = value;
+    n->next = first;
+    return n;
+}
+
+int main(void) {
+    Node *list = NULL;
+    for (int i = 1; i <= 3; i++) list = add(list, i * 10);
+
+    for (Node *n = list; n != NULL; n = n->next) printf("%d ", n->value);
+    printf("\n");
+
+    while (list != NULL) {
+        Node *next = list->next;
+        free(list);
+        list = next;
+    }
+    return 0;
+}
+@parts
+struct Node *next; :: Every node knows where the next one is.
+n->next = first; :: The new node points to the old first one...
+return n; :: ...and becomes the first one itself.
+Node *list = NULL; :: An empty list points to nowhere.
+n = n->next :: Takes one step to the next node.
+Node *next = list->next; :: Remember where to go, before this node is freed.
+@play
+Add ten nodes. Notice that the last one you add comes first.
+@quiz
+How do you know that a linked list ends?
+* The last node points to NULL
+- The value is 0
+- The list knows its length
+? No address means no next node.
+@do
+Write a function `int length(const Node *first)` that counts the nodes. The rest is done.
+@start
+#include <stdio.h>
+
+typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+
+int main(void) {
+    Node c = {3, NULL};
+    Node b = {2, &c};
+    Node a = {1, &b};
+    printf("%d\n", length(&a));
+    printf("%d\n", length(&c));
+    printf("%d\n", length(NULL));
+    return 0;
+}
+@hint
+Use the same `for` loop as in the example, and add 1 each round.
+@hint
+`for (const Node *n = first; n != NULL; n = n->next) count++;`
+@answer
+#include <stdio.h>
+
+typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+
+int length(const Node *first) {
+    int count = 0;
+    for (const Node *n = first; n != NULL; n = n->next) count++;
+    return count;
+}
+
+int main(void) {
+    Node c = {3, NULL};
+    Node b = {2, &c};
+    Node a = {1, &b};
+    printf("%d\n", length(&a));
+    printf("%d\n", length(&c));
+    printf("%d\n", length(NULL));
+    return 0;
+}
+@check
+/int length\s*\(/.test($src) :: Write the function `length`
+$lines[0] === "3" :: From `a`, there are 3
+$lines[1] === "1" :: From `c`, there is 1
+$lines[2] === "0" :: An empty list has 0
+=== lesson | cc-bits | Bits | Work with single zeros and ones.
+@like
+A row of eight light switches. Each one is on or off. With eight switches you can make 256 different patterns.
+@teach
+A computer stores everything as **bits**: zeros and ones. In C you can touch each one.
+
+`&` keeps bits that are on in both. `|` switches bits on. `^` flips them. `<<` moves all bits to the left, and each step doubles the number.
+
+This is used in games, networks and small machines: eight yes-or-no answers fit in one single byte.
+@code
+#include <stdio.h>
+
+enum { READ = 1 << 0, WRITE = 1 << 1, ADMIN = 1 << 2 };
+
+int main(void) {
+    unsigned rights = READ | WRITE;
+    printf("%u\n", rights);
+    if (rights & WRITE) printf("may write\n");
+    if (!(rights & ADMIN)) printf("is not admin\n");
+    rights &= ~WRITE;
+    printf("%u\n", rights);
+    printf("%d\n", 5 << 1);
+    return 0;
+}
+@parts
+1 << 2 :: Moves the 1 two places to the left: 100 in bits, which is 4.
+READ | WRITE :: Switches both on: 011, which is 3.
+rights & WRITE :: Keeps only the WRITE bit. Anything except 0 counts as yes.
+rights &= ~WRITE; :: ~ turns all bits around, so this switches only WRITE off.
+5 << 1 :: One step to the left doubles the number: 10.
+@play
+Switch `ADMIN` on with `rights |= ADMIN;`
+@quiz
+What is 6 & 3? (6 is 110 and 3 is 011)
+* 2
+- 7
+- 9
+? Only the middle bit is on in both: 010, which is 2.
+@do
+Write a function `int ones(unsigned n)` that counts how many bits of a number are on. The lines in `main` are done.
+@start
+#include <stdio.h>
+
+int main(void) {
+    printf("%d\n", ones(7));
+    printf("%d\n", ones(8));
+    printf("%d\n", ones(255));
+    return 0;
+}
+@hint
+`n & 1` tells you whether the last bit is on. `n >>= 1` moves all bits one place to the right.
+@hint
+Go on `while (n > 0)`.
+@answer
+#include <stdio.h>
+
+int ones(unsigned n) {
+    int count = 0;
+    while (n > 0) {
+        count += n & 1;
+        n >>= 1;
+    }
+    return count;
+}
+
+int main(void) {
+    printf("%d\n", ones(7));
+    printf("%d\n", ones(8));
+    printf("%d\n", ones(255));
+    return 0;
+}
+@check
+/int ones\s*\(/.test($src) :: Write the function `ones`
+$lines[0] === "3" :: 7 is 111, so 3
+$lines[1] === "1" :: 8 is 1000, so 1
+$lines[2] === "8" :: 255 is 11111111, so 8
+=== lesson | cc-fpointers | Functions as values | A pointer can point to a function, too.
+@like
+You give a helper a card with a job on it. The helper doesn't know the job beforehand. They read the card and do it.
+@teach
+A function also has an address, so you can hand one function to another. `int (*job)(int)` is "a pointer to a function that takes an int and gives an int".
+
+`qsort` from `stdlib.h` uses this. It can sort anything, as long as **you** tell it how to compare two items.
+
+Your compare function gives a negative number when the first one comes first, 0 when they are equal, and a positive number when the second one comes first.
+@code
+#include <stdio.h>
+#include <stdlib.h>
+
+int by_size(const void *a, const void *b) {
+    int x = *(const int *) a;
+    int y = *(const int *) b;
+    return (x > y) - (x < y);
+}
+int twice(int n) { return n * 2; }
+
+void each(int list[], int count, int (*job)(int)) {
+    for (int i = 0; i < count; i++) list[i] = job(list[i]);
+}
+
+int main(void) {
+    int data[] = {5, 1, 4};
+    qsort(data, 3, sizeof data[0], by_size);
+    each(data, 3, twice);
+    for (int i = 0; i < 3; i++) printf("%d ", data[i]);
+    printf("\n");
+    return 0;
+}
+@parts
+const void *a :: "An address of something." qsort doesn't know the type, so it uses void.
+*(const int *) a :: We know that it is an int, so we say so, and then go there.
+(x > y) - (x < y) :: Gives 1, 0 or -1.
+int (*job)(int) :: A pointer to a function, called job here.
+job(list[i]) :: Runs the function that was handed in.
+qsort(data, 3, sizeof data[0], by_size); :: The array, how many, how big each one is, and how to compare.
+@play
+Sort from big to small: swap the two halves in `by_size`.
+@quiz
+Why does qsort need your compare function?
+* It doesn't know what kind of things it sorts
+- It is too slow without it
+- To check for mistakes
+? The same qsort sorts numbers, names or structs. Only you know what "smaller" means.
+@do
+Sort the words in the order of the alphabet and show them on one line. `strcmp` already gives the right kind of number. The items are of the type `const char *`.
+@start
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int main(void) {
+    const char *words[] = {"pear", "apple", "plum", "fig"};
+    int count = 4;
+
+    for (int i = 0; i < count; i++) printf("%s ", words[i]);
+    printf("\n");
+    return 0;
+}
+@hint
+`a` points to an item, and the item is itself a pointer: `*(const char *const *) a`.
+@hint
+`return strcmp(*(const char *const *) a, *(const char *const *) b);`
+@answer
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int by_name(const void *a, const void *b) {
+    return strcmp(*(const char *const *) a, *(const char *const *) b);
+}
+
+int main(void) {
+    const char *words[] = {"pear", "apple", "plum", "fig"};
+    int count = 4;
+    qsort(words, count, sizeof words[0], by_name);
+    for (int i = 0; i < count; i++) printf("%s ", words[i]);
+    printf("\n");
+    return 0;
+}
+@check
+/qsort\s*\(/.test($src) :: Use `qsort`
+$src.includes("strcmp") :: Compare with `strcmp`
+$out === "apple fig pear plum" :: Show `apple fig pear plum`
+=== lesson | cc-safe | Safe C | The habits that keep C programs out of the news.
+@like
+A sharp knife is a great tool. Cooks don't use blunt ones. They learn how to hold it.
+@teach
+C checks almost nothing for you. These habits help: turn on all warnings, always hand over the length together with an array, check every result, and set a pointer to `NULL` after `free`.
+
+Never trust a number from outside. `strtol` turns text into a number, and also tells you where it stopped. So you can see whether the whole text was a number.
+
+`assert` states what must be true. If it isn't, the program stops at that very place, and not ten functions later.
+@code
+#include <assert.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+bool read_number(const char *text, long *result) {
+    assert(text != NULL && result != NULL);
+    char *end;
+    long n = strtol(text, &end, 10);
+    if (end == text || *end != '\0') return false;
+    *result = n;
+    return true;
+}
+
+int main(void) {
+    const char *tests[] = {"42", "4x", ""};
+    for (int i = 0; i < 3; i++) {
+        long n;
+        if (read_number(tests[i], &n)) printf("%ld is fine\n", n);
+        else printf("\"%s\" is not a number\n", tests[i]);
+    }
+    return 0;
+}
+@parts
+bool read_number( :: Gives back whether it worked. The number itself goes into result.
+assert(text != NULL && result != NULL); :: If this isn't true, someone used the function in the wrong way.
+strtol(text, &end, 10) :: Reads a normal number, and puts the place where it stopped in end.
+end == text :: It stopped at once, so there was no number at all.
+*end != '\0' :: It stopped before the end, so there was something strange in the text.
+@play
+Add `"-7"` and `"99 cats"` to the tests. Change the 3 as well.
+@quiz
+What does assert do when its question is false?
+* It stops the program and says where
+- It repairs the value
+- Nothing
+? Stopping early is good. A program that goes on with wrong values does more harm.
+@do
+Write `bool get(const int list[], int count, int i, int *result)`. It puts the item with index `i` in `result` and gives back `true`. If `i` is outside the array, it gives back `false`. The lines in `main` are done.
+@start
+#include <stdbool.h>
+#include <stdio.h>
+
+int main(void) {
+    int list[] = {10, 20, 30};
+    int tests[] = {0, 2, 3, -1};
+    for (int t = 0; t < 4; t++) {
+        int value;
+        if (get(list, 3, tests[t], &value)) printf("%d\n", value);
+        else printf("outside\n");
+    }
+    return 0;
+}
+@hint
+Two ways to be outside: `i < 0` and `i >= count`.
+@answer
+#include <stdbool.h>
+#include <stdio.h>
+
+bool get(const int list[], int count, int i, int *result) {
+    if (i < 0 || i >= count) return false;
+    *result = list[i];
+    return true;
+}
+
+int main(void) {
+    int list[] = {10, 20, 30};
+    int tests[] = {0, 2, 3, -1};
+    for (int t = 0; t < 4; t++) {
+        int value;
+        if (get(list, 3, tests[t], &value)) printf("%d\n", value);
+        else printf("outside\n");
+    }
+    return 0;
+}
+@check
+/bool get\s*\(/.test($src) :: Write the function `get`
+$lines[0] === "10" && $lines[1] === "30" :: Index 0 and 2 give 10 and 30
+$lines[2] === "outside" :: Index 3 is outside
+$lines[3] === "outside" :: Index -1 is outside
+=== project | cc-p2 | Final project: a growing list | Memory, structs and safe checks together.
+@do
+Build a list that grows by itself, like the ones in other languages.
+
+`List` has a pointer to the `items`, a `count` and the `room` (how many fit). `push` adds a number. When it is full, it doubles the room with `realloc`. `list_free` gives the memory back and sets everything to zero.
+
+The program reads numbers until the input ends, pushes them all, and shows `count` and `room` as `5 of 8`, and then the numbers from last to first. Start with room for 2.
+@stdin
+3 1 4 1 5
+@start
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int *items;
+    int count;
+    int room;
+} List;
+
+int main(void) {
+    List list = {NULL, 0, 0};
+    int n;
+    while (scanf("%d", &n) == 1) {
+
+    }
+
+    return 0;
+}
+@hint
+The new room is `list->room == 0 ? 2 : list->room * 2`.
+@hint
+`realloc(NULL, size)` works like `malloc`, so the first time needs no special case.
+@hint
+Put the result of `realloc` in a new pointer and check it for `NULL`. Only then store it in the list.
+@answer
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int *items;
+    int count;
+    int room;
+} List;
+
+void push(List *list, int value) {
+    if (list->count == list->room) {
+        int room = list->room == 0 ? 2 : list->room * 2;
+        int *items = realloc(list->items, room * sizeof *items);
+        if (items == NULL) {
+            free(list->items);
+            exit(1);
+        }
+        list->items = items;
+        list->room = room;
+    }
+    list->items[list->count++] = value;
+}
+
+void list_free(List *list) {
+    free(list->items);
+    list->items = NULL;
+    list->count = 0;
+    list->room = 0;
+}
+
+int main(void) {
+    List list = {NULL, 0, 0};
+    int n;
+    while (scanf("%d", &n) == 1) {
+        push(&list, n);
+    }
+    printf("%d of %d\n", list.count, list.room);
+    for (int i = list.count - 1; i >= 0; i--) printf("%d ", list.items[i]);
+    printf("\n");
+    list_free(&list);
+    return 0;
+}
+@check
+/void push\s*\(\s*List\s*\*/.test($src) :: Write `push`, which takes a pointer to the list
+/realloc\s*\(/.test($src) && $src.includes("NULL") :: Grow with `realloc`, and check the result
+/free\s*\(/.test($src) :: Give the memory back
+$lines[0] === "5 of 8" && $lines[1] === "5 1 4 1 3" :: Five numbers: `5 of 8`, and then from last to first
+$lines[0] === "2 of 2" && $lines[1] === "9 8" :: Two numbers fit without growing :: 8 9

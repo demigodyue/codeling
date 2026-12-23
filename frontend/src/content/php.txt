@@ -1,0 +1,1128 @@
+=== world | First steps | Say something and remember things
+=== lesson | php-echo | Say hello | PHP runs on the server and sends text to the visitor.
+@like
+In a restaurant you don't see the kitchen. You only see the plate that comes out. PHP is the kitchen, and the web page is the plate.
+@teach
+**PHP** is a language for servers. When someone opens a page, PHP runs, makes the page, and sends it. The visitor never sees your PHP, only the result.
+
+PHP code starts with `<?php`. Everything after that is code.
+
+`echo` sends text out. Every command ends with a semicolon `;`. `"\n"` starts a new line.
+@code
+<?php
+echo "Hello, world!\n";
+echo "I run on the server.\n";
+@parts
+<?php :: Tells the computer that PHP starts here. Never forget it.
+echo :: Sends out what comes after it.
+"Hello, world!\n" :: Text goes in quotes. The \n at the end starts a new line.
+; :: Ends the command, like the full stop at the end of a sentence.
+@play
+Take out one `\n` and run it again. Then take out a `;` and read the note.
+@quiz
+Who sees your PHP code when it runs on a website?
+* Nobody, only the result is sent
+- Every visitor
+- Only visitors with a password
+? The code stays on the server. The browser gets what `echo` sends.
+@do
+Send two lines: `My first PHP` and then your name.
+@start
+<?php
+
+@hint
+You need two `echo` lines, and each one ends with `;`.
+@hint
+`echo "My first PHP\n";`
+@answer
+<?php
+echo "My first PHP\n";
+echo "Sam\n";
+@check
+$lines[0] === "My first PHP" :: The first line is `My first PHP`
+$lines.length >= 2 && $lines[1].length > 0 :: Your name is on the second line
+/echo|print/.test($src) :: Use `echo`
+=== lesson | php-variables | Variables | Every variable in PHP starts with a dollar sign.
+@like
+Name tags at a party all start with "Hello, I am". In PHP, all variables start with `$`. You spot them at once.
+@teach
+You make a variable by giving it a value: `$age = 30;`. The `$` is always there, also when you use it later.
+
+In **double** quotes, PHP fills in variables: `"Hi $name"`. In **single** quotes it doesn't: `'Hi $name'` shows the dollar sign and all.
+
+To glue pieces of text together, PHP uses a dot `.` and not a plus.
+@code
+<?php
+$name = "Ana";
+$age = 30;
+echo "Hi $name!\n";
+echo $name . " is " . $age . " years old.\n";
+@parts
+$name = "Ana"; :: Makes the variable and puts text in it.
+"Hi $name!\n" :: Double quotes, so $name is replaced by Ana.
+. " is " . :: The dot glues text together.
+$age :: A number, but the dot turns it into text for you.
+@play
+Change the double quotes of `"Hi $name!\n"` to single quotes.
+@quiz
+What does echo 'Hi $name'; show?
+* Hi $name
+- Hi Ana
+- Nothing
+? Single quotes show everything exactly as it is written.
+@do
+Make a variable `$city` with a city and `$temp` with a number. Show a sentence like `It is 21 degrees in Oslo`, using both variables.
+@start
+<?php
+
+@hint
+In double quotes you can write both variables right in the sentence.
+@hint
+`echo "It is $temp degrees in $city\n";`
+@answer
+<?php
+$city = "Oslo";
+$temp = 21;
+echo "It is $temp degrees in $city\n";
+@check
+/\$city=["']/.test($flat) :: Put text in `$city`
+/\$temp=-?[\d.]+;/.test($flat) :: Put a number in `$temp`, without quotes
+/^It is -?[\d.]+ degrees in \S/.test($out) :: Show `It is ... degrees in ...`
+($src.match(/\$city/g) || []).length >= 2 && ($src.match(/\$temp/g) || []).length >= 2 :: Use both variables in the sentence
+=== lesson | php-numbers | Numbers | Count, divide and round.
+@like
+PHP is also the cash register of the shop. It adds, takes away, and rounds to cents.
+@teach
+`+`, `-`, `*` and `/` work as you expect. `%` gives what is left over. `**` is "to the power of".
+
+`intdiv(17, 5)` divides and keeps only the whole part.
+
+For money, `number_format(3.5, 2)` always shows two numbers after the dot: 3.50.
+@code
+<?php
+$price = 3.5;
+$count = 3;
+$total = $price * $count;
+echo "Total: " . number_format($total, 2) . "\n";
+echo intdiv(17, 5) . " left " . 17 % 5 . "\n";
+$total += 2;
+echo $total . "\n";
+@parts
+$price * $count :: Multiplies the two.
+number_format($total, 2) :: Shows 10.50 and not 10.5.
+intdiv(17, 5) :: How many whole times 5 fits in 17: 3.
+17 % 5 :: What is left over: 2.
+$total += 2; :: Short for $total = $total + 2.
+@play
+Change the price to 2.999 and see how `number_format` rounds.
+@quiz
+What is 10 % 4?
+* 2
+- 2.5
+- 0
+? 4 fits twice in 10, which makes 8. Then 2 is left.
+@do
+A film takes 135 minutes. Work out the whole hours and the minutes that are left, and show `2 h 15 min`. Do the maths with `intdiv` and `%`.
+@start
+<?php
+$minutes = 135;
+
+@hint
+`$h = intdiv($minutes, 60);`
+@hint
+The minutes that are left are `$minutes % 60`.
+@answer
+<?php
+$minutes = 135;
+$h = intdiv($minutes, 60);
+$m = $minutes % 60;
+echo "$h h $m min\n";
+@check
+$flat.includes("$minutes=135;") :: Keep `$minutes` at 135
+$flat.includes("%60") || $flat.includes("%") :: Use `%` for the minutes that are left
+$out === "2 h 15 min" :: Show `2 h 15 min`
+!/["'][^"']*2 ?h ?15/.test($src) :: Work it out, don't write the answer down
+=== lesson | php-if | Decisions | if runs code only when something is true.
+@like
+"If it rains, take an umbrella. Otherwise, take sunglasses."
+@teach
+The question goes in round brackets, and what to do goes in curly ones. `elseif` asks a next question, and `else` catches the rest.
+
+To compare, use `===` (the same) and `!==` (not the same). There is also `==`, but it guesses: it thinks `"1"` and `1` are the same. Use the three signs and you never get a surprise.
+
+`&&` means "and", `||` means "or", and `!` means "not".
+@code
+<?php
+$age = 16;
+$withParent = true;
+
+if ($age >= 18) {
+    echo "Come in\n";
+} elseif ($age >= 12 && $withParent) {
+    echo "Come in together\n";
+} else {
+    echo "Sorry, not today\n";
+}
+@parts
+if ($age >= 18) { :: Is the age 18 or more? 16 isn't, so this part is skipped.
+elseif :: Asks the next question, only when the first answer was no.
+&& $withParent :: Both must be true.
+else { :: Everything that is left.
+@play
+Set `$withParent` to `false`. Then set the age to 18.
+@quiz
+What does === check?
+* The value and the type are the same
+- Only the value
+- It puts a value in a variable
+? One = puts something in a box. Three compare without guessing.
+@do
+Make `$points` 75. Show `Gold` for 90 or more, `Silver` for 60 or more, and `Bronze` for anything lower.
+@start
+<?php
+$points = 75;
+
+@hint
+Start with the highest: `if ($points >= 90)`.
+@hint
+Then `elseif ($points >= 60)` and `else`.
+@answer
+<?php
+$points = 75;
+if ($points >= 90) {
+    echo "Gold\n";
+} elseif ($points >= 60) {
+    echo "Silver\n";
+} else {
+    echo "Bronze\n";
+}
+@check
+$out === "Silver" :: 75 points is `Silver`
+$src.includes("Gold") && $src.includes("Bronze") :: Write the other two answers as well
+/>=90|>89/.test($flat) && />=60|>59/.test($flat) :: Check for 90 and for 60
+=== mix | php-m1 | Pizza for everyone | Variables, maths and a decision.
+@do
+Read the number of people from the input. Everyone eats 3 slices, and a pizza has 8. Show how many pizzas you need, as `Pizzas: 4`. You can't buy half a pizza, so round up with `ceil`. If there are more than 20 people, show `Call the shop first` on the next line.
+@stdin
+10
+@start
+<?php
+$people = (int) fgets(STDIN);
+
+@hint
+`fgets(STDIN)` reads one typed line, and `(int)` turns it into a number. That line is done for you.
+@hint
+`$pizzas = ceil($people * 3 / 8);`
+@answer
+<?php
+$people = (int) fgets(STDIN);
+$pizzas = ceil($people * 3 / 8);
+echo "Pizzas: $pizzas\n";
+if ($people > 20) {
+    echo "Call the shop first\n";
+}
+@check
+$out === "Pizzas: 4" :: 10 people need 4 pizzas
+$lines[0] === "Pizzas: 9" && $lines[1] === "Call the shop first" :: 24 people need 9, and a call :: 24
+$out === "Pizzas: 8" :: 20 people need 8, without a call :: 20
+=== world | Lists and loops | Handle many things at once
+=== lesson | php-arrays | Lists | An array keeps many things in one variable.
+@like
+A shopping list is one piece of paper with many things on it.
+@teach
+In PHP a list is called an **array**. You make it with square brackets.
+
+Every item has a number, called the **index**. Counting starts at **0**, so the first item is `$list[0]`.
+
+`$list[] = "x"` adds to the end. `count($list)` tells how many there are. `implode(", ", $list)` glues all items into one text.
+@code
+<?php
+$fruits = ["apple", "pear"];
+$fruits[] = "plum";
+echo $fruits[0] . "\n";
+echo count($fruits) . "\n";
+echo implode(", ", $fruits) . "\n";
+@parts
+["apple", "pear"] :: A list with two items.
+$fruits[] = "plum"; :: Empty brackets mean "at the end".
+$fruits[0] :: The first one, because counting starts at 0.
+count($fruits) :: How many items: 3.
+implode(", ", $fruits) :: Glues them together with a comma and a space in between.
+@play
+Show the last item with `$fruits[count($fruits) - 1]`.
+@quiz
+What is $list[1] in ["a", "b", "c"]?
+* b
+- a
+- c
+? a is number 0, so b is number 1.
+@do
+Make a list `$team` with `Ana` and `Ben`. Add `Cy` to the end. Show how many there are, and on the next line all names joined with ` and `.
+@start
+<?php
+
+@hint
+Add with `$team[] = "Cy";`
+@hint
+`implode(" and ", $team)` joins them.
+@answer
+<?php
+$team = ["Ana", "Ben"];
+$team[] = "Cy";
+echo count($team) . "\n";
+echo implode(" and ", $team) . "\n";
+@check
+/\$team\[\]=|array_push\(\$team/.test($flat) :: Add `Cy` to the end of the list
+$lines[0] === "3" && $src.includes("count(") :: Show the number of names with `count`
+$lines[1] === "Ana and Ben and Cy" && /implode|join/.test($src) :: Join them with `implode`
+=== lesson | php-foreach | Go through a list | foreach visits every item, one by one.
+@like
+A teacher calls every name on the list. The list can have 5 names or 500, but the job is the same.
+@teach
+`foreach ($list as $item)` runs the code once for each item. Each time, the next item is in `$item`.
+
+With `$i => $item` you also get the index.
+
+A `for` loop counts: start, go on while this is true, and what to do after each round.
+@code
+<?php
+$prices = [4, 10, 6];
+$total = 0;
+foreach ($prices as $price) {
+    $total += $price;
+}
+echo "Total: $total\n";
+
+foreach (["red", "green"] as $i => $colour) {
+    echo $i + 1 . ". $colour\n";
+}
+for ($n = 3; $n > 0; $n--) {
+    echo "$n ";
+}
+echo "Go!\n";
+@parts
+foreach ($prices as $price) { :: For every item in the list, call it $price and do this.
+$total += $price; :: Adds this price to what we have so far.
+$i => $colour :: The index goes in $i and the item in $colour.
+for ($n = 3; $n > 0; $n--) { :: Start at 3, go on while it is above 0, take 1 away each time.
+@play
+Make the countdown start at 10.
+@quiz
+How often does foreach run for a list of 4 items?
+* 4 times
+- 3 times
+- Until you stop it
+? Once for every item, and then it stops by itself.
+@do
+Go through the list and show only the temperatures above 20, each on its own line. Then show `Hot days: ` with how many there were.
+@start
+<?php
+$temps = [18, 25, 21, 15, 30];
+
+@hint
+Start a counter before the loop: `$hot = 0;`
+@hint
+Inside the loop: `if ($t > 20) { echo "$t\n"; $hot++; }`
+@answer
+<?php
+$temps = [18, 25, 21, 15, 30];
+$hot = 0;
+foreach ($temps as $t) {
+    if ($t > 20) {
+        echo "$t\n";
+        $hot++;
+    }
+}
+echo "Hot days: $hot\n";
+@check
+/foreach|for\s*\(/.test($src) :: Use a loop
+$lines.slice(0, 3).join() === "25,21,30" :: Show 25, 21 and 30
+$lines[3] === "Hot days: 3" :: Then show `Hot days: 3`
+=== lesson | php-keys | Names instead of numbers | An array can find things by name.
+@like
+In a phone book you don't look for "number 17". You look for "Ana", and there is the phone number.
+@teach
+Give each item its own **key** with `=>`: `["Ana" => 30]`. Then find it with `$ages["Ana"]`.
+
+A key that doesn't exist gives a warning. `$ages["Zoe"] ?? 0` means: that value, or 0 if it isn't there.
+
+With `foreach ($ages as $name => $age)` you visit every pair.
+@code
+<?php
+$ages = ["Ana" => 30, "Ben" => 25];
+$ages["Cy"] = 41;
+echo $ages["Ben"] . "\n";
+echo $ages["Zoe"] ?? "unknown";
+echo "\n";
+foreach ($ages as $name => $age) {
+    echo "$name: $age\n";
+}
+@parts
+"Ana" => 30 :: The key is on the left, the value on the right.
+$ages["Cy"] = 41; :: Adds a new pair, or changes the one that is there.
+$ages["Ben"] :: Looks up by name.
+$ages["Zoe"] ?? "unknown" :: There is no Zoe, so you get the spare value.
+$name => $age :: Every round gives you one pair.
+@play
+Give Ben another age. Then ask for a name that isn't there without the `??`.
+@quiz
+How do you get 5 out of $stock = ["milk" => 5]?
+* $stock["milk"]
+- $stock[0]
+- $stock->milk
+? The key is a name here, so you ask with the name.
+@do
+Count how often each letter is in the list. Use an array `$votes` with the letter as the key. Then show each one like `a: 3`.
+@start
+<?php
+$letters = ["a", "b", "a", "c", "a", "b"];
+$votes = [];
+@hint
+Inside the loop: `$votes[$l] = ($votes[$l] ?? 0) + 1;`
+@hint
+Show them with a second loop: `foreach ($votes as $l => $n)`.
+@answer
+<?php
+$letters = ["a", "b", "a", "c", "a", "b"];
+$votes = [];
+foreach ($letters as $l) {
+    $votes[$l] = ($votes[$l] ?? 0) + 1;
+}
+foreach ($votes as $l => $n) {
+    echo "$l: $n\n";
+}
+@check
+/foreach|for\s*\(/.test($src) :: Use a loop
+$src.includes("=>") :: Go through letters and numbers together
+$lines.includes("a: 3") && $lines.includes("b: 2") && $lines.includes("c: 1") :: Show `a: 3`, `b: 2` and `c: 1`
+$err === "" :: No warnings, please
+=== lesson | php-functions | Functions | A function is your own command.
+@like
+"Make tea" is short for six small steps. Once everyone knows the steps, you only say "make tea".
+@teach
+`function name($x)` makes a command. What goes in is a **parameter**. `return` gives an answer back.
+
+You can add types, and you should: `function add(int $a, int $b): int`. `int` is a whole number, `float` a number with a dot, `string` text, and `bool` true or false.
+
+A function has its own room. Variables from outside don't exist inside, unless you hand them over.
+@code
+<?php
+function withTax(float $price, float $tax = 0.2): float {
+    return $price * (1 + $tax);
+}
+
+echo withTax(10) . "\n";
+echo withTax(10, 0.5) . "\n";
+echo withTax(tax: 0, price: 7) . "\n";
+@parts
+float $price :: The price may have a dot.
+float $tax = 0.2 :: If you don't give a tax, it is 0.2.
+): float { :: The answer is a number too.
+return $price * (1 + $tax); :: Gives the answer back and ends the function.
+withTax(tax: 0, price: 7) :: You can also say which value is which. Then the order doesn't matter.
+@play
+Call `withTax("ten")` and read the note.
+@quiz
+What does return do?
+* It gives an answer back and ends the function
+- It shows the answer on the screen
+- It starts the function again
+? `echo` shows, `return` hands over.
+@do
+Write a function `biggest` that takes an `array` of numbers and gives back the biggest one. Don't use `max`: use a loop. Show `biggest([3, 9, 4])` and `biggest([-5, -2])`.
+@start
+<?php
+
+echo biggest([3, 9, 4]) . "\n";
+echo biggest([-5, -2]) . "\n";
+@hint
+Begin with the first number: `$best = $list[0];`
+@hint
+In the loop: `if ($n > $best) $best = $n;`
+@answer
+<?php
+function biggest(array $list): int {
+    $best = $list[0];
+    foreach ($list as $n) {
+        if ($n > $best) $best = $n;
+    }
+    return $best;
+}
+
+echo biggest([3, 9, 4]) . "\n";
+echo biggest([-5, -2]) . "\n";
+@check
+/function\s+biggest\s*\(\s*(array\s+)?\$/.test($src) :: Write the function `biggest`
+!/\b(max|sort|rsort)\s*\(/.test($src) :: Use a loop and not `max` or `sort`
+$lines[0] === "9" :: The biggest of 3, 9 and 4 is 9
+$lines[1] === "-2" :: The biggest of -5 and -2 is -2
+=== project | php-p1 | Project: the price list | A small shop with keys, loops and functions.
+@do
+The shop has prices. The basket has things with a count.
+
+Write a function `line($name, $count, $price)` that gives back text like `milk x2: 3.00` (two numbers after the dot).
+
+Show one line for each thing in the basket. If the shop doesn't sell it, show `cake: not for sale`. At the end show `Total: 5.50` with the right total.
+@start
+<?php
+$prices = ["milk" => 1.5, "bread" => 2.5, "egg" => 0.3];
+$basket = ["milk" => 2, "cake" => 1, "bread" => 1];
+
+@hint
+Go through the basket with `foreach ($basket as $name => $count)`.
+@hint
+`if (!isset($prices[$name]))` is true when the shop doesn't sell it. `continue` then goes on to the next one.
+@hint
+`return "$name x$count: " . number_format($count * $price, 2);`
+@answer
+<?php
+$prices = ["milk" => 1.5, "bread" => 2.5, "egg" => 0.3];
+$basket = ["milk" => 2, "cake" => 1, "bread" => 1];
+
+function line(string $name, int $count, float $price): string {
+    return "$name x$count: " . number_format($count * $price, 2);
+}
+
+$total = 0;
+foreach ($basket as $name => $count) {
+    if (!isset($prices[$name])) {
+        echo "$name: not for sale\n";
+        continue;
+    }
+    echo line($name, $count, $prices[$name]) . "\n";
+    $total += $count * $prices[$name];
+}
+echo "Total: " . number_format($total, 2) . "\n";
+@check
+/function\s+line\s*\(/.test($src) :: Write the function `line`
+$lines.includes("milk x2: 3.00") && $lines.includes("bread x1: 2.50") :: Show the milk and the bread
+$lines.includes("cake: not for sale") :: Say that cake is not for sale
+$lines.includes("Total: 5.50") :: The total is 5.50
+=== world | Web pages | Build pages and handle what visitors send
+=== lesson | php-html | Make a page | PHP writes HTML for you.
+@like
+A letter to 500 customers is one letter with an open space for the name. PHP fills in the space.
+@teach
+Everything PHP sends out can be HTML. Outside of `<?php ... ?>` you can write plain HTML, and it is sent as it is.
+
+`<?= $x ?>` is short for "echo this here". It is just right in the middle of a page.
+
+Inside pages, `foreach (...):` with `endforeach;` is easier to read than curly brackets.
+@code
+<?php
+$title = "My pets";
+$pets = ["Miso", "Rex"];
+?>
+<h1><?= $title ?></h1>
+<ul>
+<?php foreach ($pets as $pet): ?>
+  <li><?= $pet ?></li>
+<?php endforeach; ?>
+</ul>
+@parts
+?> :: PHP stops here. What comes next is plain HTML.
+<h1><?= $title ?></h1> :: HTML, with one value filled in.
+<?php foreach ($pets as $pet): ?> :: A loop around a piece of HTML.
+<li><?= $pet ?></li> :: Is sent once for each pet.
+<?php endforeach; ?> :: The loop ends here.
+@play
+Add a third pet. You don't have to touch the HTML at all.
+@quiz
+What does <?= $x ?> do?
+* It sends out the value of $x
+- It makes a variable
+- It compares two values
+? It is the short way to write an echo inside a page.
+@do
+Make a page with an `<h1>` that shows `$shop`, and an `<ol>` with one `<li>` for each item in `$items`.
+@start
+<?php
+$shop = "Corner Bakery";
+$items = ["Bread", "Cake", "Pie"];
+?>
+
+@hint
+The heading is `<h1><?= $shop ?></h1>`.
+@hint
+Put the `<li>` between `foreach (...):` and `endforeach;`, as in the example.
+@answer
+<?php
+$shop = "Corner Bakery";
+$items = ["Bread", "Cake", "Pie"];
+?>
+<h1><?= $shop ?></h1>
+<ol>
+<?php foreach ($items as $item): ?>
+  <li><?= $item ?></li>
+<?php endforeach; ?>
+</ol>
+@check
+/<h1>\s*Corner Bakery\s*<\/h1>/.test($out) :: Show the name of the shop in an `<h1>`
+/<ol>[\s\S]*<\/ol>/.test($out) :: Make an `<ol>`
+["Bread","Cake","Pie"].every(i => new RegExp("<li>\\s*" + i + "\\s*</li>").test($out)) :: Put every item in its own `<li>`
+/foreach|for\s*\(/.test($src) :: Use a loop
+=== lesson | php-safe | Safe text | Never put a visitor's text on a page just like that.
+@like
+Someone sends you a cake for the party. Before you hand it out, you check that there is nothing strange inside.
+@teach
+Visitors can type HTML. If you show it as it is, their code becomes part of **your** page. This attack is called **XSS**.
+
+`htmlspecialchars($text)` makes it harmless. It changes `<` to `&lt;`, so the browser shows the sign and doesn't run it.
+
+The rule is short: every time you put text on a page, wrap it. Many people make a tiny function for it, called `e`.
+@code
+<?php
+function e(string $text): string {
+    return htmlspecialchars($text);
+}
+
+$comment = '<script>steal()</script> Nice site!';
+echo "<p>" . e($comment) . "</p>\n";
+@parts
+function e(string $text): string { :: A short name, because you will use it a lot.
+htmlspecialchars($text) :: Changes the signs that HTML would act on.
+'<script>steal()</script> Nice site!' :: What a nasty visitor typed.
+e($comment) :: Now it is only text. Nothing runs.
+@play
+Take the `e( )` away and compare what is sent.
+@quiz
+When do you need htmlspecialchars?
+* Every time text from outside goes on a page
+- Only for passwords
+- Never, PHP does it for you
+? PHP doesn't do it by itself. One forgotten place is enough for an attack.
+@do
+Write a function `card` that takes a name and a message and gives back `<div><b>NAME</b>: MESSAGE</div>`, with both made safe. Show the card for the two variables.
+@start
+<?php
+$name = "Bob <3";
+$message = "<img src=x> & hello";
+
+@hint
+Make both safe with `htmlspecialchars`.
+@hint
+`return "<div><b>" . htmlspecialchars($name) . "</b>: " . ... . "</div>";`
+@answer
+<?php
+$name = "Bob <3";
+$message = "<img src=x> & hello";
+
+function card(string $name, string $message): string {
+    return "<div><b>" . htmlspecialchars($name) . "</b>: " . htmlspecialchars($message) . "</div>";
+}
+echo card($name, $message) . "\n";
+@check
+/function\s+card\s*\(/.test($src) :: Write the function `card`
+$out.includes("<b>Bob &lt;3</b>") :: The name is safe, and the `<b>` is real
+$out.includes("&lt;img src=x&gt; &amp; hello") :: The message is safe
+$out.startsWith("<div>") && $out.endsWith("</div>") :: Put it all in a `<div>`
+=== lesson | php-forms | Handle a form | Check what a visitor sends before you use it.
+@like
+At the desk they look at your form before it goes into the cabinet. "You forgot your name here."
+@teach
+On a real site, PHP puts the fields of a form in `$_POST`, and the part after `?` in the address in `$_GET`. Both are arrays with names as keys.
+
+Fields can be missing or empty. `trim($_POST["name"] ?? "")` gives clean text in every case.
+
+`filter_var` checks common things: a real e-mail address, or a whole number between two limits. Collect all mistakes in an array, so the visitor sees everything at once.
+@code
+<?php
+$_POST = ["name" => "  Ana ", "email" => "ana-at-home", "age" => "30"];
+
+$errors = [];
+$name = trim($_POST["name"] ?? "");
+if ($name === "") $errors[] = "Type your name.";
+if (!filter_var($_POST["email"] ?? "", FILTER_VALIDATE_EMAIL)) $errors[] = "That is no e-mail address.";
+$age = filter_var($_POST["age"] ?? "", FILTER_VALIDATE_INT, ["options" => ["min_range" => 1, "max_range" => 120]]);
+if ($age === false) $errors[] = "Type your age as a number.";
+
+echo $errors ? implode("\n", $errors) : "Welcome, $name!";
+@parts
+$_POST = [ :: Here we fill it in ourselves to practise. On a real site PHP does this.
+trim($_POST["name"] ?? "") :: The name without spaces around it, or empty text when it is missing.
+$errors[] = "Type your name."; :: Adds one mistake to the list.
+FILTER_VALIDATE_EMAIL :: Is this built like an e-mail address?
+FILTER_VALIDATE_INT :: Is this a whole number? The result is the number, or false.
+$errors ? implode("\n", $errors) : "Welcome, $name!" :: An empty list counts as false, so then you get the welcome.
+@play
+Repair the e-mail address. Then take the name out.
+@quiz
+Why write ?? "" after $_POST["name"]?
+* The field may be missing
+- It makes the text shorter
+- It removes spaces
+? Without it, PHP gives a warning when somebody sends the form without that field.
+@do
+Check the order in `$_POST`. If `product` is missing or empty, the mistake is `Choose a product.` If `count` isn't a whole number from 1 to 10, the mistake is `Order 1 to 10.` Show each mistake on its own line, or `Thank you!` if there are none.
+@start
+<?php
+$_POST = ["product" => " ", "count" => "25"];
+
+@hint
+Begin with `$errors = [];` and add to it.
+@hint
+Use the same `filter_var` line as in the example, with `"max_range" => 10`.
+@answer
+<?php
+$_POST = ["product" => " ", "count" => "25"];
+
+$errors = [];
+if (trim($_POST["product"] ?? "") === "") $errors[] = "Choose a product.";
+$count = filter_var($_POST["count"] ?? "", FILTER_VALIDATE_INT, ["options" => ["min_range" => 1, "max_range" => 10]]);
+if ($count === false) $errors[] = "Order 1 to 10.";
+echo $errors ? implode("\n", $errors) : "Thank you!";
+@check
+$lines.includes("Choose a product.") :: Spaces only is no product
+$lines.includes("Order 1 to 10.") :: 25 is too many
+$src.includes("Thank you!") && !$lines.includes("Thank you!") :: Say `Thank you!` only when there are no mistakes
+$src.includes("??") || $src.includes("isset") || $src.includes("empty(") :: Think of fields that are missing
+=== lesson | php-files | Save data | Write to a file, and use JSON for lists.
+@like
+A shop keeps its orders in a folder, so they are still there tomorrow.
+@teach
+`file_put_contents` writes a file and `file_get_contents` reads it. With `FILE_APPEND` you add to the end.
+
+A file can only hold text. `json_encode` turns an array into text, and `json_decode($text, true)` turns it back. The `true` gives you arrays, which are the easiest to use.
+
+`file_exists` tells you whether there is a file at all. The first time there won't be one.
+@code
+<?php
+$file = "orders.json";
+$orders = file_exists($file) ? json_decode(file_get_contents($file), true) : [];
+
+$orders[] = ["name" => "Ana", "item" => "Lamp"];
+$orders[] = ["name" => "Ben", "item" => "Chair"];
+file_put_contents($file, json_encode($orders));
+
+echo file_get_contents($file) . "\n";
+echo count($orders) . " orders\n";
+@parts
+file_exists($file) ? :: Is there a file already? If not, start with an empty list.
+json_decode(file_get_contents($file), true) :: Reads the text and makes an array of it.
+$orders[] = ["name" => "Ana", "item" => "Lamp"]; :: One order is an array too.
+json_encode($orders) :: Turns everything into one line of text.
+file_put_contents :: Writes it, and replaces what was there.
+@play
+Use `json_encode($orders, JSON_PRETTY_PRINT)`.
+@quiz
+What does json_encode give you?
+* Text
+- An array
+- A file
+? Text can be saved and sent. An array can't.
+@do
+Save the array `$user` as JSON in `user.json`. Read the file again, turn the text into an array, and show `Ana lives in Rome` from what you read.
+@start
+<?php
+$user = ["name" => "Ana", "city" => "Rome"];
+
+@hint
+`file_put_contents("user.json", json_encode($user));`
+@hint
+`$back = json_decode(file_get_contents("user.json"), true);` and then use `$back["name"]`.
+@answer
+<?php
+$user = ["name" => "Ana", "city" => "Rome"];
+file_put_contents("user.json", json_encode($user));
+$back = json_decode(file_get_contents("user.json"), true);
+echo $back["name"] . " lives in " . $back["city"] . "\n";
+@check
+$flat.includes("json_encode(") && $src.includes("file_put_contents") :: Save it as JSON
+$flat.includes("json_decode(") && $src.includes("file_get_contents") :: Read it again
+$out === "Ana lives in Rome" :: Show `Ana lives in Rome`
+=== mix | php-m2 | The guest book | Safe text, checks and a page.
+@do
+Show the messages of a guest book as HTML.
+
+Skip messages where the text is empty (after `trim`). For the others, send `<p><b>NAME</b> TEXT</p>`, with both made safe. When the name is missing, use `Guest`. At the end send `<p>2 messages</p>` with the right number.
+@start
+<?php
+$messages = [
+    ["name" => "Ana", "text" => "I <3 this"],
+    ["name" => "Ben", "text" => "   "],
+    ["text" => "Hello & bye"],
+];
+
+@hint
+`$text = trim($m["text"]); if ($text === "") continue;`
+@hint
+`$name = $m["name"] ?? "Guest";`
+@hint
+Count inside the loop, after the `continue`.
+@answer
+<?php
+$messages = [
+    ["name" => "Ana", "text" => "I <3 this"],
+    ["name" => "Ben", "text" => "   "],
+    ["text" => "Hello & bye"],
+];
+$n = 0;
+foreach ($messages as $m) {
+    $text = trim($m["text"]);
+    if ($text === "") continue;
+    $name = $m["name"] ?? "Guest";
+    echo "<p><b>" . htmlspecialchars($name) . "</b> " . htmlspecialchars($text) . "</p>\n";
+    $n++;
+}
+echo "<p>$n messages</p>\n";
+@check
+$lines.includes("<p><b>Ana</b> I &lt;3 this</p>") :: Ana's message is there, and safe
+!$out.includes("Ben") :: The empty message is skipped
+$lines.includes("<p><b>Guest</b> Hello &amp; bye</p>") :: A missing name becomes `Guest`
+$lines.includes("<p>2 messages</p>") :: Count 2 messages
+=== world | Expert PHP | Classes, errors and modern style
+=== lesson | php-classes | Classes | A class is a plan for your own kind of thing.
+@like
+One drawing of a house can be used to build a hundred houses. Each house gets its own colour and its own people.
+@teach
+A **class** is the plan. With `new` you build an **object** from it.
+
+`__construct` runs when an object is made. If you write `public` or `private` in front of its parameters, PHP makes the fields for you.
+
+Inside, `$this` means "this object", and `->` opens it: `$this->name`. `private` keeps a field inside. `readonly` means it can't be changed later.
+@code
+<?php
+class Account {
+    public function __construct(
+        public readonly string $owner,
+        private int $money = 0,
+    ) {}
+
+    public function add(int $amount): void {
+        $this->money += $amount;
+    }
+    public function money(): int {
+        return $this->money;
+    }
+}
+
+$a = new Account("Ana");
+$a->add(50);
+echo "{$a->owner} has {$a->money()}\n";
+@parts
+class Account { :: The plan. Names of classes start with a big letter.
+public function __construct( :: Runs when you write new Account(...).
+public readonly string $owner, :: A field that everyone can read, but nobody can change.
+private int $money = 0, :: Only the class itself can touch this.
+$this->money += $amount; :: $this is the account we are working with.
+new Account("Ana") :: Builds one account.
+{$a->owner} :: The curly brackets let you use this inside text.
+@play
+Try `$a->money = 1000;` and then `$a->owner = "Ben";`
+@quiz
+What does -> do?
+* It opens an object, to use what is inside
+- It compares two objects
+- It makes a new object
+? Read $a->owner as "the owner of $a".
+@do
+Make a class `Counter` with a private `$count` that starts at 0. `up()` adds 1. `value()` gives the count back. Make one, go up three times, and show the value.
+@start
+<?php
+
+@hint
+The field: `private int $count = 0;`
+@hint
+Inside `up`: `$this->count++;`
+@answer
+<?php
+class Counter {
+    private int $count = 0;
+    public function up(): void {
+        $this->count++;
+    }
+    public function value(): int {
+        return $this->count;
+    }
+}
+$c = new Counter();
+$c->up();
+$c->up();
+$c->up();
+echo $c->value() . "\n";
+@check
+/class\s+Counter/.test($src) :: Make the class `Counter`
+/private\s+(int\s+)?\$count/.test($src) :: Keep `$count` private
+$src.includes("$this->count") :: Use `$this->count` inside the class
+$out === "3" && /new\s+Counter/.test($src) :: Go up three times and show 3
+=== lesson | php-interface | Promises | An interface lists what a class must be able to do.
+@like
+Every lamp fits the same socket. The socket doesn't care who made the lamp, only that it has the right plug.
+@teach
+An **interface** is a list of methods without code. A class that `implements` it promises to have them all.
+
+A function can then ask for the interface. It works with every class that keeps the promise, also with classes you write next year.
+
+`abstract` classes and `extends` also exist, for sharing code. But start with interfaces: they keep things loose.
+@code
+<?php
+interface Sender {
+    public function send(string $to, string $text): string;
+}
+class Mail implements Sender {
+    public function send(string $to, string $text): string {
+        return "Mail to $to: $text";
+    }
+}
+class Sms implements Sender {
+    public function send(string $to, string $text): string {
+        return "SMS to $to: " . substr($text, 0, 10);
+    }
+}
+function greet(Sender $sender): void {
+    echo $sender->send("Ana", "Welcome to our shop") . "\n";
+}
+greet(new Mail());
+greet(new Sms());
+@parts
+interface Sender { :: The promise: a Sender can send.
+public function send(string $to, string $text): string; :: Only the first line of the method. There is no code here.
+class Mail implements Sender { :: Mail keeps the promise, in its own way.
+class Sms implements Sender { :: So does Sms.
+function greet(Sender $sender): void { :: Takes anything that can send.
+@play
+Take the method out of `Sms` and read what PHP says.
+@quiz
+What is inside an interface?
+* Only the first lines of methods, without code
+- Finished methods
+- Data
+? It says what, never how.
+@do
+Make an interface `Shape` with a method `area(): float`. Make the classes `Square` (with a side) and `Rect` (with a width and a height) that keep the promise. Show the areas of a square of 3 and a rectangle of 2 by 5, using the loop that is given.
+@start
+<?php
+
+foreach ([new Square(3), new Rect(2, 5)] as $shape) {
+    echo $shape->area() . "\n";
+}
+@hint
+`class Square implements Shape { public function __construct(private float $side) {} ... }`
+@hint
+The area of a square is `$this->side ** 2`.
+@answer
+<?php
+interface Shape {
+    public function area(): float;
+}
+class Square implements Shape {
+    public function __construct(private float $side) {}
+    public function area(): float {
+        return $this->side ** 2;
+    }
+}
+class Rect implements Shape {
+    public function __construct(private float $width, private float $height) {}
+    public function area(): float {
+        return $this->width * $this->height;
+    }
+}
+
+foreach ([new Square(3), new Rect(2, 5)] as $shape) {
+    echo $shape->area() . "\n";
+}
+@check
+/interface\s+Shape/.test($src) :: Make the interface `Shape`
+($src.match(/implements\s+Shape/g) || []).length === 2 :: Both classes implement it
+$lines[0] === "9" :: The square is 9
+$lines[1] === "10" :: The rectangle is 10
+=== lesson | php-errors | Exceptions | Throw a problem up, and catch it where you can solve it.
+@like
+A cook who finds bad milk doesn't serve it. The cook calls the boss. The boss decides what to tell the guest.
+@teach
+`throw new Exception("...")` stops the work at once. The problem goes up, until a `catch` takes it.
+
+Catch only what you can solve. Different kinds have different names: `InvalidArgumentException` for wrong input, `DivisionByZeroError` for a division by zero.
+
+`finally` always runs, whether it went well or not. Good for cleaning up.
+@code
+<?php
+function half(int $n): int {
+    if ($n % 2 !== 0) throw new InvalidArgumentException("$n is not even");
+    return intdiv($n, 2);
+}
+
+foreach ([8, 5] as $n) {
+    try {
+        echo half($n) . "\n";
+    } catch (InvalidArgumentException $e) {
+        echo "Problem: " . $e->getMessage() . "\n";
+    } finally {
+        echo "Checked $n\n";
+    }
+}
+@parts
+throw new InvalidArgumentException("$n is not even"); :: Stops here and sends the problem up.
+try { :: Do this, but watch out.
+catch (InvalidArgumentException $e) { :: Only this kind of problem is handled here.
+$e->getMessage() :: The text you gave when you threw it.
+finally { :: Runs in every case.
+@play
+Take the `try` away and see what happens to the program.
+@quiz
+What happens to an exception that nobody catches?
+* The program stops
+- PHP ignores it
+- PHP tries again
+? It goes all the way up, and then the script ends with an error.
+@do
+Write a function `divide(int $a, int $b): float` that throws an `InvalidArgumentException` with the text `No zero please` when `$b` is 0. Call it for 10 / 4 and for 1 / 0, and show the answer or the message.
+@start
+<?php
+
+@hint
+The check comes first: `if ($b === 0) throw new ...;`
+@hint
+Put each call in a `try`, or use a loop: `foreach ([[10, 4], [1, 0]] as [$a, $b])`.
+@answer
+<?php
+function divide(int $a, int $b): float {
+    if ($b === 0) throw new InvalidArgumentException("No zero please");
+    return $a / $b;
+}
+foreach ([[10, 4], [1, 0]] as [$a, $b]) {
+    try {
+        echo divide($a, $b) . "\n";
+    } catch (InvalidArgumentException $e) {
+        echo $e->getMessage() . "\n";
+    }
+}
+@check
+$src.includes("throw new InvalidArgumentException") :: Throw an `InvalidArgumentException`
+$src.includes("catch") :: Catch it
+$lines[0] === "2.5" :: 10 / 4 is 2.5
+$lines[1] === "No zero please" :: 1 / 0 shows your message
+=== lesson | php-modern | Short and modern | Arrow functions, match and enums.
+@like
+"Two sugars, please" is better than "I would like you to put sugar in my cup, and then again". Modern PHP lets you say it short.
+@teach
+`fn($x) => $x * 2` is a tiny function in one line. `array_map` uses it on every item, and `array_filter` keeps the items where it says true.
+
+`match` compares a value with a list of answers and gives one back. It uses `===`, and it throws an error if nothing fits.
+
+An `enum` is a fixed list of choices. A spelling mistake becomes an error, and not a bug you find weeks later.
+@code
+<?php
+enum Status: string {
+    case Open = "open";
+    case Done = "done";
+}
+function label(Status $s): string {
+    return match ($s) {
+        Status::Open => "Still to do",
+        Status::Done => "Finished",
+    };
+}
+$prices = [5, 12, 30];
+$cheap = array_filter($prices, fn($p) => $p < 20);
+$double = array_map(fn($p) => $p * 2, $cheap);
+
+echo implode(", ", $double) . "\n";
+echo label(Status::from("done")) . "\n";
+@parts
+enum Status: string { :: A type with only these choices.
+case Open = "open"; :: One choice, and how it is saved as text.
+match ($s) { :: Gives back the answer that belongs to $s.
+fn($p) => $p < 20 :: Takes a price and says true or false.
+array_filter($prices, :: Keeps only the items where the answer is true.
+array_map(fn($p) => $p * 2, $cheap) :: Makes a new list with every item changed.
+Status::from("done") :: Turns text into the right choice.
+@play
+Ask for `Status::from("maybe")`.
+@quiz
+What does array_map give you?
+* A new list with every item changed
+- The same list, but shorter
+- One number
+? The old list stays as it was. array_filter is the one that makes lists shorter.
+@do
+From `$words`, keep only the words with more than 3 letters, make them big with `strtoupper`, and show them joined with a space. Use `array_filter` and `array_map`.
+@start
+<?php
+$words = ["we", "build", "the", "web", "with", "code"];
+
+@hint
+`strlen($w) > 3` says whether a word is long enough.
+@hint
+You can hand `strtoupper` over by its name: `array_map("strtoupper", $long)`.
+@answer
+<?php
+$words = ["we", "build", "the", "web", "with", "code"];
+$long = array_filter($words, fn($w) => strlen($w) > 3);
+echo implode(" ", array_map("strtoupper", $long)) . "\n";
+@check
+$src.includes("array_filter") :: Use `array_filter`
+$src.includes("array_map") :: Use `array_map`
+$out === "BUILD WITH CODE" :: Show `BUILD WITH CODE`
+=== project | php-p2 | Final project: a tiny blog | Classes, safe pages and JSON together.
+@do
+Build the heart of a blog.
+
+Make a class `Post` with `title`, `text` and `draft` (true or false). Its method `html()` gives `<article><h2>TITLE</h2><p>TEXT</p></article>`, with safe text.
+
+Make a class `Blog` with a method `load(string $json)` that adds posts from JSON, and a method `page()` that gives the HTML of all posts that aren't drafts, one on each line. If there are none, it gives `<p>No posts yet</p>`.
+
+When the JSON is broken, `load` throws an `InvalidArgumentException` with the text `Broken JSON`. The last lines try it all.
+@start
+<?php
+
+$json = '[{"title":"Hello <World>","text":"My first post","draft":false},{"title":"Secret","text":"Not yet","draft":true},{"title":"Tea & cake","text":"Yes please","draft":false}]';
+
+$blog = new Blog();
+echo $blog->page() . "\n";
+$blog->load($json);
+echo $blog->page() . "\n";
+try {
+    $blog->load("{oops");
+} catch (InvalidArgumentException $e) {
+    echo $e->getMessage() . "\n";
+}
+@hint
+The constructor of `Post` can make all fields: `public function __construct(public string $title, public string $text, public bool $draft) {}`
+@hint
+`json_decode` gives `null` for broken text: `if (!is_array($data)) throw new InvalidArgumentException("Broken JSON");`
+@hint
+In `page`: filter the drafts out, then `implode("\n", array_map(fn($p) => $p->html(), $live))`.
+@answer
+<?php
+class Post {
+    public function __construct(
+        public readonly string $title,
+        public readonly string $text,
+        public readonly bool $draft,
+    ) {}
+    public function html(): string {
+        return "<article><h2>" . htmlspecialchars($this->title) . "</h2><p>" . htmlspecialchars($this->text) . "</p></article>";
+    }
+}
+class Blog {
+    private array $posts = [];
+    public function load(string $json): void {
+        $data = json_decode($json, true);
+        if (!is_array($data)) throw new InvalidArgumentException("Broken JSON");
+        foreach ($data as $p) $this->posts[] = new Post($p["title"], $p["text"], $p["draft"]);
+    }
+    public function page(): string {
+        $live = array_filter($this->posts, fn($p) => !$p->draft);
+        if (!$live) return "<p>No posts yet</p>";
+        return implode("\n", array_map(fn($p) => $p->html(), $live));
+    }
+}
+
+$json = '[{"title":"Hello <World>","text":"My first post","draft":false},{"title":"Secret","text":"Not yet","draft":true},{"title":"Tea & cake","text":"Yes please","draft":false}]';
+
+$blog = new Blog();
+echo $blog->page() . "\n";
+$blog->load($json);
+echo $blog->page() . "\n";
+try {
+    $blog->load("{oops");
+} catch (InvalidArgumentException $e) {
+    echo $e->getMessage() . "\n";
+}
+@check
+$lines[0] === "<p>No posts yet</p>" :: An empty blog says `No posts yet`
+$lines[1] === "<article><h2>Hello &lt;World&gt;</h2><p>My first post</p></article>" :: The first post is there, and safe
+$lines[2] === "<article><h2>Tea &amp; cake</h2><p>Yes please</p></article>" :: The other post comes on the next line
+!$out.includes("Secret") :: The draft stays hidden
+$lines.at(-1) === "Broken JSON" :: Broken JSON gives your message

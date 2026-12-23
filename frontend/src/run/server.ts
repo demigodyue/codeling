@@ -1,0 +1,75 @@
+import { pathInfo, type Lang } from "../content/langs";
+import { explain } from "./explain";
+import type { Job, Line, Result } from "./types";
+
+type Ran = { out: string; err: string; code: number | null; stopped?: "time" | "output" };
+type Answer = { built: boolean; message: string; runs: Ran[] };
+
+/** Takes comments out, so a check can't be passed by writing the answer in a comment. */
+export function stripComments(src: string, lang: Lang) {
+  const line = lang === "sql" ? "--.*" : lang === "php" ? "(?:\\/\\/|#(?!\\[)).*" : "\\/\\/.*";
+  const text = lang === "sql" ? "'(?:[^']|'')*'" : "\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\\\n])'|`(?:\\\\.|[^`\\\\])*`";
+  return src.replace(new RegExp(`(${text})|${line}|\\/\\*[\\s\\S]*?\\*\\/`, "g"), (_, keep) => keep ?? "");
+}
+const tidy = (s: string) => s.replace(/\r/g, "").replace(/[ \t]+$/gm, "").trimEnd();
+
+/** Our own lesson checks: small true-or-false questions about what the program printed and how it is written. */
+export function ask(test: string, about: Record<string, unknown>) {
+  try {
+    return !!new Function(...Object.keys(about), `return (${test});`)(...Object.values(about));
+  } catch {
+    return false;
+  }
+}
+
+export class Offline extends Error {}
+async function send(body: object): Promise<Answer> {
+  let res: Response;
+  try {
+    res = await fetch("/api/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  } catch {
+    throw new Offline("No answer from /api/run");
+  }
+  const data = res.headers.get("content-type")?.includes("json") ? await res.json() : undefined;
+  if (res.status === 429 || res.status === 400) throw new Error(data?.error ?? "The server said no");
+  if (!res.ok || !data) throw new Offline(data?.error ?? `The server answered ${res.status}`);
+  return data;
+}
+
+export async function runOnServer(job: Job): Promise<Result> {
+  const checks = job.checks ?? [];
+  const none = checks.map(() => false);
+  const main = job.stdin ?? "";
+  const inputs = [...new Set([main, ...checks.map((c) => c.input ?? main)])];
+  let a: Answer;
+  try {
+    a = await send({ lang: job.lang, code: job.code, inputs });
+  } catch (e) {
+    const raw = (e as Error).message;
+    const name = pathInfo(job.lang).name;
+    if (!(e instanceof Offline)) return { lines: [], passed: none, problem: { raw, plain: raw } };
+    return { lines: [], passed: none, offline: true, problem: { raw, plain: `${name} code runs on the Codeling server, and the server isn't answering. Nothing is wrong with your code. Start Codeling with Docker, then open http://localhost:8080.` } };
+  }
+  if (!a.built) return { lines: [], passed: none, problem: explain(job.lang, a.message) };
+
+  const first = a.runs[0];
+  const lines: Line[] = tidy(first.out) ? tidy(first.out).split("\n").map((text) => ({ kind: "out", text })) : [];
+  let problem: Result["problem"];
+  const native = job.lang === "c" || job.lang === "cpp";
+  if (first.stopped) problem = explain(job.lang, first.stopped === "time" ? "The code ran for too long" : "The code printed too much");
+  else if (first.code === null || (first.code !== 0 && first.err.trim() && !native)) problem = explain(job.lang, first.err.trim() || "The program crashed (it used memory that isn't its own)");
+  else {
+    if (first.err.trim()) lines.push(...tidy(first.err).split("\n").map((text): Line => ({ kind: "error", text })));
+    const warning = native && a.message.match(/^main\.\w+:(\d+):\d+: warning: (.+?)(?: \[-W.*)?$/m);
+    if (warning) lines.push({ kind: "note", text: `The compiler has a warning about line ${warning[1]}: ${warning[2]}` });
+  }
+  const src = stripComments(job.code, job.lang);
+  const flat = src.replace(/\s+/g, "");
+  const passed = checks.map((c) => {
+    const r = a.runs[inputs.indexOf(c.input ?? main)];
+    if (!r || r.stopped || r.code === null) return false;
+    const out = tidy(r.out);
+    return ask(c.test, { $out: out, $lines: out.split("\n").map((l) => l.trim()), $src: src, $flat: flat, $code: r.code, $err: r.err });
+  });
+  return { lines, problem, passed };
+}

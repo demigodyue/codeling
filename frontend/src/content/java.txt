@@ -1,0 +1,1461 @@
+=== world | First steps | Your first class and the basic types
+=== lesson | jv-hello | Say hello | Every Java program lives inside a class.
+@like
+A play needs a theatre, a stage and a first line. Java wants to see all three before it starts, also for a very short play.
+@teach
+Java looks long at first, because it likes to be exact. Don't worry: the frame is always the same.
+
+All code sits in a **class**. Ours is called `Main`. The program starts in the method `main`.
+
+`System.out.println` shows a line of text. Text goes in **double** quotes, and every command ends with `;`.
+@code
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello, world!");
+        System.out.println("I am Java.");
+    }
+}
+@parts
+public class Main { :: The theatre. Everything goes between its curly brackets.
+public static void main(String[] args) { :: The stage. Java always starts here. For now, just copy this line.
+System.out.println( :: Shows a line of text on the screen.
+"Hello, world!" :: The text, in double quotes.
+; :: Ends the command.
+@play
+Change the text. Then remove one `;` and press Run to see Java's reaction.
+@quiz
+Where does a Java program start?
+* In the method main
+- At the top of the file
+- In println
+? Java looks for `main` and runs what is inside, from top to bottom.
+@do
+Show two lines: `I can write Java` and then your name.
+@start
+public class Main {
+    public static void main(String[] args) {
+
+    }
+}
+@hint
+Write inside the innermost curly brackets.
+@hint
+`System.out.println("I can write Java");`
+@answer
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("I can write Java");
+        System.out.println("Sam");
+    }
+}
+@check
+$lines[0] === "I can write Java" :: The first line is `I can write Java`
+$lines.length >= 2 && $lines[1].length > 0 :: Your name is on the second line
+=== lesson | jv-variables | Variables and types | In Java you say what kind of thing goes in the box.
+@like
+A kitchen has a jar for sugar and a jar for salt. Each jar has a label, and you never mix them.
+@teach
+You write the **type** first, then the name: `int age = 30;`.
+
+The ones you need most: `int` for whole numbers, `double` for numbers with a dot, `boolean` for true or false, and `String` for text. Note the big S.
+
+A box keeps its type for ever. `final` in front means that the value can't change either.
+@code
+public class Main {
+    public static void main(String[] args) {
+        String name = "Ana";
+        int age = 30;
+        double height = 1.68;
+        final boolean member = true;
+        age = age + 1;
+        System.out.println(name + " is " + age);
+        System.out.println(height + " " + member);
+    }
+}
+@parts
+String name = "Ana"; :: A box for text.
+int age = 30; :: A box for whole numbers.
+double height = 1.68; :: A box for numbers with a dot.
+final boolean member = true; :: True or false, and because of final it stays like this.
+age = age + 1; :: Changes the value. You don't write the type again.
+name + " is " + age :: With text, + glues things together.
+@play
+Try `int age = 30.5;` and then `member = false;`
+@quiz
+Which type do you use for a price like 9.95?
+* double
+- int
+- String
+? An int can't have a part after the dot.
+@do
+Make a `String` called `city`, an `int` called `people` and a `double` called `area`. Show them all on one line with `+`.
+@start
+public class Main {
+    public static void main(String[] args) {
+
+    }
+}
+@hint
+`String city = "Oslo";`
+@hint
+`System.out.println(city + " " + people + " " + area);`
+@answer
+public class Main {
+    public static void main(String[] args) {
+        String city = "Oslo";
+        int people = 700000;
+        double area = 454.1;
+        System.out.println(city + " " + people + " " + area);
+    }
+}
+@check
+/String city\s*=/.test($src) :: Make the `String` called `city`
+/int people\s*=/.test($src) :: Make the `int` called `people`
+/double area\s*=/.test($src) :: Make the `double` called `area`
+$lines.length === 1 && /\S+ .*\d+ .*\d/.test($out) :: Show all three on one line
+=== lesson | jv-numbers | Numbers | Whole numbers divide in their own way.
+@like
+Share 7 apples between 2 people. With whole apples, each gets 3 and one is left. With a knife, each gets 3.5.
+@teach
+Dividing two `int` values gives an `int`: `7 / 2` is **3**. Java throws the rest away. This surprises everyone once.
+
+Make one of them a `double` to get the real answer: `7 / 2.0` or `(double) a / b`.
+
+`%` gives what is left over. `Math` has more tools: `Math.round`, `Math.max`, `Math.sqrt`, `Math.pow`.
+@code
+public class Main {
+    public static void main(String[] args) {
+        int apples = 7;
+        int friends = 2;
+        System.out.println(apples / friends);
+        System.out.println(apples % friends);
+        System.out.println((double) apples / friends);
+        System.out.println(Math.max(apples, friends));
+        System.out.printf("%.2f%n", 10 / 3.0);
+    }
+}
+@parts
+apples / friends :: Two whole numbers, so a whole answer: 3.
+apples % friends :: What is left over: 1.
+(double) apples :: Turns 7 into 7.0 first, so the answer is 3.5.
+Math.max(apples, friends) :: The bigger one of the two.
+"%.2f%n" :: A pattern: a number with two places after the dot, and then a new line.
+@play
+Change the `.2` to `.5`.
+@quiz
+What is 9 / 2 in Java?
+* 4
+- 4.5
+- 5
+? Both are whole numbers, so the part after the dot is dropped, not rounded.
+@do
+Three friends share a bill of 100. Show what each one pays, with exactly two numbers after the dot: `33.33`.
+@start
+public class Main {
+    public static void main(String[] args) {
+        int bill = 100;
+        int friends = 3;
+
+    }
+}
+@hint
+`bill / friends` gives 33. Turn one of them into a `double`.
+@hint
+`System.out.printf("%.2f%n", (double) bill / friends);`
+@answer
+public class Main {
+    public static void main(String[] args) {
+        int bill = 100;
+        int friends = 3;
+        System.out.printf("%.2f%n", (double) bill / friends);
+    }
+}
+@check
+$out === "33.33" :: Show `33.33`
+$flat.includes("intbill=100;") && $flat.includes("intfriends=3;") :: Keep the first two lines
+!$src.includes("33.33") :: Work it out, don't write the answer down
+=== lesson | jv-if | Decisions | if and else choose what happens.
+@like
+A traffic light: if it is green, go. Otherwise, wait.
+@teach
+The question goes in round brackets. `&&` means "and", `||` means "or", `!` means "not".
+
+Compare numbers with `==`. But compare **text** with `.equals`: `name.equals("Ana")`. With `==`, Java asks "is this the very same object?", and that is often false even when the words are the same.
+
+`switch` is handy when you compare one value with many.
+@code
+public class Main {
+    public static void main(String[] args) {
+        int age = 16;
+        String day = "SAT";
+
+        if (age >= 18) {
+            System.out.println("Adult");
+        } else if (age >= 13) {
+            System.out.println("Teenager");
+        } else {
+            System.out.println("Child");
+        }
+
+        String plan = switch (day) {
+            case "SAT", "SUN" -> "Sleep in";
+            default -> "Work";
+        };
+        System.out.println(plan);
+        System.out.println(day.equals("SAT"));
+    }
+}
+@parts
+if (age >= 18) { :: Is the age 18 or more?
+else if (age >= 13) { :: Asked only when the first answer was no.
+switch (day) { :: Looks up the value of day in the list below.
+case "SAT", "SUN" -> "Sleep in"; :: For both of these, the answer is "Sleep in".
+default -> "Work"; :: For everything else.
+day.equals("SAT") :: The right way to compare text.
+@play
+Change the day to `"MON"` and the age to 12.
+@quiz
+How do you check that two texts are the same?
+* a.equals(b)
+- a = b
+- a == b
+? == asks if it is the same object. equals looks at the letters.
+@do
+Set `temp` to 5. Show `Hot` above 25, `Nice` from 15 to 25, and `Cold` below 15.
+@start
+public class Main {
+    public static void main(String[] args) {
+        int temp = 5;
+
+    }
+}
+@hint
+Start with `if (temp > 25)`.
+@hint
+Then `else if (temp >= 15)`, and `else` for the rest.
+@answer
+public class Main {
+    public static void main(String[] args) {
+        int temp = 5;
+        if (temp > 25) {
+            System.out.println("Hot");
+        } else if (temp >= 15) {
+            System.out.println("Nice");
+        } else {
+            System.out.println("Cold");
+        }
+    }
+}
+@check
+$out === "Cold" :: 5 degrees is `Cold`
+$src.includes('"Hot"') && $src.includes('"Nice"') :: Write the other two answers as well
+/25/.test($src) && /1[45]/.test($src) :: Check for 25 and for 15
+=== mix | jv-m1 | The ticket desk | Read an answer, then decide.
+@do
+Read an age from the input. Under 4 is free (0), from 4 to 17 costs 8, and 18 or older costs 14. Show `Price: ` and the price. For someone of 65 or older, take half off: `Price: 7`.
+@stdin
+30
+@start
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int age = in.nextInt();
+
+    }
+}
+@hint
+A `Scanner` reads what was typed. `nextInt()` gives the next whole number. Both are done for you.
+@hint
+Make `int price;` first, and give it a value in every part of the `if`.
+@answer
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int age = in.nextInt();
+        int price = 14;
+        if (age < 4) price = 0;
+        else if (age < 18) price = 8;
+        else if (age >= 65) price = 14 / 2;
+        System.out.println("Price: " + price);
+    }
+}
+@check
+$out === "Price: 14" :: Someone of 30 pays 14
+$out === "Price: 0" :: Someone of 3 pays 0 :: 3
+$out === "Price: 8" :: Someone of 17 pays 8 :: 17
+$out === "Price: 7" :: Someone of 65 pays 7 :: 65
+=== world | Loops, lists and methods | Do more with less code
+=== lesson | jv-loops | Loops | Do something again and again.
+@like
+Climbing stairs is one step, again and again, until there are no more steps.
+@teach
+`for (int i = 1; i <= 3; i++)` has three parts: where to start, how long to go on, and what to do after each round.
+
+`while` only has the question. It goes on as long as the answer is yes.
+
+`i++` adds 1 to `i`. `break` leaves the loop, and `continue` skips to the next round.
+@code
+public class Main {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 3; i++) {
+            System.out.println("Step " + i);
+        }
+        int money = 10;
+        while (money >= 4) {
+            money -= 4;
+            System.out.println("Bought one, left: " + money);
+        }
+    }
+}
+@parts
+int i = 1; :: Start counting at 1.
+i <= 3; :: Go on as long as this is true.
+i++ :: After every round, add 1.
+while (money >= 4) { :: Is there enough money? Then go round once more.
+money -= 4; :: Without this line, the loop would never end.
+@play
+Count down from 5 to 1 with `i--`.
+@quiz
+How many rounds does for (int i = 0; i < 5; i++) make?
+* 5
+- 4
+- 6
+? i is 0, 1, 2, 3 and 4. That is five rounds.
+@do
+Add up all numbers from 1 to 100 with a loop, and show the sum.
+@start
+public class Main {
+    public static void main(String[] args) {
+        int sum = 0;
+
+    }
+}
+@hint
+The loop is `for (int i = 1; i <= 100; i++)`.
+@hint
+Inside: `sum += i;`. Show the sum **after** the loop.
+@answer
+public class Main {
+    public static void main(String[] args) {
+        int sum = 0;
+        for (int i = 1; i <= 100; i++) {
+            sum += i;
+        }
+        System.out.println(sum);
+    }
+}
+@check
+/for\s*\(|while\s*\(/.test($src) :: Use a loop
+$out === "5050" :: Show 5050, only once
+!$src.includes("5050") :: Let the loop find the answer
+=== lesson | jv-lists | Arrays and lists | An array has a fixed size. A list can grow.
+@like
+An egg box has 6 places, always. A shopping bag takes as many things as you like.
+@teach
+An **array** is the egg box: `int[] a = {3, 5};`. It has a `length` that never changes. The first item is `a[0]`.
+
+An `ArrayList` is the bag. `add` puts something in, `get(0)` takes a look, `size()` counts and `remove` takes out. You need the `import` line at the top.
+
+`for (int n : a)` visits every item. Read the `:` as "in".
+@code
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        int[] scores = {7, 9, 4};
+        int best = scores[0];
+        for (int s : scores) {
+            if (s > best) best = s;
+        }
+        System.out.println("Best of " + scores.length + ": " + best);
+
+        List<String> names = new ArrayList<>();
+        names.add("Ana");
+        names.add("Ben");
+        names.remove("Ana");
+        System.out.println(names + " " + names.size());
+    }
+}
+@parts
+import java.util.ArrayList; :: Brings the ArrayList tool into this file.
+int[] scores = {7, 9, 4}; :: An array of whole numbers, with three places.
+for (int s : scores) { :: For every score in scores.
+scores.length :: How many places it has. For an array there are no brackets after it.
+List<String> names = new ArrayList<>(); :: A list for text. Between < and > you say what goes in.
+names.size() :: How many are in it now.
+@play
+Ask for `scores[3]` and read the note.
+@quiz
+What is the index of the last item in an array of 5?
+* 4
+- 5
+- 0
+? Counting starts at 0: 0, 1, 2, 3, 4.
+@do
+Go through `words` and put every word with more than 4 letters in a list `longWords`. Show the list, and then how many there are.
+@start
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        String[] words = {"sun", "planet", "moon", "comet", "star", "galaxy"};
+
+    }
+}
+@hint
+`List<String> longWords = new ArrayList<>();`
+@hint
+The number of letters is `w.length()`. For text there **are** brackets.
+@answer
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        String[] words = {"sun", "planet", "moon", "comet", "star", "galaxy"};
+        List<String> longWords = new ArrayList<>();
+        for (String w : words) {
+            if (w.length() > 4) longWords.add(w);
+        }
+        System.out.println(longWords);
+        System.out.println(longWords.size());
+    }
+}
+@check
+$src.includes("ArrayList<") :: Make an `ArrayList`
+$src.includes(".length()") :: Look at the length of each word
+$lines[0] === "[planet, comet, galaxy]" :: Show `[planet, comet, galaxy]`
+$lines[1] === "3" && $src.includes(".size()") :: Then show how many there are
+=== lesson | jv-methods | Methods | A method is your own command.
+@like
+Instead of explaining every time how to tie a shoe, you say "tie your shoe".
+@teach
+A **method** has a type, a name, and what goes in: `static int add(int a, int b)`.
+
+The type in front says what comes back. `void` means that nothing comes back. `return` hands over the answer.
+
+`static` means that you can use it without making an object first. We come to objects soon. Methods stand next to `main`, not inside it.
+@code
+public class Main {
+    static int area(int width, int height) {
+        return width * height;
+    }
+
+    static void line(String text) {
+        System.out.println("* " + text);
+    }
+
+    public static void main(String[] args) {
+        line("Small: " + area(2, 3));
+        line("Big: " + area(20, 30));
+    }
+}
+@parts
+static int area(int width, int height) { :: Takes two whole numbers and gives a whole number back.
+return width * height; :: Hands over the answer.
+static void line(String text) { :: void: does something, but gives nothing back.
+area(2, 3) :: Calls the method. This piece becomes 6.
+@play
+Write a third method `static int border(int width, int height)` that gives back the distance around the box.
+@quiz
+What does void mean?
+* The method gives nothing back
+- The method is empty
+- The method takes nothing
+? The word in front of the name is about what comes out.
+@do
+Write a method `isEven` that takes an `int` and gives back a `boolean`: `true` when the number is even. The lines in `main` are done.
+@start
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println(isEven(4));
+        System.out.println(isEven(7));
+    }
+}
+@hint
+A number is even when `n % 2 == 0`.
+@hint
+That question is already a boolean, so you can give it back at once: `return n % 2 == 0;`
+@answer
+public class Main {
+    static boolean isEven(int n) {
+        return n % 2 == 0;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(isEven(4));
+        System.out.println(isEven(7));
+    }
+}
+@check
+/static boolean isEven\s*\(\s*(final )?int/.test($src) :: Write `static boolean isEven(int ...)`
+$lines[0] === "true" :: 4 is even
+$lines[1] === "false" :: 7 isn't
+=== lesson | jv-text | Work with text | A String has many tools built in.
+@like
+A piece of ribbon can be cut, measured and tied to another one.
+@teach
+Text never changes in Java. Each tool gives you a **new** text, so put the result in a variable.
+
+`trim()` takes off spaces around it, `toLowerCase()` makes small letters, `substring(0, 3)` cuts out the first three, `contains("a")` looks inside, and `split(" ")` cuts it into an array.
+
+Building a long text piece by piece? Use a `StringBuilder`. It is much faster than gluing with `+` in a loop.
+@code
+public class Main {
+    public static void main(String[] args) {
+        String raw = "  Hello Java World ";
+        String text = raw.trim();
+        System.out.println(text.length());
+        System.out.println(text.substring(0, 5).toUpperCase());
+        System.out.println(text.contains("Java"));
+
+        StringBuilder out = new StringBuilder();
+        for (String word : text.split(" ")) {
+            out.append(word.charAt(0)).append('.');
+        }
+        System.out.println(out);
+    }
+}
+@parts
+raw.trim() :: A new text without the spaces at both ends.
+text.substring(0, 5) :: From place 0 up to, but not including, place 5.
+text.contains("Java") :: Is this inside? true or false.
+new StringBuilder() :: An empty text that you can add to.
+text.split(" ") :: Cuts at every space.
+word.charAt(0) :: One letter: the first.
+@play
+Add `.reverse()` to the StringBuilder: `System.out.println(out.reverse());`
+@quiz
+After s.toUpperCase(); on its own line, what is in s?
+* The old text, nothing changed
+- The text in big letters
+- Nothing
+? The new text was made, but you didn't keep it. Write s = s.toUpperCase();
+@do
+Read one line of text. Show `yes` if it reads the same from back to front, and `no` if it doesn't. Big or small letters must not matter: `Level` is a `yes`.
+@stdin
+Level
+@start
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        String word = new Scanner(System.in).nextLine();
+
+    }
+}
+@hint
+First make everything small with `toLowerCase()`.
+@hint
+`new StringBuilder(w).reverse().toString()` turns a text around. Compare with `.equals`.
+@answer
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        String word = new Scanner(System.in).nextLine();
+        String w = word.toLowerCase();
+        String back = new StringBuilder(w).reverse().toString();
+        System.out.println(w.equals(back) ? "yes" : "no");
+    }
+}
+@check
+$out === "yes" :: `Level` is a `yes`
+$out === "no" :: `Java` is a `no` :: Java
+$out === "yes" :: `Racecar` is a `yes` :: Racecar
+=== project | jv-p1 | Project: the grade book | Lists, methods and text in one program.
+@do
+The input has one pupil on each line: a name and then their grades, like `Ana 8 9 7`.
+
+Write a method `average` that takes the parts of one line and gives back the average of the grades as a `double`. For each pupil show `Ana: 8.0`, with one number after the dot. At the end show `Best: ` and the name with the highest average.
+@stdin
+Ana 8 9 7
+Ben 6 7
+Cy 10 9
+@start
+import java.util.Scanner;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        while (in.hasNextLine()) {
+            String[] parts = in.nextLine().split(" ");
+
+        }
+    }
+}
+@hint
+`parts[0]` is the name. The grades start at `parts[1]`, so your loop starts at 1.
+@hint
+Text to number: `Integer.parseInt(parts[i])`. Divide by `(parts.length - 1)`.
+@hint
+Remember the best one outside the loop: `String best = ""; double top = -1;`
+@answer
+import java.util.Scanner;
+
+public class Main {
+    static double average(String[] parts) {
+        double sum = 0;
+        for (int i = 1; i < parts.length; i++) {
+            sum += Integer.parseInt(parts[i]);
+        }
+        return sum / (parts.length - 1);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        String best = "";
+        double top = -1;
+        while (in.hasNextLine()) {
+            String[] parts = in.nextLine().split(" ");
+            double a = average(parts);
+            System.out.printf("%s: %.1f%n", parts[0], a);
+            if (a > top) {
+                top = a;
+                best = parts[0];
+            }
+        }
+        System.out.println("Best: " + best);
+    }
+}
+@check
+/static double average\s*\(/.test($src) :: Write the method `average`
+$lines[0] === "Ana: 8.0" && $lines[1] === "Ben: 6.5" && $lines[2] === "Cy: 9.5" :: Show every average with one number after the dot
+$lines[3] === "Best: Cy" :: The best is Cy
+$lines[0] === "Zoe: 3.0" && $lines[2] === "Best: Zoe" :: It works for other pupils too :: Zoe 3\nYan 1 2 3
+=== world | Objects | Build your own kinds of things
+=== lesson | jv-classes | Classes and objects | A class is a plan. An object is the thing you build from it.
+@like
+A cookie cutter is the class. The cookies are the objects. They have the same shape, but each has its own icing.
+@teach
+A class has **fields** (what it knows) and **methods** (what it can do).
+
+The **constructor** has the same name as the class. It runs when you write `new`, and fills in the fields. `this.name` is the field, and `name` is what was handed in.
+
+Methods of objects don't have `static`. They work on one object: `rex.bark()`.
+@code
+class Dog {
+    String name;
+    int age;
+
+    Dog(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+
+    void bark() {
+        System.out.println(name + " says woof!");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Dog rex = new Dog("Rex", 4);
+        Dog bella = new Dog("Bella", 2);
+        rex.bark();
+        bella.age++;
+        System.out.println(bella.name + " is " + bella.age);
+    }
+}
+@parts
+class Dog { :: The plan for all dogs.
+String name; :: A field. Every dog has its own name.
+Dog(String name, int age) { :: The constructor. It runs when a new dog is made.
+this.name = name; :: Left is the field of this dog, right is what was handed in.
+new Dog("Rex", 4) :: Builds one dog.
+rex.bark(); :: Rex does something. Bella stays quiet.
+@play
+Make a third dog, and give the class a method `birthday()` that adds 1 to the age.
+@quiz
+What is new Dog("Rex", 4)?
+* A new object made from the class Dog
+- A new class
+- A copy of the class
+? One plan, as many dogs as you like.
+@do
+Make a class `Book` with a `title` and `pages`, a constructor, and a method `isLong()` that gives back `true` for more than 300 pages. The lines in `main` are done.
+@start
+
+public class Main {
+    public static void main(String[] args) {
+        Book a = new Book("Dune", 600);
+        Book b = new Book("Emma", 250);
+        System.out.println(a.title + " " + a.isLong());
+        System.out.println(b.title + " " + b.isLong());
+    }
+}
+@hint
+Copy the shape of `Dog`: two fields, a constructor, a method.
+@hint
+`boolean isLong() { return pages > 300; }`
+@answer
+class Book {
+    String title;
+    int pages;
+
+    Book(String title, int pages) {
+        this.title = title;
+        this.pages = pages;
+    }
+
+    boolean isLong() {
+        return pages > 300;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Book a = new Book("Dune", 600);
+        Book b = new Book("Emma", 250);
+        System.out.println(a.title + " " + a.isLong());
+        System.out.println(b.title + " " + b.isLong());
+    }
+}
+@check
+/class Book\b/.test($src) :: Make the class `Book`
+/boolean isLong\s*\(\s*\)/.test($src) :: Write the method `isLong`
+$lines[0] === "Dune true" :: Dune is long
+$lines[1] === "Emma false" :: Emma isn't
+=== lesson | jv-private | Protect the inside | private keeps others away from your fields.
+@like
+You put coins into a piggy bank through the slot. You don't cut it open to change what is inside.
+@teach
+If everyone can change a field, someone will set the money to -500. Make fields `private`, and give the class methods that check first.
+
+A method that only tells the value is called a **getter**, such as `getMoney()`.
+
+When something is wrong, `throw new IllegalArgumentException("...")` stops it with a clear message.
+@code
+class Account {
+    private int money;
+
+    void add(int amount) {
+        if (amount <= 0) throw new IllegalArgumentException("Add more than 0");
+        money += amount;
+    }
+
+    int getMoney() {
+        return money;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Account a = new Account();
+        a.add(50);
+        System.out.println(a.getMoney());
+        try {
+            a.add(-20);
+        } catch (IllegalArgumentException e) {
+            System.out.println("No: " + e.getMessage());
+        }
+    }
+}
+@parts
+private int money; :: Only code inside Account can touch this. Numbers start at 0.
+throw new IllegalArgumentException("Add more than 0"); :: Refuses, and says why.
+int getMoney() { :: Lets others look, but not change.
+try { :: Do this, but be ready for a problem.
+catch (IllegalArgumentException e) { :: Runs only when that problem comes.
+e.getMessage() :: The text from the throw.
+@play
+Write `a.money = 1000;` in `main`.
+@quiz
+Why make a field private?
+* So that every change goes through your checks
+- To make the program faster
+- To hide it from the user
+? It protects your data from mistakes in other code, often your own.
+@do
+Make a class `Tank` with a private `litres` that starts at 0 and can be at most 50. `fill(int n)` adds n, but never goes above 50. `getLitres()` tells how much is in it. The lines in `main` are done.
+@start
+
+public class Main {
+    public static void main(String[] args) {
+        Tank t = new Tank();
+        t.fill(30);
+        System.out.println(t.getLitres());
+        t.fill(30);
+        System.out.println(t.getLitres());
+    }
+}
+@hint
+`litres = Math.min(50, litres + n);` never goes above 50.
+@answer
+class Tank {
+    private int litres = 0;
+
+    void fill(int n) {
+        litres = Math.min(50, litres + n);
+    }
+
+    int getLitres() {
+        return litres;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Tank t = new Tank();
+        t.fill(30);
+        System.out.println(t.getLitres());
+        t.fill(30);
+        System.out.println(t.getLitres());
+    }
+}
+@check
+/private int litres/.test($src) :: Keep `litres` private
+$lines[0] === "30" :: After 30 litres, there are 30
+$lines[1] === "50" :: After 30 more, it is full at 50
+=== lesson | jv-interfaces | Interfaces and family | Different classes can answer the same question.
+@like
+"Make a sound!" The dog barks and the cat meows. You ask the same thing, and each does it in its own way.
+@teach
+An **interface** is a list of promises: methods without code. A class `implements` it and fills them in.
+
+A list of the interface type can hold all of them together. When you call the method, each object uses its own version.
+
+`extends` is different: a class takes over everything from another class and changes some of it. `@Override` says "I replace this one on purpose", and Java checks that it exists.
+@code
+import java.util.List;
+
+interface Animal {
+    String sound();
+}
+class Cat implements Animal {
+    public String sound() { return "Meow"; }
+}
+class Kitten extends Cat {
+    @Override
+    public String sound() { return "Tiny " + super.sound(); }
+}
+class Cow implements Animal {
+    public String sound() { return "Moo"; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        List<Animal> farm = List.of(new Cat(), new Kitten(), new Cow());
+        for (Animal a : farm) {
+            System.out.println(a.sound());
+        }
+    }
+}
+@parts
+interface Animal { :: The promise: every Animal can tell its sound.
+class Cat implements Animal { :: Cat keeps the promise.
+class Kitten extends Cat { :: A Kitten is a Cat, with a small change.
+@Override :: "I replace the method of Cat." Java checks the spelling for you.
+super.sound() :: Asks the parent, Cat, for its version.
+List<Animal> farm :: One list for all kinds of animals.
+@play
+Add a `Duck`. The loop doesn't need to change.
+@quiz
+What does implements mean?
+* The class promises to have all methods of the interface
+- The class is a copy of the interface
+- The class can't be changed
+? If one method is missing, Java won't run your program.
+@do
+Make an interface `Shape` with `double area();`. Make the classes `Square` (a side) and `Circle` (a radius). Use `Math.PI`. The loop in `main` is done.
+@start
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Shape> shapes = List.of(new Square(3), new Circle(1));
+        for (Shape s : shapes) {
+            System.out.printf("%.2f%n", s.area());
+        }
+    }
+}
+@hint
+Each class needs a field, a constructor and `public double area()`.
+@hint
+A circle: `return Math.PI * radius * radius;`
+@answer
+import java.util.List;
+
+interface Shape {
+    double area();
+}
+class Square implements Shape {
+    private final double side;
+    Square(double side) { this.side = side; }
+    public double area() { return side * side; }
+}
+class Circle implements Shape {
+    private final double radius;
+    Circle(double radius) { this.radius = radius; }
+    public double area() { return Math.PI * radius * radius; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        List<Shape> shapes = List.of(new Square(3), new Circle(1));
+        for (Shape s : shapes) {
+            System.out.printf("%.2f%n", s.area());
+        }
+    }
+}
+@check
+/interface Shape/.test($src) :: Make the interface `Shape`
+/(class|record) Square[^{]*implements Shape/.test($src) && /(class|record) Circle[^{]*implements Shape/.test($src) :: Both classes implement it
+$lines[0] === "9.00" :: The square is 9.00
+$lines[1] === "3.14" :: The circle is 3.14
+=== lesson | jv-records | Records | A class for plain data, in one line.
+@like
+A business card has a name and a phone number. It doesn't do anything. It only holds facts.
+@teach
+Many classes only hold data. A **record** writes the constructor, the getters, `equals` and `toString` for you.
+
+You read a field with brackets: `p.name()`. The values can't change after the record is made, and that makes it safe to share.
+
+Two records with the same values are equal. For normal classes that isn't so.
+@code
+import java.util.HashMap;
+import java.util.Map;
+
+record Point(int x, int y) {
+    Point move(int dx) {
+        return new Point(x + dx, y);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Point a = new Point(1, 2);
+        System.out.println(a);
+        System.out.println(a.move(5).x());
+        System.out.println(a.equals(new Point(1, 2)));
+
+        Map<Point, String> map = new HashMap<>();
+        map.put(a, "Treasure");
+        System.out.println(map.getOrDefault(new Point(1, 2), "Nothing"));
+    }
+}
+@parts
+record Point(int x, int y) { :: This one line gives you fields, a constructor and more.
+return new Point(x + dx, y); :: A record can't change, so you give back a new one.
+a.move(5).x() :: Moves, and then asks the new point for its x.
+Map<Point, String> map = new HashMap<>(); :: A Map finds a value by its key, like a phone book.
+map.put(a, "Treasure"); :: Puts a value under this key.
+map.getOrDefault( :: Looks it up, with a spare answer when it isn't there.
+@play
+Look for `new Point(9, 9)` in the map.
+@quiz
+How do you read the name of record Person(String name)?
+* p.name()
+- p.getName()
+- p[name]
+? A record makes a method with the same name as the field.
+@do
+Make a record `Song` with `title` (text) and `seconds` (whole number). Give it a method `time()` that gives back text like `3:05`. The lines in `main` are done.
+@start
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(new Song("Rain", 185).time());
+        System.out.println(new Song("Sun", 60).time());
+        System.out.println(new Song("Rain", 185));
+    }
+}
+@hint
+Minutes are `seconds / 60` and the rest is `seconds % 60`.
+@hint
+`String.format("%d:%02d", seconds / 60, seconds % 60)` puts a 0 in front when it is needed.
+@answer
+record Song(String title, int seconds) {
+    String time() {
+        return String.format("%d:%02d", seconds / 60, seconds % 60);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(new Song("Rain", 185).time());
+        System.out.println(new Song("Sun", 60).time());
+        System.out.println(new Song("Rain", 185));
+    }
+}
+@check
+/record Song\s*\(\s*String title\s*,\s*int seconds\s*\)/.test($src) :: Make the record `Song`
+$lines[0] === "3:05" :: 185 seconds is `3:05`
+$lines[1] === "1:00" :: 60 seconds is `1:00`
+$lines[2] === "Song[title=Rain, seconds=185]" :: The record shows itself
+=== mix | jv-m2 | The word counter | A Map and a loop.
+@do
+Read one line of text. Count how often each word is in it, without looking at big or small letters. Show the words in the order of the alphabet, like `cat 2`.
+
+A `TreeMap` is a Map that keeps its keys in order.
+@stdin
+The cat saw the other cat
+@start
+import java.util.Map;
+import java.util.Scanner;
+import java.util.TreeMap;
+
+public class Main {
+    public static void main(String[] args) {
+        String line = new Scanner(System.in).nextLine();
+        Map<String, Integer> counts = new TreeMap<>();
+
+    }
+}
+@hint
+Cut the line with `line.toLowerCase().split(" ")`.
+@hint
+`counts.merge(word, 1, Integer::sum);` adds 1, or starts at 1.
+@hint
+Go through it with `for (String w : counts.keySet())` and ask for `counts.get(w)`.
+@answer
+import java.util.Map;
+import java.util.Scanner;
+import java.util.TreeMap;
+
+public class Main {
+    public static void main(String[] args) {
+        String line = new Scanner(System.in).nextLine();
+        Map<String, Integer> counts = new TreeMap<>();
+        for (String word : line.toLowerCase().split(" ")) {
+            counts.merge(word, 1, Integer::sum);
+        }
+        for (String w : counts.keySet()) {
+            System.out.println(w + " " + counts.get(w));
+        }
+    }
+}
+@check
+$out === "cat 2\nother 1\nsaw 1\nthe 2" :: Count the words, in the order of the alphabet
+$out === "a 3\nb 1" :: It works for other text too :: b A a a
+=== world | Expert Java | The tools professionals use every day
+=== lesson | jv-streams | Streams | Say what you want, not how to loop.
+@like
+On a conveyor belt in a factory, one worker takes out the bad apples, the next one washes, and the last one packs.
+@teach
+A **stream** sends items past a row of small steps. `filter` keeps some, `map` changes each one, `sorted` puts them in order.
+
+The last step collects the result: `toList()`, `sum()`, `count()`, or `Collectors.joining(", ")`.
+
+`w -> w.length() > 3` is a **lambda**, a tiny method without a name. Read `->` as "goes to".
+@code
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class Main {
+    record Item(String name, int price) {}
+
+    public static void main(String[] args) {
+        List<Item> items = List.of(new Item("Lamp", 30), new Item("Pen", 2), new Item("Bag", 45));
+
+        int total = items.stream().mapToInt(Item::price).sum();
+        System.out.println(total);
+
+        String cheap = items.stream()
+            .filter(i -> i.price() < 40)
+            .map(i -> i.name().toUpperCase())
+            .sorted()
+            .collect(Collectors.joining(", "));
+        System.out.println(cheap);
+    }
+}
+@parts
+items.stream() :: Puts the items on the belt.
+.mapToInt(Item::price) :: Changes every item into its price. Item::price means "call price on each one".
+.filter(i -> i.price() < 40) :: Keeps only the items under 40.
+.map(i -> i.name().toUpperCase()) :: Changes each item into its name in big letters.
+.collect(Collectors.joining(", ")); :: Glues everything into one text.
+@play
+Use `.sorted(java.util.Comparator.reverseOrder())`.
+@quiz
+What does filter do?
+* It keeps only the items where the answer is true
+- It changes every item
+- It puts the items in order
+? map changes, sorted orders, filter keeps.
+@do
+From the list of numbers, keep the even ones, square them (`n * n`), and show the result as a list. Use a stream.
+@start
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> numbers = List.of(1, 2, 3, 4, 5, 6);
+
+    }
+}
+@hint
+`numbers.stream().filter(...).map(...).toList()`
+@hint
+Even: `n -> n % 2 == 0`. Square: `n -> n * n`.
+@answer
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> numbers = List.of(1, 2, 3, 4, 5, 6);
+        System.out.println(numbers.stream().filter(n -> n % 2 == 0).map(n -> n * n).toList());
+    }
+}
+@check
+$src.includes(".stream()") :: Use a stream
+$src.includes(".filter(") && $src.includes(".map") :: Use `filter` and `map`
+$out === "[4, 16, 36]" :: Show `[4, 16, 36]`
+=== lesson | jv-optional | Maybe a value | Optional says honestly that there may be nothing.
+@like
+A wrapped box may be empty. The label says "maybe", so you look before you reach in.
+@teach
+`null` means "nothing". If you call a method on it, the program crashes with a `NullPointerException`, the most famous error in Java.
+
+A method that may find nothing should give back an `Optional`. Nobody can forget to check then.
+
+`orElse("none")` gives the value or a spare one. `map` changes the value if there is one. `ifPresent` does something only when there is a value.
+@code
+import java.util.List;
+import java.util.Optional;
+
+public class Main {
+    record User(String name, String city) {}
+    static final List<User> USERS = List.of(new User("Ana", "Rome"), new User("Ben", "Oslo"));
+
+    static Optional<User> find(String name) {
+        return USERS.stream().filter(u -> u.name().equals(name)).findFirst();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(find("Ana").map(User::city).orElse("unknown"));
+        System.out.println(find("Zoe").map(User::city).orElse("unknown"));
+        find("Ben").ifPresent(u -> System.out.println("Found " + u.name()));
+    }
+}
+@parts
+static Optional<User> find(String name) { :: Says in its type: maybe a User, maybe nothing.
+.findFirst() :: Gives the first match, already wrapped in an Optional.
+.map(User::city) :: If there is a user, take the city. If not, do nothing.
+.orElse("unknown") :: Opens the box, with a spare value for an empty one.
+.ifPresent(u -> :: Runs only when there is something inside.
+@play
+Use `.orElseThrow()` for Zoe and see what happens.
+@quiz
+What does Optional.empty().orElse(5) give?
+* 5
+- null
+- An error
+? The box is empty, so you get the spare value.
+@do
+Write a method `firstLong` that takes a `List<String>` and gives back an `Optional<String>`: the first word with more than 5 letters. The lines in `main` are done.
+@start
+import java.util.List;
+import java.util.Optional;
+
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println(firstLong(List.of("sun", "planet", "galaxy")).orElse("none"));
+        System.out.println(firstLong(List.of("sun", "moon")).orElse("none"));
+    }
+}
+@hint
+`static Optional<String> firstLong(List<String> words) {`
+@hint
+`return words.stream().filter(w -> w.length() > 5).findFirst();`
+@answer
+import java.util.List;
+import java.util.Optional;
+
+public class Main {
+    static Optional<String> firstLong(List<String> words) {
+        return words.stream().filter(w -> w.length() > 5).findFirst();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(firstLong(List.of("sun", "planet", "galaxy")).orElse("none"));
+        System.out.println(firstLong(List.of("sun", "moon")).orElse("none"));
+    }
+}
+@check
+/static Optional<String> firstLong\s*\(\s*List<String>/.test($src) :: Give back an `Optional<String>`
+$lines[0] === "planet" :: The first long word is `planet`
+$lines[1] === "none" :: Without a long word you see `none`
+=== lesson | jv-sealed | One of these kinds | sealed and switch make sure you forget nothing.
+@like
+A payment is cash, a card or a voucher. The shop has a rule for each. If a fourth kind comes, someone must write a rule for it.
+@teach
+A `sealed` interface lists exactly who may implement it. Then Java knows all the kinds.
+
+`switch` can look at the kind and unpack a record in one go: `case Card(String nr, int sum)`.
+
+There is no `default` here, and that is on purpose. If you add a kind and forget it in a `switch`, Java refuses to run and shows you where.
+@code
+sealed interface Payment permits Cash, Card {}
+record Cash(int sum) implements Payment {}
+record Card(String number, int sum) implements Payment {}
+
+public class Main {
+    static String receipt(Payment p) {
+        return switch (p) {
+            case Cash(int sum) when sum > 100 -> "Big notes: " + sum;
+            case Cash(int sum) -> "Cash: " + sum;
+            case Card(String number, int sum) -> "Card ending in " + number.substring(number.length() - 4) + ": " + sum;
+        };
+    }
+
+    public static void main(String[] args) {
+        System.out.println(receipt(new Cash(20)));
+        System.out.println(receipt(new Cash(500)));
+        System.out.println(receipt(new Card("1234567890", 75)));
+    }
+}
+@parts
+sealed interface Payment permits Cash, Card {} :: Only these two may be a Payment.
+switch (p) { :: Looks at which kind it is.
+case Cash(int sum) :: Is it Cash? Then take the sum out at once.
+when sum > 100 :: An extra question. If the answer is no, the next line gets its turn.
+case Card(String number, int sum) :: The same for a Card, with both values.
+@play
+Add `Voucher` to the `permits` list and make a record for it. Read what Java says about the switch.
+@quiz
+Why is there no default in this switch?
+* Java knows all the kinds and warns you if one is missing
+- default is slower
+- Records can't have one
+? With a default, a forgotten kind would slip through quietly.
+@do
+Make a sealed interface `Shape` with the records `Square(double side)` and `Rect(double width, double height)`. Write `static double area(Shape s)` with a `switch`. The lines in `main` are done.
+@start
+
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println(area(new Square(4)));
+        System.out.println(area(new Rect(2, 5)));
+    }
+}
+@hint
+`sealed interface Shape permits Square, Rect {}`
+@hint
+`case Rect(double width, double height) -> width * height;`
+@answer
+sealed interface Shape permits Square, Rect {}
+record Square(double side) implements Shape {}
+record Rect(double width, double height) implements Shape {}
+
+public class Main {
+    static double area(Shape s) {
+        return switch (s) {
+            case Square(double side) -> side * side;
+            case Rect(double width, double height) -> width * height;
+        };
+    }
+
+    public static void main(String[] args) {
+        System.out.println(area(new Square(4)));
+        System.out.println(area(new Rect(2, 5)));
+    }
+}
+@check
+/sealed interface Shape/.test($src) :: Make a sealed interface `Shape`
+/switch\s*\(/.test($src) && !/\bdefault\b/.test($src) :: Use a `switch` without `default`
+$lines[0] === "16.0" :: The square is 16.0
+$lines[1] === "10.0" :: The rectangle is 10.0
+=== lesson | jv-threads | At the same time | Threads let a program do several jobs at once.
+@like
+One cook makes three dishes one after the other. Three cooks make them at the same time. But if two cooks grab the same salt, there is trouble.
+@teach
+A **thread** is a worker. An `ExecutorService` hands out the work. `submit` gives a job and returns a `Future`: a ticket for an answer that comes later. `get()` waits for it.
+
+Virtual threads are light: you can start thousands.
+
+When two threads change the same number, changes get lost. `count++` is really three steps: read, add, write. An `AtomicInteger` does it in one.
+@code
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        AtomicInteger count = new AtomicInteger();
+        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            List<Future<Integer>> tickets = new ArrayList<>();
+            for (int i = 1; i <= 3; i++) {
+                int n = i;
+                tickets.add(pool.submit(() -> {
+                    Thread.sleep(100);
+                    count.incrementAndGet();
+                    return n * n;
+                }));
+            }
+            for (Future<Integer> t : tickets) System.out.println(t.get());
+        }
+        System.out.println(count.get() + " jobs done");
+    }
+}
+@parts
+throws Exception :: Says that this method may pass a problem on.
+new AtomicInteger() :: A counter that many workers can use safely.
+Executors.newVirtualThreadPerTaskExecutor() :: A boss who gives every job its own light worker.
+pool.submit(() -> { :: Hands in a job. () -> means: takes nothing, does this.
+Thread.sleep(100); :: Pretends to work for a tenth of a second.
+t.get() :: Waits until this answer is ready.
+@play
+Start 100 jobs. It still takes about a tenth of a second.
+@quiz
+Why use AtomicInteger here?
+* Two workers may add at the same moment
+- It can hold bigger numbers
+- It is needed for loops
+? With a plain int, two workers can read the same old value, and one of the changes is lost.
+@do
+Start 1000 jobs that each add 1 to `count`. When all are done, show `count`. It must be 1000 every time.
+@start
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class Main {
+    public static void main(String[] args) {
+        AtomicInteger count = new AtomicInteger();
+        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+
+        }
+        System.out.println(count.get());
+    }
+}
+@hint
+Write a loop of 1000 rounds inside the `try`.
+@hint
+`pool.submit(() -> count.incrementAndGet());` The end of the `try` waits for all jobs.
+@answer
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class Main {
+    public static void main(String[] args) {
+        AtomicInteger count = new AtomicInteger();
+        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 0; i < 1000; i++) {
+                pool.submit(() -> count.incrementAndGet());
+            }
+        }
+        System.out.println(count.get());
+    }
+}
+@check
+/pool\.(submit|execute)\s*\(/.test($src) :: Hand the jobs to `pool`
+/count\.(incrementAndGet|getAndIncrement|addAndGet|getAndAdd)/.test($src) :: Add in one safe step
+$out === "1000" :: Show 1000
+=== project | jv-p2 | Final project: a bank | Records, a Map, exceptions and streams together.
+@do
+Each line of input is a command for a bank:
+
+`open Ana` makes an account with 0. `in Ana 50` puts money in. `out Ana 20` takes money out. `send Ana Ben 10` moves money.
+
+Make a class `Bank` that does the work. When something is wrong, it throws an `IllegalArgumentException`: `No account Zoe`, or `Not enough money`. The program shows that message and goes on with the next line. Sending must be all or nothing.
+
+At the end show all accounts in the order of the alphabet, like `Ana 20`, and then `Total ` with all the money.
+@stdin
+open Ana
+open Ben
+in Ana 50
+out Ana 20
+send Ana Ben 10
+send Ana Ben 500
+in Zoe 5
+send Ben Zoe 1
+@start
+import java.util.Map;
+import java.util.Scanner;
+import java.util.TreeMap;
+
+class Bank {
+    private final Map<String, Integer> accounts = new TreeMap<>();
+
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        Bank bank = new Bank();
+        while (in.hasNextLine()) {
+            String[] c = in.nextLine().split(" ");
+
+        }
+    }
+}
+@hint
+A small private method helps everywhere: `private int money(String name)` gives the money, or throws `No account ...`.
+@hint
+In `send`, check that both accounts exist and that there is enough **before** you change anything.
+@hint
+In `main`: `switch (c[0]) { case "open" -> bank.open(c[1]); ... }` inside a `try`, with a `catch` that shows the message.
+@hint
+The total: `accounts.values().stream().mapToInt(Integer::intValue).sum()`.
+@answer
+import java.util.Map;
+import java.util.Scanner;
+import java.util.TreeMap;
+
+class Bank {
+    private final Map<String, Integer> accounts = new TreeMap<>();
+
+    void open(String name) {
+        accounts.put(name, 0);
+    }
+    private int money(String name) {
+        Integer m = accounts.get(name);
+        if (m == null) throw new IllegalArgumentException("No account " + name);
+        return m;
+    }
+    void in(String name, int sum) {
+        accounts.put(name, money(name) + sum);
+    }
+    void out(String name, int sum) {
+        if (money(name) < sum) throw new IllegalArgumentException("Not enough money");
+        accounts.put(name, money(name) - sum);
+    }
+    void send(String from, String to, int sum) {
+        money(to);
+        out(from, sum);
+        in(to, sum);
+    }
+    void show() {
+        accounts.forEach((name, m) -> System.out.println(name + " " + m));
+        System.out.println("Total " + accounts.values().stream().mapToInt(Integer::intValue).sum());
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        Bank bank = new Bank();
+        while (in.hasNextLine()) {
+            String[] c = in.nextLine().split(" ");
+            try {
+                switch (c[0]) {
+                    case "open" -> bank.open(c[1]);
+                    case "in" -> bank.in(c[1], Integer.parseInt(c[2]));
+                    case "out" -> bank.out(c[1], Integer.parseInt(c[2]));
+                    case "send" -> bank.send(c[1], c[2], Integer.parseInt(c[3]));
+                }
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+        bank.show();
+    }
+}
+@check
+$lines[0] === "Not enough money" :: Sending 500 says `Not enough money`
+$lines[1] === "No account Zoe" && $lines[2] === "No account Zoe" :: Zoe has no account, two times
+$lines[3] === "Ana 20" && $lines[4] === "Ben 10" :: Ana has 20 and Ben has 10. Nothing got lost
+$lines[5] === "Total 30" :: The total is 30
+$lines.join("|") === "Not enough money|Cy 3|Total 3" :: It works for other commands too :: open Cy\nin Cy 3\nout Cy 4

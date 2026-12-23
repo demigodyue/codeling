@@ -1,0 +1,1321 @@
+=== world | JavaScript without a browser | Run code on the computer itself
+=== lesson | n-what | What Node.js is | Node.js runs JavaScript outside the browser.
+@like
+JavaScript used to be a fish that could only live in one tank: the browser. Node.js is a second tank. Same fish, other water.
+@teach
+**Node.js** is a program that runs JavaScript on a computer or a server. There is no page here, so there is no `document` and no button to click.
+
+In return you get things a browser never allows: reading files, starting a server, talking to a database.
+
+`process` is a box of facts about the running program, such as the version of Node.
+@code
+console.log("Hello from the server");
+console.log(typeof document);
+console.log(process.version);
+@parts
+console.log("Hello from the server"); :: Works just like in the browser. It writes to the screen of the server.
+typeof document :: Shows "undefined": there is no web page here.
+process.version :: The version of Node that runs your code.
+@play
+Show `process.platform`. It tells you the kind of system this runs on.
+@quiz
+Which of these can Node.js do and a browser page can't?
+* Read files from the disk
+- Add two numbers
+- Show text
+? A web page is kept away from your files. Node is a normal program, so it may read them.
+@do
+Show the text `Node is running`. On the next line, show the version of Node.
+@start
+
+@hint
+Two `console.log` lines.
+@hint
+The second one is `console.log(process.version);`
+@answer
+console.log("Node is running");
+console.log(process.version);
+@check
+$lines[0] === "Node is running" :: The first line says `Node is running`
+/process\.versions?/.test($src) :: Use `process.version`
+/^v?\d+\.\d+/.test($lines[1] ?? "") :: The second line is the version
+=== lesson | n-import | Ready-made tools | import brings a tool into your file.
+@like
+You don't build a hammer when you need one. You take it out of the toolbox.
+@teach
+Node has many built-in tools, called **modules**. You bring one in with `import`.
+
+Built-in modules start with `node:`, so everyone can see that they come with Node.
+
+`node:os` knows about the computer. `node:path` works with names of files and folders.
+@code
+import os from "node:os";
+import path from "node:path";
+
+const file = path.join("photos", "2026", "cat.png");
+console.log(file);
+console.log(path.extname(file));
+console.log(os.EOL === "\n");
+@parts
+import os from "node:os"; :: Takes the os toolbox and calls it os.
+import path from "node:path"; :: The toolbox for file names.
+path.join("photos", "2026", "cat.png") :: Glues folder names together with the right slash for this computer.
+path.extname(file) :: Gives the ending: .png
+@play
+Try `path.basename(file)` and `path.dirname(file)`.
+@quiz
+What does node: in front of a module name say?
+* It comes with Node.js
+- It is slow
+- You have to pay for it
+? You don't need to install anything for these.
+@do
+Import `node:path`. Use `path.basename` to show only the file name of `/home/ana/music/song.mp3`. Then use `path.extname` to show only the ending.
+@start
+
+@hint
+The import line is `import path from "node:path";`
+@hint
+`path.basename("/home/ana/music/song.mp3")` gives `song.mp3`.
+@answer
+import path from "node:path";
+const f = "/home/ana/music/song.mp3";
+console.log(path.basename(f));
+console.log(path.extname(f));
+@check
+/from["']node:path["']/.test($flat) :: Import `node:path`
+$flat.includes("basename(") && $lines.includes("song.mp3") :: Show `song.mp3`
+$flat.includes("extname(") && $lines.includes(".mp3") :: Show `.mp3`
+=== lesson | n-write | Write a file | A file keeps your data after the program ends.
+@like
+A variable is a thought. A file is a note on paper. When you go to sleep, the thought is gone, but the note is still there.
+@teach
+`node:fs` is the toolbox for files ("fs" means file system).
+
+`writeFileSync` makes a file, or replaces an old one with the same name. `appendFileSync` adds to the end. `readFileSync` reads it back.
+
+When you read, add `"utf8"`. It means "this is text". Without it you get raw bytes.
+@code
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+
+writeFileSync("diary.txt", "Day 1: I met Node.\n");
+appendFileSync("diary.txt", "Day 2: I wrote a file.\n");
+
+const text = readFileSync("diary.txt", "utf8");
+console.log(text);
+@parts
+{ appendFileSync, readFileSync, writeFileSync } :: Takes only these three tools out of the box.
+writeFileSync("diary.txt", "Day 1: I met Node.\n") :: Makes the file and puts this text in it.
+appendFileSync :: Adds to the end and keeps what was there.
+"utf8" :: Read it as normal text.
+\n :: Starts a new line inside the file.
+@play
+Change `appendFileSync` to `writeFileSync` in the second line. What happened to day 1?
+@quiz
+What does writeFileSync do if the file already exists?
+* It replaces everything in it
+- It adds to the end
+- It stops with an error
+? Use appendFileSync when you want to keep the old text.
+@do
+Write a file `list.txt` with `milk` on the first line and `bread` on the second. Then read it and show how many lines it has, as `2 things to buy`.
+@start
+import { readFileSync, writeFileSync } from "node:fs";
+
+@hint
+Write `"milk\nbread"` to the file.
+@hint
+`text.split("\n")` makes a list of lines. Its `length` is the number you need.
+@answer
+import { readFileSync, writeFileSync } from "node:fs";
+
+writeFileSync("list.txt", "milk\nbread");
+const lines = readFileSync("list.txt", "utf8").split("\n");
+console.log(`${lines.length} things to buy`);
+@check
+/writeFile(Sync)?\(["'`]list\.txt/.test($flat) :: Write the file `list.txt`
+/readFile(Sync)?\(["'`]list\.txt/.test($flat) :: Read it back
+/\.length|\.split/.test($flat) :: Count the lines with code
+$out.includes("2 things to buy") :: Show `2 things to buy`
+=== lesson | n-await | Don't stand and wait | Slow jobs run on the side while your program goes on.
+@like
+You put a pizza in the oven. You don't stand in front of it for 15 minutes. You set the table, and when the oven beeps, you go back.
+@teach
+Reading a file or asking another server takes time. A server that just waits can't help anyone else.
+
+So most Node tools come in a second form that gives you a **promise**: "I'll have it later". With `await` your code waits for the promise, but the rest of the program can go on.
+
+`Promise.all` starts several jobs at once and waits for all of them.
+@code
+import { setTimeout as wait } from "node:timers/promises";
+
+async function cook(dish, ms) {
+  await wait(ms);
+  return `${dish} is ready`;
+}
+
+const start = Date.now();
+const done = await Promise.all([cook("Rice", 300), cook("Soup", 200)]);
+console.log(done.join(", "));
+console.log(Date.now() - start < 450 ? "Cooked at the same time" : "One by one");
+@parts
+node:timers/promises :: A toolbox with a timer that you can wait for.
+async function cook :: async means that this function may use await, and that it gives back a promise.
+await wait(ms); :: Waits here. Other work can go on in the meantime.
+Promise.all([cook("Rice", 300), cook("Soup", 200)]) :: Starts both, then waits until both are ready.
+@play
+Replace the `Promise.all` line by `const done = [await cook("Rice", 300), await cook("Soup", 200)];`
+@quiz
+Two jobs take 2 and 3 seconds. How long does Promise.all take?
+* About 3 seconds
+- About 5 seconds
+- About 2 seconds
+? They run side by side, so the slowest one decides.
+@do
+The function `load` is given. Load `"users"`, `"orders"` and `"prices"` at the same time with `Promise.all`, and show the three results joined with ` | `.
+@start
+import { setTimeout as wait } from "node:timers/promises";
+
+async function load(name) {
+  await wait(200);
+  return `${name} loaded`;
+}
+
+@hint
+Give `Promise.all` a list with three calls to `load`.
+@hint
+`const all = await Promise.all([load("users"), ...]);` and then `all.join(" | ")`.
+@answer
+import { setTimeout as wait } from "node:timers/promises";
+
+async function load(name) {
+  await wait(200);
+  return `${name} loaded`;
+}
+
+const all = await Promise.all([load("users"), load("orders"), load("prices")]);
+console.log(all.join(" | "));
+@check
+$src.includes("Promise.all(") :: Use `Promise.all`
+/await\s+Promise/.test($src) :: Wait for it with `await`
+$out === "users loaded | orders loaded | prices loaded" :: Show all three, joined with ` | `
+=== mix | n-m1 | A visitor book | Files and lists together.
+@do
+Read names from the input (one on each line) and add each one to a file `visitors.txt`. Then read the file and show the names with a number in front, like `1. Ana`. At the end show `3 visitors` with the right number.
+@stdin
+Ana
+Ben
+Cy
+@start
+import { appendFileSync, readFileSync } from "node:fs";
+
+const names = readFileSync(0, "utf8").trim().split("\n");
+@hint
+`readFileSync(0, "utf8")` reads what was typed in. That line is already done for you.
+@hint
+Add a name with `appendFileSync("visitors.txt", name + "\n");`
+@hint
+After reading the file, use `.trim().split("\n")` again, and a loop with an index: `lines.forEach((n, i) => ...)`.
+@answer
+import { appendFileSync, readFileSync } from "node:fs";
+
+const names = readFileSync(0, "utf8").trim().split("\n");
+for (const name of names) appendFileSync("visitors.txt", name + "\n");
+
+const lines = readFileSync("visitors.txt", "utf8").trim().split("\n");
+lines.forEach((n, i) => console.log(`${i + 1}. ${n}`));
+console.log(`${lines.length} visitors`);
+@check
+/(append|write)File/.test($src) && $src.includes("visitors.txt") :: Save the names in `visitors.txt`
+$lines.includes("1. Ana") && $lines.includes("3. Cy") :: Number the names
+$lines.includes("3 visitors") :: Show how many there are
+$lines.includes("2. Zed") && $lines.some(l => l.endsWith(" visitors")) :: It should work for other names too :: Yan\nZed
+=== world | Your first server | Answer when a browser asks
+=== lesson | n-server | A web server | A server waits for questions and sends back answers.
+@like
+A waiter stands ready. A guest asks for something, the waiter brings it, and then waits for the next guest.
+@teach
+When you open a website, your browser sends a **request** to a server. The server sends a **response** back.
+
+`createServer` takes a function. Node calls it for every request, with `req` (what was asked) and `res` (what you send back).
+
+`listen(3000)` opens door number 3000. Such a door is called a **port**. Here the program visits its own server with `fetch`, so you can see the answer.
+@code
+import { createServer } from "node:http";
+
+const server = createServer((req, res) => {
+  console.log("Someone asked for", req.url);
+  res.end("Hello, visitor!");
+});
+
+server.listen(3000, async () => {
+  const answer = await fetch("http://localhost:3000/welcome");
+  console.log("The visitor got:", await answer.text());
+  server.close();
+});
+@parts
+createServer((req, res) => { :: This function runs once for every request.
+req.url :: The part of the address after the name of the site.
+res.end("Hello, visitor!"); :: Sends this text and finishes the answer. Without it, the visitor waits for ever.
+server.listen(3000, :: Opens port 3000 and starts to wait.
+await fetch("http://localhost:3000/welcome") :: Plays the visitor. localhost means "this same computer".
+server.close(); :: Closes the door, so the program can end. A real server stays open.
+@play
+Change the text, and visit `/kitchen` instead of `/welcome`.
+@quiz
+What happens if you forget res.end?
+* The visitor keeps waiting
+- The visitor gets an empty page at once
+- Node adds it for you
+? The answer is only finished when you say so.
+@do
+Make a server on port 3000 that answers every request with `I am alive`. The part that visits it is given.
+@start
+import { createServer } from "node:http";
+
+const server = createServer((req, res) => {
+
+});
+
+server.listen(3000, async () => {
+  const answer = await fetch("http://localhost:3000/");
+  console.log(await answer.text());
+  server.close();
+});
+@hint
+You only need one line inside the function.
+@hint
+`res.end("I am alive");`
+@answer
+import { createServer } from "node:http";
+
+const server = createServer((req, res) => {
+  res.end("I am alive");
+});
+
+server.listen(3000, async () => {
+  const answer = await fetch("http://localhost:3000/");
+  console.log(await answer.text());
+  server.close();
+});
+@check
+/res\.(end|write)\(/.test($src) :: Send an answer with `res.end`
+$out === "I am alive" :: The visitor should get `I am alive`
+$src.includes("createServer(") && $src.includes("fetch(") :: Keep the server and the visitor
+=== lesson | n-routes | Different pages | Look at the address to decide what to send.
+@like
+At the front desk they ask "Which room?" and send you to the right door. If the room doesn't exist, they tell you.
+@teach
+`req.url` tells you which page was asked for. An `if` for each address is called a **route**.
+
+Every answer also has a number, the **status code**. 200 means "all good". 404 means "not found". 500 means "I broke".
+
+With `res.writeHead` you set the number and say what kind of thing you send, such as text or HTML.
+@code
+import { createServer } from "node:http";
+
+const server = createServer((req, res) => {
+  if (req.url === "/") {
+    res.writeHead(200, { "content-type": "text/html" });
+    res.end("<h1>Home</h1>");
+  } else if (req.url === "/about") {
+    res.end("We bake bread.");
+  } else {
+    res.writeHead(404);
+    res.end("No such page");
+  }
+});
+
+server.listen(3000, async () => {
+  for (const page of ["/", "/about", "/moon"]) {
+    const r = await fetch("http://localhost:3000" + page);
+    console.log(page, r.status, await r.text());
+  }
+  server.close();
+});
+@parts
+req.url === "/" :: The home page.
+res.writeHead(200, { "content-type": "text/html" }) :: All good, and this is HTML, so draw it as a page.
+res.end("We bake bread."); :: If you don't set a number, it is 200.
+res.writeHead(404); :: Tells the browser that this page doesn't exist.
+r.status :: The number the visitor receives.
+@play
+Add a page `/menu`, and visit it too.
+@quiz
+Which number means "not found"?
+* 404
+- 200
+- 500
+? Numbers that start with 4 mean the question was wrong. Numbers that start with 5 mean the server broke.
+@do
+Answer `/time` with `Noon` and `/day` with `Monday`. Answer everything else with status 404 and the text `Not here`.
+@start
+import { createServer } from "node:http";
+
+const server = createServer((req, res) => {
+
+});
+
+server.listen(3000, async () => {
+  for (const page of ["/time", "/day", "/cat"]) {
+    const r = await fetch("http://localhost:3000" + page);
+    console.log(r.status, await r.text());
+  }
+  server.close();
+});
+@hint
+Use `if`, `else if` and `else`, as in the example.
+@hint
+In the `else`: first `res.writeHead(404);`, then `res.end("Not here");`
+@answer
+import { createServer } from "node:http";
+
+const server = createServer((req, res) => {
+  if (req.url === "/time") {
+    res.end("Noon");
+  } else if (req.url === "/day") {
+    res.end("Monday");
+  } else {
+    res.writeHead(404);
+    res.end("Not here");
+  }
+});
+
+server.listen(3000, async () => {
+  for (const page of ["/time", "/day", "/cat"]) {
+    const r = await fetch("http://localhost:3000" + page);
+    console.log(r.status, await r.text());
+  }
+  server.close();
+});
+@check
+$lines[0] === "200 Noon" :: `/time` gives 200 and `Noon`
+$lines[1] === "200 Monday" :: `/day` gives 200 and `Monday`
+$lines[2] === "404 Not here" :: Other pages give 404 and `Not here`
+$src.includes("req.url") :: Look at `req.url`
+=== lesson | n-json | Send data | Programs talk to each other in JSON.
+@like
+People like a nice menu with pictures. The kitchen only wants a short, clear list. HTML is for people, JSON is for programs.
+@teach
+A server that sends data instead of pages is called an **API**. Phone apps and websites use APIs all day.
+
+`JSON.stringify` turns an object into text, because only text can travel. On the other side, `JSON.parse` or `response.json()` turns it back.
+
+Set the content type to `application/json`, so the other side knows what it gets.
+@code
+import { createServer } from "node:http";
+
+const books = [
+  { id: 1, title: "Dune" },
+  { id: 2, title: "Emma" },
+];
+
+const server = createServer((req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(JSON.stringify(books));
+});
+
+server.listen(3000, async () => {
+  const r = await fetch("http://localhost:3000/books");
+  const list = await r.json();
+  console.log(list.length, "books, the first is", list[0].title);
+  server.close();
+});
+@parts
+const books = [ :: The data. In a real app this comes from a database.
+"application/json" :: Says: this is data, not a page.
+JSON.stringify(books) :: Turns the list into text that can travel.
+await r.json() :: The visitor turns the text back into a real list.
+list[0].title :: And can use it as normal data.
+@play
+Send `books` without `JSON.stringify`. Read the error.
+@quiz
+Why do you need JSON.stringify?
+* Only text can be sent, not an object
+- It makes the data smaller
+- It hides the data
+? An object lives in the memory of one program. Text can go anywhere.
+@do
+Answer every request with JSON for this object: `name` is `"Miso"` and `lives` is `9`. Set the right content type.
+@start
+import { createServer } from "node:http";
+
+const server = createServer((req, res) => {
+
+});
+
+server.listen(3000, async () => {
+  const r = await fetch("http://localhost:3000/cat");
+  const cat = await r.json();
+  console.log(r.headers.get("content-type"));
+  console.log(cat.name, "has", cat.lives, "lives");
+  server.close();
+});
+@hint
+First `res.writeHead(200, { "content-type": "application/json" });`
+@hint
+Then `res.end(JSON.stringify({ name: "Miso", lives: 9 }));`
+@answer
+import { createServer } from "node:http";
+
+const server = createServer((req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(JSON.stringify({ name: "Miso", lives: 9 }));
+});
+
+server.listen(3000, async () => {
+  const r = await fetch("http://localhost:3000/cat");
+  const cat = await r.json();
+  console.log(r.headers.get("content-type"));
+  console.log(cat.name, "has", cat.lives, "lives");
+  server.close();
+});
+@check
+($lines[0] ?? "").startsWith("application/json") :: Set the content type to `application/json`
+$lines.includes("Miso has 9 lives") :: The visitor should read `Miso has 9 lives`
+$src.includes("JSON.stringify(") :: Use `JSON.stringify`
+=== lesson | n-query | Questions with details | The address can carry extra information.
+@like
+"A coffee, please." "Large or small?" The part after the question mark in an address is where the details go.
+@teach
+In `/search?word=cat&max=5`, everything after `?` is the **query**. It holds pairs, joined with `&`.
+
+Don't cut it up by hand. `new URL(...)` does it for you. It needs a full address, so give it a base as well.
+
+What you get is always text. Use `Number(...)` when you need a number, and always think: what if it is missing?
+@code
+import { createServer } from "node:http";
+
+const server = createServer((req, res) => {
+  const url = new URL(req.url, "http://localhost");
+  const name = url.searchParams.get("name") ?? "stranger";
+  const times = Number(url.searchParams.get("times") ?? 1);
+  res.end(`Hi ${name}! `.repeat(times));
+});
+
+server.listen(3000, async () => {
+  for (const q of ["/hi?name=Ana&times=2", "/hi"]) {
+    const r = await fetch("http://localhost:3000" + q);
+    console.log(await r.text());
+  }
+  server.close();
+});
+@parts
+new URL(req.url, "http://localhost") :: Takes the address apart.
+url.searchParams.get("name") :: The value of name, or null if it isn't there.
+?? "stranger" :: What to use when nothing was given.
+Number(url.searchParams.get("times") ?? 1) :: Turns the text "2" into the number 2.
+/hi?name=Ana&times=2 :: Two pairs: name is Ana, times is 2.
+@play
+Ask for `/hi?name=Bo&times=5`.
+@quiz
+What type is a value from searchParams.get?
+* Text, or null
+- A number if it looks like one
+- An object
+? An address is text, so everything in it is text.
+@do
+Build an adding machine: `/add?a=2&b=3` should answer `5`. If `a` or `b` is missing, use 0.
+@start
+import { createServer } from "node:http";
+
+const server = createServer((req, res) => {
+
+});
+
+server.listen(3000, async () => {
+  for (const q of ["/add?a=2&b=3", "/add?a=10&b=-4", "/add?a=7"]) {
+    const r = await fetch("http://localhost:3000" + q);
+    console.log(await r.text());
+  }
+  server.close();
+});
+@hint
+Get each one with `Number(url.searchParams.get("a") ?? 0)`.
+@hint
+`res.end` needs text, so send `String(a + b)`.
+@answer
+import { createServer } from "node:http";
+
+const server = createServer((req, res) => {
+  const url = new URL(req.url, "http://localhost");
+  const a = Number(url.searchParams.get("a") ?? 0);
+  const b = Number(url.searchParams.get("b") ?? 0);
+  res.end(String(a + b));
+});
+
+server.listen(3000, async () => {
+  for (const q of ["/add?a=2&b=3", "/add?a=10&b=-4", "/add?a=7"]) {
+    const r = await fetch("http://localhost:3000" + q);
+    console.log(await r.text());
+  }
+  server.close();
+});
+@check
+$lines[0] === "5" :: 2 and 3 make 5
+$lines[1] === "6" :: 10 and -4 make 6
+$lines[2] === "7" :: A missing `b` counts as 0
+=== project | n-p1 | Project: a quote server | Routes, JSON and a query in one server.
+@do
+Build a small API for quotes.
+
+`GET /quotes` answers with all quotes as JSON. `GET /quotes?by=Ana` answers only with the quotes by Ana. Every other address answers with status 404 and the JSON `{ "error": "Not found" }`.
+
+The visitor part is given.
+@start
+import { createServer } from "node:http";
+
+const quotes = [
+  { by: "Ana", text: "Start small." },
+  { by: "Ben", text: "Read the error." },
+  { by: "Ana", text: "Then try again." },
+];
+
+const server = createServer((req, res) => {
+
+});
+
+server.listen(3000, async () => {
+  for (const q of ["/quotes", "/quotes?by=Ana", "/quotes?by=Zoe", "/cats"]) {
+    const r = await fetch("http://localhost:3000" + q);
+    const data = await r.json();
+    console.log(r.status, data.length ?? data.error);
+  }
+  server.close();
+});
+@hint
+A small helper saves typing: `const send = (code, data) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(data)); };`
+@hint
+Compare `url.pathname` with "/quotes". Unlike `req.url`, it doesn't have the `?` part.
+@hint
+`const by = url.searchParams.get("by");` and then `by ? quotes.filter((q) => q.by === by) : quotes`.
+@answer
+import { createServer } from "node:http";
+
+const quotes = [
+  { by: "Ana", text: "Start small." },
+  { by: "Ben", text: "Read the error." },
+  { by: "Ana", text: "Then try again." },
+];
+
+const server = createServer((req, res) => {
+  const send = (code, data) => {
+    res.writeHead(code, { "content-type": "application/json" });
+    res.end(JSON.stringify(data));
+  };
+  const url = new URL(req.url, "http://localhost");
+  if (url.pathname !== "/quotes") return send(404, { error: "Not found" });
+  const by = url.searchParams.get("by");
+  send(200, by ? quotes.filter((q) => q.by === by) : quotes);
+});
+
+server.listen(3000, async () => {
+  for (const q of ["/quotes", "/quotes?by=Ana", "/quotes?by=Zoe", "/cats"]) {
+    const r = await fetch("http://localhost:3000" + q);
+    const data = await r.json();
+    console.log(r.status, data.length ?? data.error);
+  }
+  server.close();
+});
+@check
+$lines[0] === "200 3" :: `/quotes` gives all 3
+$lines[1] === "200 2" :: `/quotes?by=Ana` gives 2
+$lines[2] === "200 0" :: Nobody called Zoe, so an empty list
+$lines[3] === "404 Not found" :: Other addresses give 404 and an error
+=== world | Take data in | Receive, check and keep what visitors send
+=== lesson | n-post | Receive data | GET asks for something. POST sends something.
+@like
+Looking at a letterbox is GET. Dropping a letter in it is POST.
+@teach
+Every request has a **method**. `GET` means "give me". `POST` means "here is something new". `PUT` changes and `DELETE` removes.
+
+The data of a POST is the **body**. It arrives in small pieces, so you collect them with `for await`.
+
+One address can do different jobs. `GET /notes` shows the notes and `POST /notes` adds one.
+@code
+import { createServer } from "node:http";
+
+const notes = [];
+const server = createServer(async (req, res) => {
+  if (req.method === "POST") {
+    let body = "";
+    for await (const piece of req) body += piece;
+    notes.push(JSON.parse(body));
+    res.writeHead(201);
+  }
+  res.end(JSON.stringify(notes));
+});
+
+server.listen(3000, async () => {
+  const at = "http://localhost:3000/notes";
+  const r = await fetch(at, { method: "POST", body: JSON.stringify({ text: "Buy milk" }) });
+  console.log(r.status, await r.text());
+  server.close();
+});
+@parts
+async (req, res) => :: async, because we have to wait for the data.
+req.method === "POST" :: Is somebody sending something?
+for await (const piece of req) body += piece; :: Collects all the pieces of the body.
+JSON.parse(body) :: Turns the text into an object.
+res.writeHead(201); :: 201 means "I made something new".
+{ method: "POST", body: :: How a visitor sends data with fetch.
+@play
+Send a second note before the server closes.
+@quiz
+Which method do you use to add something new?
+* POST
+- GET
+- FETCH
+? GET should only look and never change anything.
+@do
+Write the server for a counter. `POST` adds the number in the body (`{ "by": 5 }`) to `total`. Every request answers with JSON `{ "total": ... }`.
+@start
+import { createServer } from "node:http";
+
+let total = 0;
+const server = createServer(async (req, res) => {
+
+});
+
+server.listen(3000, async () => {
+  const at = "http://localhost:3000/";
+  await fetch(at, { method: "POST", body: JSON.stringify({ by: 5 }) });
+  await fetch(at, { method: "POST", body: JSON.stringify({ by: 2 }) });
+  console.log(await (await fetch(at)).text());
+  server.close();
+});
+@hint
+Collect the body only when `req.method === "POST"`.
+@hint
+`total += JSON.parse(body).by;` and at the end `res.end(JSON.stringify({ total }));`
+@answer
+import { createServer } from "node:http";
+
+let total = 0;
+const server = createServer(async (req, res) => {
+  if (req.method === "POST") {
+    let body = "";
+    for await (const piece of req) body += piece;
+    total += JSON.parse(body).by;
+  }
+  res.end(JSON.stringify({ total }));
+});
+
+server.listen(3000, async () => {
+  const at = "http://localhost:3000/";
+  await fetch(at, { method: "POST", body: JSON.stringify({ by: 5 }) });
+  await fetch(at, { method: "POST", body: JSON.stringify({ by: 2 }) });
+  console.log(await (await fetch(at)).text());
+  server.close();
+});
+@check
+$src.includes("req.method") :: Look at `req.method`
+$flat.includes("JSON.parse(") :: Read the body with `JSON.parse`
+$out === '{"total":7}' :: 5 and 2 make `{"total":7}`
+=== lesson | n-check | Never trust input | Check everything that comes from outside.
+@like
+A bouncer looks at every ticket. Most guests are honest. The bouncer is there for the others.
+@teach
+Anyone can send anything to your server: broken JSON, missing fields, a million letters. If you don't check, it crashes, or worse.
+
+Check on the **server**, always. A check in the web page is only a help for honest people, because anyone can go around it.
+
+When the data is wrong, answer with status **400** ("bad request") and say what is wrong.
+@code
+function checkUser(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { error: "That is not JSON" };
+  }
+  if (typeof data?.name !== "string" || data.name.trim() === "") return { error: "A name is needed" };
+  if (!Number.isInteger(data.age) || data.age < 0) return { error: "The age must be a whole number" };
+  return { user: { name: data.name.trim(), age: data.age } };
+}
+
+console.log(checkUser("oops"));
+console.log(checkUser('{"name": " "}'));
+console.log(checkUser('{"name": "Ana", "age": 30, "admin": true}'));
+@parts
+try { :: Broken JSON throws an error. Catch it, so the server stays alive.
+data?.name :: The ?. also works when data is null.
+data.name.trim() === "" :: A name of only spaces is no name.
+Number.isInteger(data.age) :: A real whole number, not the text "30".
+{ name: data.name.trim(), age: data.age } :: Takes only the fields we want. The sneaky "admin" is left behind.
+@play
+Send `{"name": "Ana", "age": "30"}`. Is that good enough?
+@quiz
+Where must you check the data?
+* On the server
+- Only in the web page
+- Nowhere, if the page is nice
+? Anyone can talk to your server without using your page.
+@do
+Write a function `checkOrder` that takes JSON text. It gives back `"Not JSON"` for broken text, `"Bad count"` when `count` isn't a whole number from 1 to 10, and `"OK"` when all is well.
+@start
+
+console.log(checkOrder('{"count": 3}'));
+console.log(checkOrder('{"count": 50}'));
+console.log(checkOrder('{"count": "3"}'));
+console.log(checkOrder("{count"));
+@hint
+Put `JSON.parse` in a `try`, and `return "Not JSON"` in the `catch`.
+@hint
+`Number.isInteger(n) && n >= 1 && n <= 10` is the whole rule for a good count.
+@answer
+function checkOrder(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return "Not JSON";
+  }
+  const n = data?.count;
+  return Number.isInteger(n) && n >= 1 && n <= 10 ? "OK" : "Bad count";
+}
+
+console.log(checkOrder('{"count": 3}'));
+console.log(checkOrder('{"count": 50}'));
+console.log(checkOrder('{"count": "3"}'));
+console.log(checkOrder("{count"));
+@check
+$lines[0] === "OK" :: 3 is fine
+$lines[1] === "Bad count" :: 50 is too many
+$lines[2] === "Bad count" :: The text "3" isn't a number
+$lines[3] === "Not JSON" :: Broken text gives `Not JSON`
+=== lesson | n-db | A real database | SQLite keeps your data in tables, in one file.
+@like
+A pile of notes is fine for ten things. For ten thousand you want a cabinet with drawers, where you find everything at once.
+@teach
+Node has a small database built in: **SQLite**. You talk to it in the SQL language, which has its own course here.
+
+`exec` runs SQL that needs no answer. `prepare` makes a command that you can use again and again. Then `run` does it, `all` gives every row and `get` gives one row.
+
+Put a `?` where a value goes, and hand the value over separately. **Never** glue text from a visitor into SQL. Someone could send a piece of SQL and wreck your data.
+@code
+import { DatabaseSync } from "node:sqlite";
+
+const db = new DatabaseSync(":memory:");
+db.exec("CREATE TABLE pets (id INTEGER PRIMARY KEY, name TEXT, age INTEGER)");
+
+const add = db.prepare("INSERT INTO pets (name, age) VALUES (?, ?)");
+add.run("Miso", 3);
+add.run("Rex", 7);
+
+const old = db.prepare("SELECT name, age FROM pets WHERE age > ?").all(5);
+console.log(old.length, old[0].name);
+console.log(db.prepare("SELECT count(*) AS n FROM pets").get().n);
+@parts
+new DatabaseSync(":memory:") :: A database that lives only in memory. Give it a file name instead, and it stays.
+CREATE TABLE pets :: Makes a table with three columns.
+VALUES (?, ?) :: Two open places for values.
+add.run("Miso", 3); :: Fills the open places and adds a row.
+.all(5) :: Every row where the age is more than 5.
+.get().n :: One row, and from it the number we called n.
+@play
+Add a pet with the name `"'); DROP TABLE pets; --"`. Because of the `?`, it is only a strange name.
+@quiz
+Why use ? instead of gluing the value into the SQL?
+* Nobody can sneak in their own SQL
+- It looks nicer
+- SQLite can't read text
+? The trick is called SQL injection. It is one of the oldest ways to break into a website.
+@do
+Make a table `tasks` with `id`, `title` and `done` (a number, 0 or 1). Add three tasks, one of them with `done` 1. Then show the titles of the tasks that aren't done, one on each line.
+@start
+import { DatabaseSync } from "node:sqlite";
+
+const db = new DatabaseSync(":memory:");
+@hint
+`CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT, done INTEGER)`
+@hint
+`for (const t of db.prepare("SELECT title FROM tasks WHERE done = 0").all()) console.log(t.title);`
+@answer
+import { DatabaseSync } from "node:sqlite";
+
+const db = new DatabaseSync(":memory:");
+db.exec("CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT, done INTEGER)");
+const add = db.prepare("INSERT INTO tasks (title, done) VALUES (?, ?)");
+add.run("Wash up", 0);
+add.run("Shop", 1);
+add.run("Call Ana", 0);
+for (const t of db.prepare("SELECT title FROM tasks WHERE done = 0").all()) console.log(t.title);
+@check
+/create table (if not exists )?tasks/i.test($src) :: Make the table `tasks`
+/insert into tasks[\s\S]*\?/i.test($src) :: Add tasks with `?` for the values
+/where\s+(done|not done)/i.test($src) :: Ask only for tasks that aren't done
+$lines.length === 2 && $lines.every(Boolean) :: Show two titles
+=== lesson | n-errors | When things break | Catch mistakes so that one bad request doesn't stop the server.
+@like
+A good kitchen has a fire blanket. You hope never to use it, but one burnt pan shouldn't close the restaurant.
+@teach
+An error that nobody catches ends the whole program. For a server, that means every visitor loses it.
+
+Put the work in a `try`. In the `catch`, answer with status 500 and a short, friendly text. Write the real error to your own log. Never show it to visitors, because it can give away secrets.
+
+You can make your own errors with extra information, such as the status that fits.
+@code
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+function findPet(id) {
+  if (id === "7") return { name: "Miso" };
+  if (id === "13") throw new Error("database password is wrong");
+  throw new HttpError(404, "No such pet");
+}
+function answer(id) {
+  try {
+    return [200, findPet(id).name];
+  } catch (e) {
+    if (e instanceof HttpError) return [e.status, e.message];
+    console.error("LOG:", e.message);
+    return [500, "Something went wrong"];
+  }
+}
+console.log(answer("7"), answer("8"), answer("13"));
+@parts
+class HttpError extends Error :: Your own kind of error, with a status.
+super(message); :: Lets the normal Error do its part first.
+throw new HttpError(404, "No such pet"); :: A mistake we expected. The visitor may know about it.
+e instanceof HttpError :: Is it one of ours?
+console.error("LOG:", e.message); :: Only for you: the real problem goes into the log.
+"Something went wrong" :: What the visitor sees. No secrets.
+@play
+Make `findPet` throw a `HttpError(403, "Not your pet")` for id "9".
+@quiz
+What should a visitor see when your code breaks?
+* A short, friendly message and status 500
+- The full error with file names
+- Nothing at all
+? The details help you, but they also help a burglar.
+@do
+Write a function `safely(job)` that runs `job()` and gives back what it gives. If it throws, show `LOG: ` and the message with `console.log`, and give back `"Sorry"`.
+@start
+
+console.log(safely(() => "fine"));
+console.log(safely(() => { throw new Error("disk is full"); }));
+@hint
+`try { return job(); } catch (e) { ... }`
+@hint
+In the catch there are two lines: the log, and `return "Sorry";`
+@answer
+function safely(job) {
+  try {
+    return job();
+  } catch (e) {
+    console.log("LOG: " + e.message);
+    return "Sorry";
+  }
+}
+
+console.log(safely(() => "fine"));
+console.log(safely(() => { throw new Error("disk is full"); }));
+@check
+$lines[0] === "fine" :: A job that works gives its own answer
+$lines[1] === "LOG: disk is full" :: A broken job is written to the log
+$lines[2] === "Sorry" :: And the answer is `Sorry`
+=== mix | n-m2 | Sign-up desk | Receive, check and store in one server.
+@do
+Write a server for `POST /users`. The body is JSON with a `name`.
+
+If the name is missing or empty, answer with status 400 and `Name needed`. If the name is already in `users`, answer with status 409 and `Taken`. Else add it and answer with status 201 and `Welcome Ana`.
+@start
+import { createServer } from "node:http";
+
+const users = new Set();
+const server = createServer(async (req, res) => {
+
+});
+
+server.listen(3000, async () => {
+  for (const name of ["Ana", "Ana", "", "Ben"]) {
+    const r = await fetch("http://localhost:3000/users", { method: "POST", body: JSON.stringify({ name }) });
+    console.log(r.status, await r.text());
+  }
+  server.close();
+});
+@hint
+Collect the body, then `const { name } = JSON.parse(body);`
+@hint
+A `Set` has `users.has(name)` and `users.add(name)`.
+@hint
+`const send = (code, text) => res.writeHead(code).end(text);` makes the rest three short lines.
+@answer
+import { createServer } from "node:http";
+
+const users = new Set();
+const server = createServer(async (req, res) => {
+  const send = (code, text) => res.writeHead(code).end(text);
+  let body = "";
+  for await (const piece of req) body += piece;
+  const { name } = JSON.parse(body);
+  if (typeof name !== "string" || !name.trim()) return send(400, "Name needed");
+  if (users.has(name)) return send(409, "Taken");
+  users.add(name);
+  send(201, `Welcome ${name}`);
+});
+
+server.listen(3000, async () => {
+  for (const name of ["Ana", "Ana", "", "Ben"]) {
+    const r = await fetch("http://localhost:3000/users", { method: "POST", body: JSON.stringify({ name }) });
+    console.log(r.status, await r.text());
+  }
+  server.close();
+});
+@check
+$lines[0] === "201 Welcome Ana" :: A new name gives 201
+$lines[1] === "409 Taken" :: The same name again gives 409
+$lines[2] === "400 Name needed" :: An empty name gives 400
+$lines[3] === "201 Welcome Ben" :: And the server still works after that
+=== world | Expert Node | How real servers are built
+=== lesson | n-events | Events | Say what happens, and let others listen.
+@like
+A doorbell doesn't know who is home. It just rings. The dog barks, you walk to the door, and the baby wakes up.
+@teach
+Much of Node works with **events**. An `EventEmitter` is a doorbell that you make yourself.
+
+`on` adds a listener. `emit` rings the bell and can pass on information. All listeners run, in the order they were added.
+
+This keeps parts of your program apart. The shop only says "sold". Mail, stock and statistics each do their own thing.
+@code
+import { EventEmitter } from "node:events";
+
+const shop = new EventEmitter();
+
+shop.on("sold", (item) => console.log("Mail: thanks for buying", item));
+shop.on("sold", (item) => console.log("Stock: one less", item));
+shop.once("open", () => console.log("The shop is open"));
+
+shop.emit("open");
+shop.emit("open");
+shop.emit("sold", "lamp");
+@parts
+new EventEmitter() :: Makes a bell.
+shop.on("sold", :: Listens to "sold". You choose the name of the event.
+(item) => :: What to do when it rings. It gets the information.
+shop.once("open", :: Listens only the first time.
+shop.emit("sold", "lamp"); :: Rings the bell and says what was sold.
+@play
+Add a third listener for `"sold"` that counts how many things were sold.
+@quiz
+How many listeners can one event have?
+* As many as you like
+- One
+- Two
+? Each listener does its own job and doesn't know about the others.
+@do
+Make an emitter `game`. On `"score"`, add the points it gets to `total`. On `"end"`, show `Final: ` and the total. Then emit score with 10, score with 5, and end.
+@start
+import { EventEmitter } from "node:events";
+
+const game = new EventEmitter();
+let total = 0;
+@hint
+`game.on("score", (points) => { total += points; });`
+@hint
+Listen first, emit afterwards. A bell that rings before you listen is missed.
+@answer
+import { EventEmitter } from "node:events";
+
+const game = new EventEmitter();
+let total = 0;
+game.on("score", (points) => { total += points; });
+game.on("end", () => console.log("Final: " + total));
+game.emit("score", 10);
+game.emit("score", 5);
+game.emit("end");
+@check
+/game\.on\(["']score/.test($flat) && /game\.on\(["']end/.test($flat) :: Listen to `score` and `end`
+($flat.match(/game\.emit\(/g) || []).length >= 3 :: Emit three times
+$out === "Final: 15" :: Show `Final: 15`
+=== lesson | n-streams | Streams | Work on big data one piece at a time.
+@like
+You can drink a whole lake if you use a straw and enough time. You can't put the lake in a glass.
+@teach
+`readFile` puts a whole file in memory. For a film of 5 GB that doesn't fit.
+
+A **stream** gives you the data in pieces. You work on one piece and forget it before the next one comes.
+
+`readline` turns a stream into lines. And `pipeline` connects streams like pipes: read, change, write.
+@code
+import { createReadStream, readFileSync, writeFileSync } from "node:fs";
+import { createInterface } from "node:readline";
+
+writeFileSync("log.txt", "ok\nerror: disk\nok\nerror: net\n".repeat(1000));
+
+let errors = 0;
+let lines = 0;
+for await (const line of createInterface({ input: createReadStream("log.txt") })) {
+  lines++;
+  if (line.startsWith("error")) errors++;
+}
+console.log(lines, "lines,", errors, "errors");
+console.log(readFileSync("log.txt").length, "bytes in the file");
+@parts
+"ok\nerror: disk\nok\nerror: net\n".repeat(1000) :: Makes a file of 4000 lines to practise on.
+createReadStream("log.txt") :: Opens the file, but reads it in pieces.
+createInterface({ input: :: Cuts the pieces into lines.
+for await (const line of :: One line at a time. Only one is in memory.
+@play
+Count the lines that contain `net`.
+@quiz
+Why use a stream for a very big file?
+* Only a small piece is in memory at a time
+- The file gets smaller
+- It is the only way to read files
+? The size of the file no longer matters.
+@do
+The input has one number on each line. Read it as a stream, line by line, from `process.stdin`. Show the sum and the biggest number, as `Sum 60, biggest 30`.
+@stdin
+10
+30
+20
+@start
+import { createInterface } from "node:readline";
+
+@hint
+`for await (const line of createInterface({ input: process.stdin })) {`
+@hint
+Start `biggest` at `-Infinity`, and use `Math.max(biggest, n)`.
+@answer
+import { createInterface } from "node:readline";
+
+let sum = 0;
+let biggest = -Infinity;
+for await (const line of createInterface({ input: process.stdin })) {
+  const n = Number(line);
+  sum += n;
+  biggest = Math.max(biggest, n);
+}
+console.log(`Sum ${sum}, biggest ${biggest}`);
+@check
+$src.includes("process.stdin") :: Read from `process.stdin`
+/for\s+await|\.on\(/.test($src) :: Read line by line
+$out === "Sum 60, biggest 30" :: Show `Sum 60, biggest 30`
+$out === "Sum -6, biggest -1" :: It should work for negative numbers too :: -1\n-5
+=== lesson | n-npm | Packages | npm gives you the work of millions of others.
+@like
+You can bake bread yourself. You can also walk to the bakery, where someone has baked it better for twenty years.
+@teach
+**npm** is the biggest shop for code in the world, and nearly everything is free. On your own computer you type `npm install fastify`.
+
+The file `package.json` lists what your project needs. `^5.2.0` means "5.2.0 or newer, but not 6". A new first number says that something old may stop working.
+
+`package-lock.json` keeps the exact versions, so it works the same for everyone. Here you can't install packages, but you can read the list with code.
+@code
+const pkg = JSON.parse(`{
+  "name": "bakery",
+  "type": "module",
+  "scripts": { "start": "node server.js", "test": "node --test" },
+  "dependencies": { "fastify": "^5.2.0" },
+  "devDependencies": { "typescript": "^7.1.0" }
+}`);
+
+console.log("To start:", pkg.scripts.start);
+for (const [name, version] of Object.entries(pkg.dependencies)) {
+  console.log(name, "from version", version.replace("^", ""));
+}
+@parts
+"name": "bakery" :: The name of your project.
+"type": "module" :: Lets you use import in all files.
+"scripts" :: Short names for commands. npm start runs the first one.
+"dependencies" :: Packages your program needs to run.
+"^5.2.0" :: 5.2.0 or newer, but below 6.
+"devDependencies" :: Tools you need only while building.
+Object.entries(pkg.dependencies) :: Goes through all pairs of name and version.
+@play
+Add another package to the dependencies and run it again.
+@quiz
+Which version fits ^2.4.0?
+* 2.9.1
+- 3.0.0
+- 2.3.0
+? The first number must stay 2, and the rest must be 2.4.0 or higher.
+@do
+Write a function `fits(version, wanted)` for versions with a `^`. It gives `true` when the first number is the same, and the second number is the same or higher. You don't have to look at the third number.
+@start
+
+console.log(fits("5.3.0", "^5.2.0"));
+console.log(fits("5.1.9", "^5.2.0"));
+console.log(fits("6.0.0", "^5.2.0"));
+@hint
+Take off the `^`, cut at the dots and make numbers: `wanted.slice(1).split(".").map(Number)`.
+@hint
+Then compare: `a[0] === b[0] && a[1] >= b[1]`.
+@answer
+function fits(version, wanted) {
+  const a = version.split(".").map(Number);
+  const b = wanted.slice(1).split(".").map(Number);
+  return a[0] === b[0] && a[1] >= b[1];
+}
+
+console.log(fits("5.3.0", "^5.2.0"));
+console.log(fits("5.1.9", "^5.2.0"));
+console.log(fits("6.0.0", "^5.2.0"));
+@check
+$lines[0] === "true" :: 5.3.0 fits
+$lines[1] === "false" :: 5.1.9 is too old
+$lines[2] === "false" :: 6.0.0 is too new
+$src.includes("split(") :: Take the versions apart with code
+=== lesson | n-test | Tests | Code that checks your code.
+@like
+Before a plane takes off, the pilot goes through a list. Every time, also after a thousand flights.
+@teach
+A **test** runs a piece of your code and says what should come out. If you break something next month, the test tells you.
+
+Node has this built in. `test` gives a test a name. `assert.equal(a, b)` means "these must be the same".
+
+Test the normal case, the empty case and the wrong case. In a project you run all tests with `node --test`.
+@code
+import assert from "node:assert/strict";
+
+function price(cents) {
+  if (cents < 0) throw new Error("A price can't be negative");
+  return "$" + (cents / 100).toFixed(2);
+}
+
+const tests = {
+  "shows two numbers after the dot": () => assert.equal(price(1250), "$12.50"),
+  "works for zero": () => assert.equal(price(0), "$0.00"),
+  "refuses negative prices": () => assert.throws(() => price(-1), /negative/),
+};
+for (const [name, run] of Object.entries(tests)) {
+  run();
+  console.log("ok:", name);
+}
+@parts
+node:assert/strict :: The toolbox for checks.
+"works for zero" :: Say in plain words what should be true.
+assert.equal(price(1250), "$12.50") :: Left is what came out, right is what you expect. A difference throws an error.
+assert.throws( :: This code must throw an error. If it doesn't, the test fails.
+run(); :: Runs one test. In a project, node --test does this part for you.
+@play
+Break the function: change `100` to `10`. Read what the failing test tells you.
+@quiz
+What is the best moment to run your tests?
+* After every change
+- Once, when the project is done
+- When a user complains
+? Then you know which change broke it: the last one.
+@do
+The function `slug` has a mistake. A test shows it. Repair `slug` until all tests pass and you see `All good`. Don't change the tests.
+@start
+import assert from "node:assert/strict";
+
+function slug(title) {
+  return title.toLowerCase().replace(" ", "-");
+}
+
+assert.equal(slug("Hello World"), "hello-world");
+assert.equal(slug("My Very Long Title"), "my-very-long-title");
+assert.equal(slug("  Spaces  "), "spaces");
+console.log("All good");
+@hint
+`replace` with text only changes the first one it finds. `replaceAll` changes all of them.
+@hint
+The last test needs `trim()` before the spaces are replaced.
+@answer
+import assert from "node:assert/strict";
+
+function slug(title) {
+  return title.trim().toLowerCase().replaceAll(" ", "-");
+}
+
+assert.equal(slug("Hello World"), "hello-world");
+assert.equal(slug("My Very Long Title"), "my-very-long-title");
+assert.equal(slug("  Spaces  "), "spaces");
+console.log("All good");
+@check
+$out === "All good" :: All tests pass
+($src.match(/assert\.equal\(slug/g) || []).length === 3 :: Keep all three tests
+=== project | n-p2 | Final project: a task API | A complete little backend with a database.
+@do
+Build the backend of a to-do app. Keep the tasks in the SQLite table.
+
+`GET /tasks` answers with all tasks. `POST /tasks` with `{ "title": "..." }` adds one and answers 201 with the new task. A missing or empty title answers 400. `DELETE /tasks/1` removes task 1 and answers 204, or 404 if there is no such task. Everything else is 404.
+
+The visitor at the bottom tries it all.
+@start
+import { createServer } from "node:http";
+import { DatabaseSync } from "node:sqlite";
+
+const db = new DatabaseSync(":memory:");
+db.exec("CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT NOT NULL)");
+
+const server = createServer(async (req, res) => {
+
+});
+
+server.listen(3000, async () => {
+  const call = async (method, path, body) => {
+    const r = await fetch("http://localhost:3000" + path, { method, body: body && JSON.stringify(body) });
+    console.log(method, path, r.status, await r.text());
+  };
+  await call("POST", "/tasks", { title: "Learn Node" });
+  await call("POST", "/tasks", { title: "" });
+  await call("POST", "/tasks", { title: "Rest" });
+  await call("DELETE", "/tasks/1");
+  await call("DELETE", "/tasks/99");
+  await call("GET", "/tasks");
+  await call("GET", "/cats");
+  server.close();
+});
+@hint
+Start with a `send(code, data)` helper. For 204, send no data: `res.writeHead(204).end()`.
+@hint
+A new row and its id: `const { lastInsertRowid } = db.prepare("INSERT INTO tasks (title) VALUES (?)").run(title);` Turn it into a number with `Number(...)`.
+@hint
+The id is in the address: `const id = req.url.match(/^\/tasks\/(\d+)$/)?.[1];`
+@hint
+After a delete, `.run(id).changes` tells you how many rows were removed. 0 means there was no such task.
+@answer
+import { createServer } from "node:http";
+import { DatabaseSync } from "node:sqlite";
+
+const db = new DatabaseSync(":memory:");
+db.exec("CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT NOT NULL)");
+
+const server = createServer(async (req, res) => {
+  const send = (code, data) => res.writeHead(code, { "content-type": "application/json" }).end(data && JSON.stringify(data));
+  const id = req.url.match(/^\/tasks\/(\d+)$/)?.[1];
+  if (req.method === "GET" && req.url === "/tasks") return send(200, db.prepare("SELECT id, title FROM tasks").all());
+  if (req.method === "POST" && req.url === "/tasks") {
+    let body = "";
+    for await (const piece of req) body += piece;
+    const { title } = JSON.parse(body);
+    if (typeof title !== "string" || !title.trim()) return send(400, { error: "Title needed" });
+    const { lastInsertRowid } = db.prepare("INSERT INTO tasks (title) VALUES (?)").run(title);
+    return send(201, { id: Number(lastInsertRowid), title });
+  }
+  if (req.method === "DELETE" && id) {
+    const { changes } = db.prepare("DELETE FROM tasks WHERE id = ?").run(id);
+    return changes ? send(204) : send(404, { error: "Not found" });
+  }
+  send(404, { error: "Not found" });
+});
+
+server.listen(3000, async () => {
+  const call = async (method, path, body) => {
+    const r = await fetch("http://localhost:3000" + path, { method, body: body && JSON.stringify(body) });
+    console.log(method, path, r.status, await r.text());
+  };
+  await call("POST", "/tasks", { title: "Learn Node" });
+  await call("POST", "/tasks", { title: "" });
+  await call("POST", "/tasks", { title: "Rest" });
+  await call("DELETE", "/tasks/1");
+  await call("DELETE", "/tasks/99");
+  await call("GET", "/tasks");
+  await call("GET", "/cats");
+  server.close();
+});
+@check
+/POST \/tasks 201 .*Learn Node/.test($lines[0] ?? "") :: Adding a task gives 201 and the task
+($lines[1] ?? "").startsWith("POST /tasks 400") :: An empty title gives 400
+($lines[3] ?? "") === "DELETE /tasks/1 204" :: Removing task 1 gives 204
+($lines[4] ?? "").startsWith("DELETE /tasks/99 404") :: Removing a task that isn't there gives 404
+/GET \/tasks 200 .*Rest/.test($lines[5] ?? "") && !($lines[5] ?? "").includes("Learn Node") :: Only `Rest` is left in the list
+($lines[6] ?? "").startsWith("GET /cats 404") :: Other addresses give 404

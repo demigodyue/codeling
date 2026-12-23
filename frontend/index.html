@@ -7,14 +7,17 @@
     <!-- /source-only -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Codeling: learn to code from zero</title>
-    <meta name="description" content="Learn HTML, CSS, JavaScript and Python in plain words. Every piece of code is taken apart and explained, then you build it yourself." />
-    <meta name="theme-color" content="#d3e4ee" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f2233" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Learn 14 programming languages in plain words, from HTML and Python to Java, C++ and Rust. Every piece of code is taken apart and explained, then you build it yourself." />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#081129" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <script>
-      try { const t = localStorage.getItem("codeling:theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+      // The saved choice, or else what the computer is set to. Set before anything is drawn, so nothing flashes.
+      let theme;
+      try { theme = localStorage.getItem("codeling:theme"); } catch {}
+      document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     </script>
   </head>
   <body>

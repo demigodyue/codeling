@@ -54,13 +54,6 @@
     transform: translateY(2em);
   }
 }
-/* The hero's lottie stickers: scale 0.2, rotate -90° → rest. */
-@keyframes wp-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.2) rotate(-90deg);
-  }
-}
 /* #navContainer drops from y -300%. */
 @keyframes wp-nav-in {
   from {
@@ -94,26 +87,6 @@
     transform: translateY(40%) scale(0.75);
   }
 }
-@keyframes wp-float-bob {
-  from {
-    transform: translate3d(0, calc(var(--float-y, 14px) * -1), 0) rotate(calc(var(--float-r, 4deg) * -1));
-  }
-  to {
-    transform: translate3d(0, var(--float-y, 14px), 0) rotate(var(--float-r, 4deg));
-  }
-}
-@keyframes wp-hero-exit {
-  to {
-    transform: translateY(-14vh) scale(0.84);
-    opacity: 0;
-  }
-}
-@keyframes wp-hero-fan {
-  to {
-    translate: 0 calc((var(--li) - 3.5) * -2.6vh);
-    rotate: calc((var(--li) - 3.5) * 5deg);
-  }
-}
 /* [data-anim-hero] title: characters slide in from the last one back (stagger 0.015s, from "end"). */
 .chars .char {
   display: inline-block;
@@ -133,11 +106,6 @@
 .load-fade {
   animation: wp-load-in 0.525s var(--ease-slush-bounce) both;
   animation-delay: calc(var(--load-delay) + 0.5s);
-}
-/* Lottie stickers: random order (--r), 0.1s apart. */
-.load-pop {
-  animation: wp-pop 1s var(--ease-slush-bounce) both;
-  animation-delay: calc(var(--load-delay) + 0.5s + var(--r, 0) * 0.1s);
 }
 /* [data-home-sub-el]: the home tagline lines, 1.5s in, 0.3s apart. */
 .home-sub {
@@ -340,21 +308,6 @@
   }
 }
 
-.marquee {
-  position: relative;
-  overflow: hidden;
-}
-.marquee__scroll {
-  display: flex;
-  width: 120%;
-  margin-left: -10%;
-  will-change: transform;
-}
-.marquee__collection {
-  display: flex;
-  flex: none;
-  will-change: transform;
-}
 
 
 .char-word { display: inline-block; white-space: nowrap; }
@@ -379,13 +332,6 @@
 .swing-panel { display: none; position: fixed; inset: 0; z-index: -1; width: 100vw; height: 100vh; border-radius: 2rem; place-items: center; font: var(--display); font-size: 46vh; color: #0d1f4a; pointer-events: none; }
 :root[data-swing-panels] .swing-panel { display: grid; }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .hero-scroll { view-timeline: --hero block; }
-    .hero-exit { animation: wp-hero-exit linear both; animation-timeline: --hero; animation-range: exit 0% exit 75%; }
-    .hero-fan .roll { animation: wp-hero-fan linear both; animation-timeline: --hero; animation-range: exit 0% exit 90%; }
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-duration: 1ms !important; transition-delay: 0s !important; animation: none !important; scroll-behavior: auto !important; }
   .roll__copy:nth-child(n + 2), .roll__el--next { display: none; }

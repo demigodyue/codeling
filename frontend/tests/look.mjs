@@ -1,10 +1,11 @@
 // Walks through the built site like a learner, and saves pictures in tests/shots.
+// Uses the running containers with SITE=http://localhost:8080/ and the build in ../site without it.
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 import { preview } from "vite";
 mkdirSync("tests/shots", { recursive: true });
-const server = await preview({ preview: { port: 5198 } });
-const url = server.resolvedUrls.local[0];
+const server = process.env.SITE ? undefined : await preview({ preview: { port: 5198 } });
+const url = process.env.SITE ?? server.resolvedUrls.local[0];
 const browser = await chromium.launch();
 const errors = [];
 const open = async (o) => {
@@ -34,9 +35,11 @@ async function walk(name, o) {
   const shot = (n) => p.screenshot({ path: `tests/shots/${name}-${n}.png` });
   const show = async (sel) => { await p.locator(sel).first().evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - 130)); await p.waitForTimeout(1100); };
   await p.goto(url); await p.waitForTimeout(3000); await shot("home-1"); await wide(p, `${name} home`);
+  await p.locator(".taken .tabs button", { hasText: "Rust" }).click(); await p.locator(".taken-code button").nth(2).click(); await p.waitForTimeout(700); await shot("taken");
+  ok((await p.locator(".taken-says").innerText()).includes("Adds 5"), `${name}: the home page explains a piece of Rust`);
   const pin = await p.locator(".layers").evaluate((el) => [el.offsetTop, el.offsetHeight - innerHeight]);
   for (const [n, at] of [["2", 0.02], ["3", 0.55], ["4", 1]]) { await p.evaluate((y) => scrollTo(0, y), pin[0] + pin[1] * at); await p.waitForTimeout(1300); await shot(`home-${n}`); }
-  for (const [n, sel] of [["5", ".strips"], ["6", ".pitch"], ["7", ".band[data-lang=html]"], ["8", ".band[data-lang=css]"], ["9", ".soon"]]) { await show(sel); await shot(`home-${n}`); }
+  for (const [n, sel] of [["5", ".langs"], ["6", ".pitch"], ["7", ".mistakes"], ["8", ".foot"]]) { await show(sel); await shot(`home-${n}`); }
   if (o.isMobile) await p.evaluate(() => scrollTo(0, 0));
   await p.locator(".top nav a", { hasText: "JavaScript" }).click(); await p.waitForTimeout(620); await shot("swing"); await p.waitForSelector(".chapter-list"); await p.waitForTimeout(2300); await shot("path"); await wide(p, `${name} path`);
   if (o.isMobile) { await p.locator(".side-open").click(); await p.waitForTimeout(700); await shot("side"); }
@@ -54,6 +57,12 @@ async function walk(name, o) {
   ok((await p.locator("#task .problem").innerText()).includes("line 2"), `${name}: mistake shows its line`);
   await typeIn(p, 'city = "Rome"\nprint(city)', TASK); await p.getByText("Check my code").click(); await p.waitForSelector(".done-note"); await show("#task"); await shot("6right");
   ok(await p.locator(".notes .note").count() > 0, `${name}: first badge shows`);
+  if (process.env.SITE) {
+    await p.goto(url + "#/learn/java/jv-hello"); await p.waitForSelector("#try .cm-content"); await p.locator("#try").getByRole("button", { name: "Run", exact: true }).click(); await p.waitForSelector("#try .line");
+    ok((await p.locator("#try .lines").innerText()).includes("Hello"), `${name}: Java runs through the backend and the runner`);
+  }
+  await p.goto(url + "#/learn/sql/sql-select"); await p.waitForSelector("#try .cm-content"); await p.locator("#try").getByRole("button", { name: "Run", exact: true }).click(); await p.waitForSelector("#try .bench-out table"); await wide(p, `${name} sql`);
+  ok((await p.locator("#try .bench-out").innerText()).includes("Miso"), `${name}: SQL shows a table`);
   await p.goto(url + "#/play"); await p.waitForSelector(".cm-content"); await p.waitForTimeout(900); await shot("play"); await wide(p, `${name} play`);
   await p.frameLocator("iframe").getByRole("button").click(); await p.waitForTimeout(100);
   ok((await p.frameLocator("iframe").locator("p").innerText()) === "Presses: 1", `${name}: playground page works`);
@@ -67,11 +76,10 @@ async function walk(name, o) {
 }
 async function loops() {
   const p = await open({ viewport: { width: 1200, height: 800 } });
-  await p.goto(url + "#/play"); await p.getByRole("button", { name: "JavaScript" }).first().click(); await p.waitForTimeout(500);
-  await p.locator(".play-head .tabs button").nth(1).click(); await p.waitForSelector(".cm-content"); await p.waitForTimeout(400);
+  await p.goto(url + "#/play"); await p.locator(".play-langs button", { hasText: "JavaScript" }).click(); await p.waitForSelector(".cm-content"); await p.waitForTimeout(400);
   await typeIn(p, "while (true) {}"); await p.getByRole("button", { name: "Run", exact: true }).click(); await p.waitForSelector(".problem", { timeout: 9000 });
   ok((await p.locator(".problem").innerText()).includes("never stopped"), "endless JavaScript loop is stopped");
-  await p.locator(".play-head .tabs button").nth(2).click(); await p.waitForTimeout(500);
+  await p.locator(".play-langs button", { hasText: "Python" }).click(); await p.waitForTimeout(500);
   await typeIn(p, "while True:\n    pass"); await p.getByRole("button", { name: "Run", exact: true }).click(); await p.waitForSelector(".problem", { timeout: 25000 });
   await typeIn(p, "print(6 * 7)"); await p.getByRole("button", { name: "Run", exact: true }).click(); await p.waitForFunction(() => document.querySelector(".lines")?.innerText.includes("42"), undefined, { timeout: 25000 });
   ok(true, "endless Python loop is stopped, and Python works again after it");
@@ -107,8 +115,8 @@ if (!process.argv.includes("--frames")) await Promise.all([
     await p.context().close();
   })(),
 ]).catch((e) => { console.log("STOPPED", e.message); process.exitCode = 1; });
-await frames();
+if (!process.env.CI) await frames();
 console.log(errors.length ? "Errors:\n" + [...new Set(errors)].join("\n") : "No browser errors");
 await browser.close();
-await server.close();
+await server?.close();
 process.exit();

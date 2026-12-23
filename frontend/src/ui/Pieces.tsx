@@ -56,7 +56,7 @@ export function Pieces({ code, lang, parts, onAll }: { code: string; lang: Lang;
 
   return (
     <div className="pieces" ref={root}>
-      <pre className="code-sheet">
+      <pre className="code-sheet dark">
         <code>
           {segs.map((s, i) =>
             s.parts.length ? (

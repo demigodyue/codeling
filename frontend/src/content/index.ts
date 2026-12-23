@@ -1,4 +1,3 @@
-import { loadSyntax } from "../ui/syntax";
 import { type Lang } from "./langs";
 import { parseCourse } from "./parse";
 import type { Course } from "./types";
@@ -11,7 +10,7 @@ const cache = new Map<Lang, Promise<Course>>();
 export function loadCourse(id: Lang) {
   let c = cache.get(id);
   if (!c) {
-    c = Promise.all([files[`./${id}.txt`](), loadSyntax(id)]).then(([raw]) => parseCourse(id, raw));
+    c = files[`./${id}.txt`]().then((raw) => parseCourse(id, raw));
     c.catch(() => cache.delete(id));
     cache.set(id, c);
   }

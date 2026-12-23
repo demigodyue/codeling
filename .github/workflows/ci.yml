@@ -1,0 +1,97 @@
+name: CI
+# Checks the frontend, the backend and the real containers. The release workflow runs these same checks first.
+on:
+  push:
+    branches: [develop, test]
+  pull_request:
+    branches: [develop, test, release, main]
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  flow:
+    name: Branch order
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Changes go develop, test, release, main
+        env:
+          FROM: ${{ github.head_ref }}
+          TO: ${{ github.base_ref }}
+        run: |
+          case "$TO:$FROM" in
+            develop:* | test:develop | release:test | main:release | main:hotfix/*) echo "ok" ;;
+            *) echo "::error::$FROM can't go into $TO. The order is develop, test, release, main (or hotfix/... into main)."; exit 1 ;;
+          esac
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1 }
+      - run: npm run typecheck
+      - name: Read every lesson file
+        run: npm run test:content
+      - run: npm run build
+      - name: Known security problems
+        run: npm audit --omit=dev --audit-level=high
+
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - name: Known security problems
+        run: npm audit --omit=dev --audit-level=high
+
+  containers:
+    name: Containers and lessons
+    needs: [frontend, backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      # The tests send far more programs than one learner does.
+      RUNS_PER_MINUTE: 100000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: docker compose build
+      - run: docker compose up -d --wait --no-build
+      - name: The box that runs learners' code is safe
+        run: npm run test:runner
+      - name: Every lesson, with the real languages
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npm run assets
+          npm test
+      - name: Walk through the site on a computer and a phone
+        working-directory: frontend
+        run: SITE=http://localhost:8080/ node tests/look.mjs
+      - name: Container logs
+        if: failure()
+        run: docker compose logs --tail 200
+      - name: Pictures of the walk
+        if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: pictures, path: frontend/tests/shots/*.png, if-no-files-found: ignore, retention-days: 7 }

@@ -69,7 +69,7 @@ export function Bench({ lang, code, onCode, page, css, stdin, data, onStdin, onR
   const asks = !asPage && !!pathInfo(lang).asks?.test(code);
   return (
     <div className="bench">
-      <section className="bench-code" aria-label="Your code">
+      <section className="bench-code dark" aria-label="Your code">
         <header>
           <h3>{pathInfo(lang).name}</h3>
           {onReset && <button className="btn icon" onClick={onReset} aria-label="Start this code again" title="Start this code again"><RotateCcw size={18} /></button>}
@@ -88,7 +88,7 @@ export function Bench({ lang, code, onCode, page, css, stdin, data, onStdin, onR
         )}
         <ProblemNote problem={problem} />
         <footer>
-          <button className="btn" onClick={start} disabled={!!busy}><Play size={18} fill="currentColor" /> Run</button>
+          <button className={actions ? "btn quiet" : "btn go"} onClick={start} disabled={!!busy}><Play size={18} fill="currentColor" /> Run</button>
           {actions}
         </footer>
       </section>

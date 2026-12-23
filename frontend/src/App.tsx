@@ -2,7 +2,6 @@ import { Moon, Sun } from "lucide-react";
 import { motion, MotionConfig } from "motion/react";
 import { Component, type ComponentType, lazy, type ReactNode, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { type Course as C, type Lang, loadCourse, PATHS } from "./content";
-import { MouseDepth } from "./motion/mouse-depth";
 import { PageSwing } from "./motion/page-swing";
 import { ScrollMotion } from "./motion/scroll-motion";
 import { jumpTop } from "./motion/smooth";
@@ -30,6 +29,9 @@ function later<P extends object>(get: () => Promise<ComponentType<P>>) {
 const [Learn, getLearn] = later(() => import("./ui/Learn").then((m) => m.Learn));
 const [Playground, getPlay] = later(() => import("./ui/Playground").then((m) => m.Playground));
 
+/** A course and the colours for its code. Code editing is big, so the first page doesn't load it. */
+const openCourse = (lang: Lang) => Promise.all([loadCourse(lang), import("./ui/syntax").then((m) => m.loadSyntax(lang))]).then(([c]) => c);
+
 class Catch extends Component<{ children: ReactNode }, { bad: boolean }> {
   state = { bad: false };
   static getDerivedStateFromError() {
@@ -50,7 +52,7 @@ function Course({ lang, id }: { lang: Lang; id?: string }) {
   useEffect(() => {
     let live = true;
     setBad(false);
-    loadCourse(lang).then((c) => live && setCourse(c), () => live && setBad(true));
+    openCourse(lang).then((c) => live && setCourse(c), () => live && setBad(true));
     return () => void (live = false);
   }, [lang, again]);
   if (bad) return <main className="lost"><h1>The lessons didn't load</h1><p>Check your internet connection, then try again.</p><button className="btn big" onClick={() => setAgain(again + 1)}>Try again</button></main>;
@@ -61,8 +63,7 @@ function Course({ lang, id }: { lang: Lang; id?: string }) {
 }
 
 function Theme() {
-  const system = matchMedia("(prefers-color-scheme: dark)");
-  const [dark, setDark] = useState(() => (document.documentElement.dataset.theme ?? (system.matches ? "dark" : "light")) === "dark");
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
   const flip = () => {
     const t = dark ? "light" : "dark";
     document.documentElement.dataset.theme = t;
@@ -80,7 +81,7 @@ export function App() {
   const [page, lang, id] = useRoute();
   const p = useProgress();
   const l = levelOf(totalXp(p));
-  const path = PATHS.find((x) => x.id === lang);
+  const path = page === "learn" ? PATHS.find((x) => x.id === lang) : undefined;
   // Lessons of one language share a page, so the side list keeps its place.
   const place = page === "learn" ? `learn/${lang}` : page;
   useLayoutEffect(jumpTop, [page, lang, id]);
@@ -90,7 +91,7 @@ export function App() {
     const point = (e: Event) => {
       const to = (e.target as Element).closest?.("a")?.getAttribute("href")?.match(/^#\/learn\/(\w+)/)?.[1];
       const next = PATHS.find((x) => x.id === to);
-      if (next) loadCourse(next.id).catch(() => {});
+      if (next) openCourse(next.id).catch(() => {});
     };
     addEventListener("pointerover", point, { passive: true });
     return () => (clearTimeout(t), removeEventListener("pointerover", point));
@@ -99,29 +100,32 @@ export function App() {
     // On phones the strip is wider than the screen: bring the current page into view.
     const strip = document.querySelector<HTMLElement>(".top nav");
     const on = strip?.querySelector<HTMLElement>("[aria-current]");
-    if (strip && on) strip.scrollTo({ left: on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+    const show = () => strip && on?.isConnected && strip.scrollTo({ left: on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+    show();
+    // The names get wider when the real letters arrive.
+    document.fonts.ready.then(show);
   }, [place]);
   useEffect(() => {
     const name = page === "learn" ? path?.name : page === "play" ? "Playground" : page === "me" ? "My progress" : undefined;
     document.title = name ? `${name} | Codeling` : "Codeling: learn to code from zero";
   }, [page, path]);
-  const links = [...PATHS.map((x) => [`learn/${x.id}`, x.name] as const), ["play", "Playground"] as const, ["me", "Progress"] as const];
   return (
     <MotionConfig reducedMotion="user">
       <a className="skip" href="#content" onClick={(e) => { e.preventDefault(); document.querySelector<HTMLElement>("#content")?.focus(); }}>Skip to the page</a>
       <header className="top">
         <div className="top-row">
-          <a className="logo" href="#/"><svg viewBox="0 0 34 24" aria-hidden="true"><path className="logo-a" d="M1 4h12v14H1z" /><path className="logo-b" d="M17 4h16v6H17zM17 13h9v5h-9z" /></svg>Codeling</a>
+          <a className="logo" href="#/" aria-label="Codeling, home"><svg viewBox="0 0 34 24" aria-hidden="true"><path className="logo-a" d="M1 4h12v14H1z" /><path className="logo-b" d="M17 4h16v6H17zM17 13h9v5h-9z" /></svg><span>Codeling</span></a>
           <Search />
-          <a className="chip" href="#/me" aria-label={`Level ${l.level}, ${l.into} of ${l.need} XP`}>
+          <a className="top-link" href="#/play" aria-current={page === "play" ? "page" : undefined}>Playground</a>
+          <a className="chip" href="#/me" aria-current={page === "me" ? "page" : undefined} aria-label={`My progress: level ${l.level}, ${l.into} of ${l.need} XP`}>
             <strong key={l.level}>{l.level}</strong>
             <span className="bar" aria-hidden="true"><motion.i initial={false} animate={{ scaleX: l.into / l.need }} transition={{ type: "spring", stiffness: 90, damping: 18 }} /></span>
           </a>
           <Theme />
         </div>
-        <nav aria-label="Main menu">
-          {links.map(([to, name]) => (
-            <a key={to} href={`#/${to}`} aria-current={to === place ? "page" : undefined}>{to === place && <motion.span layoutId="nav" className="nav-back" transition={{ type: "spring", stiffness: 480, damping: 38 }} />}<span>{name}</span></a>
+        <nav aria-label="Languages">
+          {PATHS.map(({ id, name }) => (
+            <a key={id} data-lang={id} href={`#/learn/${id}`} aria-current={path?.id === id ? "page" : undefined}>{path?.id === id && <motion.span layoutId="nav" className="nav-back" transition={{ type: "spring", stiffness: 480, damping: 38 }} />}<span>{name}</span></a>
           ))}
         </nav>
       </header>
@@ -133,7 +137,6 @@ export function App() {
       <Cheers />
       <PageSwing />
       <ScrollMotion />
-      <MouseDepth />
     </MotionConfig>
   );
 }

@@ -3,3 +3,4 @@
 *.wasm binary
 *.zip binary
 *.woff2 binary
+*.cmd text eol=crlf

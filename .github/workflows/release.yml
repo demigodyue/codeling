@@ -1,0 +1,64 @@
+name: Release
+# release branch: images tagged "next", to try out. main branch: images tagged "latest" and with the version.
+on:
+  push:
+    branches: [release, main]
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  images:
+    name: Images (${{ matrix.arch }})
+    needs: check
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, machine: ubuntu-latest }
+          - { arch: arm64, machine: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 40
+    permissions: { contents: read, packages: write }
+    env:
+      CODELING_IMAGES: ghcr.io/${{ github.repository_owner }}
+      CODELING_TAG: ${{ github.sha }}-${{ matrix.arch }}
+      RUNS_PER_MINUTE: 100000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - run: docker compose build
+      # Only images that passed the runner tests on this kind of machine are published.
+      - run: docker compose up -d --wait --no-build
+      - run: npm run test:runner
+      - uses: docker/login-action@v4
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - run: docker compose push
+
+  publish:
+    name: Publish
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: One name for both kinds of machines
+        env:
+          OWNER: ${{ github.repository_owner }}
+          SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$BRANCH" = main ]; then tags="latest $(node -p 'require("./package.json").version')"; else tags="next"; fi
+          for part in frontend backend runner; do
+            image="ghcr.io/$OWNER/codeling-$part"
+            for tag in $tags; do
+              docker buildx imagetools create -t "$image:$tag" "$image:$SHA-amd64" "$image:$SHA-arm64"
+            done
+          done

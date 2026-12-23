@@ -1,0 +1,15 @@
+{
+  "name": "codeling",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "setup": "npm ci --prefix backend && npm ci --prefix frontend",
+    "up": "docker compose up --build",
+    "dev": "npm run dev --prefix frontend",
+    "typecheck": "npm run typecheck --prefix backend && npm run typecheck --prefix frontend",
+    "test": "npm test --prefix backend && npm run test:runner && npm test --prefix frontend",
+    "test:runner": "node --test runner/test/box.test.ts"
+  }
+}

@@ -27,7 +27,7 @@ export const LANGUAGES: Record<string, Language> = {
   cpp: { file: "main.cpp", build: ["g++", "-std=c++20", "-Wall", "-O1", "-o", "main", "main.cpp"], start: ["./main"], memory: native },
   csharp: {
     file: "main.cs",
-    build: [...csc, "-nologo", "-noconfig", "-nostdlib", "-nullable:enable", "-langversion:latest", "-out:main.dll", "@/opt/dotnet/refs.rsp", "/opt/dotnet/Usings.cs", "main.cs"],
+    build: [...csc, "-nologo", "-noconfig", "-nostdlib", "-nullable:enable", "-langversion:latest", "-debug:embedded", "-out:main.dll", "@/opt/dotnet/refs.rsp", "/opt/dotnet/Usings.cs", "main.cs"],
     start: ["/opt/dotnet/dotnet", "exec", "--runtimeconfig", "/opt/dotnet/main.runtimeconfig.json", "main.dll"],
     env: { DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1", DOTNET_GCHeapHardLimit: "0xC800000", DOTNET_TieredPGO: "0", DOTNET_gcServer: "0", DOTNET_EnableDiagnostics: "0" },
   },

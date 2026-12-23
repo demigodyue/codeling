@@ -10,7 +10,8 @@
     "prebuild": "npm run assets",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "node tests/run.mjs"
+    "test": "node tests/run.mjs",
+    "test:content": "node tests/content.mts"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

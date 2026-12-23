@@ -209,7 +209,7 @@ export function Learn({ course, item }: { course: Course; item?: Item }) {
       <button className="btn side-open" onClick={() => setOpen(true)} aria-expanded={open}><ListTree size={18} aria-hidden="true" /> All {pathInfo(course.id).name} lessons</button>
       <Side course={course} id={item?.id} open={open} onClose={close} />
       {item ? <Read key={item.id} course={course} item={item} /> : <Overview course={course} />}
-      {item?.kind === "lesson" && <Rail key={item.id} course={course} />}
+      {item?.kind === "lesson" && <Rail key={`rail-${item.id}`} course={course} />}
     </main>
   );
 }

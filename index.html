@@ -1,5 +1,12 @@
 <!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <title>Codeling</title>
-<meta http-equiv="refresh" content="0; url=site/index.html">
-<p><a href="site/index.html">Open Codeling</a></p>
+<p id="text">Opening Codeling...</p>
+<script>
+  // For Live Server: goes to the built site, if there is one.
+  fetch("site/index.html", { method: "HEAD" })
+    .then((r) => { if (!r.ok) throw 0; location.replace("site/index.html" + location.hash); })
+    .catch(() => { text.textContent = "The site isn't built yet. Double-click start.cmd (Windows) or run ./start.sh, then open http://localhost:8080."; });
+</script>
+</html>

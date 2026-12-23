@@ -1,10 +1,13 @@
-import { Heart, MousePointer2 } from "lucide-react";
-import { motion } from "motion/react";
-import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
-import { type Item, type Lang, loadCourse, PATHS, pathInfo } from "../content";
-import { ScrollMarquee } from "../motion/scroll-marquee";
+import { ArrowRight, Heart, MousePointer2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { type CSSProperties, useEffect, useState } from "react";
+import { GROUPS, type Item, type Lang, loadCourse, PATHS, pathInfo } from "../content";
 import { Chars, Flip, LetterRoll, ScrubWords } from "../motion/type";
+import { explain } from "../run/explain";
 import { doneIn, type Progress, useProgress } from "../store";
+import { EXAMPLES, MISTAKES } from "./examples";
+import { Taken, Tinted } from "./Taken";
+import { Words } from "./Words";
 
 const v = (vars: Record<string, number | string>) => vars as CSSProperties;
 
@@ -23,7 +26,7 @@ function Continue({ p }: { p: Progress }) {
     }, () => {});
     return () => void (live = false);
   }, [last.lang, last.id, p]);
-  return <Flip className="load-stagger" style={v({ "--i": 1 })} href={`#/learn/${last.lang}${item ? `/${item.id}` : ""}`}>Continue {pathInfo(last.lang).name}{item && `: ${item.title}`}</Flip>;
+  return <Flip href={`#/learn/${last.lang}${item ? `/${item.id}` : ""}`}>Continue {pathInfo(last.lang).name}{item && `: ${item.title}`}</Flip>;
 }
 
 export function Bar({ value, of, label }: { value: number; of: number; label: string }) {
@@ -34,46 +37,54 @@ export function Bar({ value, of, label }: { value: number; of: number; label: st
   );
 }
 
-const K = ({ children }: { children: ReactNode }) => <span className="tok-keyword">{children}</span>;
-const S = ({ children }: { children: ReactNode }) => <span className="tok-string">{children}</span>;
-const N = ({ children }: { children: ReactNode }) => <span className="tok-typeName">{children}</span>;
-const D = ({ children }: { children: ReactNode }) => <span className="tok-number">{children}</span>;
-
-/** One short example for each language, and what it does. */
-const EXAMPLES: Partial<Record<Lang, { first: string; small: ReactNode; code: ReactNode; shows: ReactNode }>> = {
-  html: {
-    first: "h-what",
-    small: <>{"<"}<N>button</N>{">"}{"\n  Press me\n</"}<N>button</N>{">"}</>,
-    code: <>{"<"}<N>h1</N>{">My first page</"}<N>h1</N>{">\n<"}<N>p</N>{">I made this!</"}<N>p</N>{">\n<"}<N>button</N>{">Press me</"}<N>button</N>{">"}</>,
-    shows: <div className="shows-html"><b>My first page</b><span>I made this!</span><i>Press me</i></div>,
-  },
-  css: {
-    first: "c-what",
-    small: <><N>h1</N>{" {\n  "}<N>color</N>{": "}<D>tomato</D>{";\n}"}</>,
-    code: <><N>button</N>{" {\n  "}<N>background</N>{": "}<D>tomato</D>{";\n  "}<N>color</N>{": "}<D>white</D>{";\n  "}<N>border-radius</N>{": "}<D>12px</D>{";\n}"}</>,
-    shows: <div className="shows-css"><i>Press me</i></div>,
-  },
-  js: {
-    first: "j-log",
-    small: <><K>let</K>{" score = "}<D>0</D>{";\nscore = score + "}<D>1</D>{";"}</>,
-    code: <><K>const</K>{" friends = ["}<S>"Ana"</S>{", "}<S>"Ben"</S>{"];\n\n"}<K>for</K>{" ("}<K>const</K>{" friend "}<K>of</K>{" friends) {\n  console.log("}<S>"Hi "</S>{" + friend);\n}"}</>,
-    shows: <pre>{"Hi Ana\nHi Ben"}</pre>,
-  },
-  python: {
-    first: "p-print",
-    small: <>{"name = "}<S>"Sam"</S>{"\nprint("}<S>"Hi"</S>{", name)"}</>,
-    code: <>{"price = "}<D>12</D>{"\nmoney = "}<D>50</D>{"\n\n"}<K>if</K>{" money > price:\n    print("}<S>"You can buy it!"</S>{")"}</>,
-    shows: <pre>You can buy it!</pre>,
-  },
-};
-const FLOATS = [
-  { tilt: "-6deg", depth: -0.6, drift: -45, dur: "6.5s", delay: "-1s" },
-  { tilt: "8deg", depth: 0.7, drift: -35, dur: "7.2s", delay: "-3s" },
-  { tilt: "5deg", depth: -0.45, drift: -15, dur: "5.8s", delay: "-2s" },
-  { tilt: "-7deg", depth: 0.55, drift: -22, dur: "6.8s", delay: "-4s" },
-];
-const STRIP_A = ["<button>", 'print("Hi")', "color: tomato", "let score = 0", "<img>", "if hungry:"];
-const STRIP_B = ["for friend of friends", "display: flex", "<h1>Hello</h1>", "def bake():", "onclick", "margin: auto"];
+/** All languages in one list. The one you point at shows its code on the right. */
+function Languages() {
+  const p = useProgress();
+  const [on, setOn] = useState<Lang>("python");
+  const ex = EXAMPLES[on];
+  const info = pathInfo(on);
+  return (
+    <section className="langs" id="languages" aria-labelledby="langs-title">
+      <h2 id="langs-title"><Chars text="What do you want to make?" /></h2>
+      <div className="langs-body">
+        <div>
+          {GROUPS.map((g) => (
+            <div key={g.id} className="langs-group">
+              <h3>{g.name}</h3>
+              <ul>
+                {PATHS.filter((x) => x.group === g.id).map((x) => {
+                  const n = doneIn(p, x.id);
+                  return (
+                    <li key={x.id} data-lang={x.id}>
+                      <a href={`#/learn/${x.id}`} data-on={x.id === on || undefined} onPointerEnter={(e) => e.pointerType === "mouse" && setOn(x.id)} onFocus={() => setOn(x.id)}>
+                        {x.id === on && <motion.span layoutId="langs-on" className="langs-back" transition={{ type: "spring", stiffness: 420, damping: 38 }} />}
+                        <strong>{x.name}</strong>
+                        <span>{x.job}</span>
+                        <small>{n ? `${n} of ${x.size} done` : `${x.size} lessons`}</small>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="langs-view" data-lang={on} aria-hidden="true">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div key={on} className="langs-card" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ type: "spring", stiffness: 380, damping: 34, opacity: { duration: 0.14 } }}>
+              <b>{info.name}</b>
+              <p>{info.goodFor}</p>
+              <pre className="dark"><Tinted code={ex.code} /></pre>
+              {on === "html" ? <div className="shows-page"><b>My first page</b><span>I made this!</span><i>Press me</i></div>
+                : on === "css" ? <div className="shows-page shows-css"><i>Press me</i></div>
+                : <pre className="shows">{ex.shows}</pre>}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 /** A page pulled into its three layers as you scroll: --p goes from 0 to 1 while the scene stays on screen. */
 function Layers() {
@@ -100,78 +111,52 @@ function Layers() {
   );
 }
 
+function Mistakes() {
+  return (
+    <section className="mistakes" aria-labelledby="mistakes-title">
+      <h2 id="mistakes-title"><Chars text="When your code breaks, we say why" /></h2>
+      <p className="mistakes-lede">Everybody makes mistakes, also after twenty years. The computer explains them badly. We put them in plain words and show you the line.</p>
+      <ul data-reveal="cards">
+        {MISTAKES.map((m, i) => (
+          <li key={m.lang} className="reveal-card" data-lang={m.lang} style={v({ "--i": i, "--n": 3 })}>
+            <pre className="dark">{m.code.split("\n").map((l, k) => <span key={k} data-bad={k + 1 === m.line || undefined}><Tinted code={l || " "} /></span>)}</pre>
+            <div>
+              <p className="mistakes-raw"><span>{pathInfo(m.lang).name} says</span><code>{m.raw}</code></p>
+              <p className="mistakes-plain"><span>Codeling says</span><Words>{`Look at line ${m.line}. ${explain(m.lang, m.raw, m.line).plain}`}</Words></p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function Home() {
   const p = useProgress();
   return (
     <main className="home">
-      <section className="hero hero-scroll" aria-labelledby="hero-title">
-        {PATHS.filter((x) => EXAMPLES[x.id]).map((x, i) => {
-          const f = FLOATS[i];
-          return (
-            <div key={x.id} className={`float float-${i}`} data-depth={f.depth} data-parallax data-parallax-trigger="section" data-parallax-start="0" data-parallax-end={f.drift} data-parallax-scroll-start="top top" data-parallax-scroll-end="bottom top">
-              <div className="load-pop" style={v({ "--r": i })}>
-                <a href={`#/learn/${x.id}`} data-lang={x.id} className="float-card" style={v({ rotate: f.tilt, "--float-dur": f.dur, "--float-delay": f.delay })}>
-                  <strong>{x.name}</strong>
-                  <pre aria-hidden="true">{EXAMPLES[x.id]!.small}</pre>
-                </a>
-              </div>
-            </div>
-          );
-        })}
-        <div className="hero-words hero-exit">
-          <h1 id="hero-title"><span className="home-sub" style={v({ "--i": 0 })}>Learn to code,</span> <span className="home-sub" style={v({ "--i": 1 })}>one small piece at a time.</span></h1>
-          <p className="load-stagger" style={v({ "--i": 0 })}>Plain words, real code, and something to build in every lesson. You don't need to know anything yet.</p>
+      <section className="hero" aria-labelledby="hero-title">
+        <h1 id="hero-title"><span><Chars load text="Learn to code," /></span> <span><Chars load text="one small piece at a time" /></span></h1>
+        <div className="hero-row load-stagger" style={v({ "--i": 0 })}>
+          <p>Plain words, real code, and something to build in every lesson. You don't need to know anything yet.</p>
           <div className="row">
-            {p.last ? <Continue p={p} /> : <Flip className="load-stagger" style={v({ "--i": 1 })} href="#/learn/html/h-what">Start from zero</Flip>}
-            <Flip quiet tone="sky" className="load-stagger" style={v({ "--i": 2 })} href="#/play">Open the playground</Flip>
+            {p.last ? <Continue p={p} /> : <Flip href="#/learn/html/h-what">Start from zero</Flip>}
+            <Flip quiet tone="sky" href="#/play">Open the playground</Flip>
           </div>
         </div>
-        <p aria-hidden="true" className="wordmark hero-fan"><LetterRoll text="CODELING" /></p>
+        <div className="load-stagger" style={v({ "--i": 1 })}><Taken /></div>
       </section>
-
+      <Languages />
       <Layers />
-
-      <div className="strips" aria-hidden="true">
-        {[STRIP_A, STRIP_B].map((words, r) => (
-          <ScrollMarquee key={r} direction={r ? "right" : "left"} speed={20} className={`strip strip-${r}`}>
-            {words.map((w) => <span key={w} className="strip-word">{w}</span>)}
-          </ScrollMarquee>
-        ))}
-      </div>
-
       <section className="pitch"><ScrubWords text="Read a little. Change the code and see what happens. Then build it yourself, and we check it with you." /></section>
-
-      <div className="bands" id="languages">
-        <h2 className="sr">Choose a language</h2>
-        {PATHS.filter((x) => EXAMPLES[x.id]).map((x) => {
-          const n = doneIn(p, x.id);
-          const ex = EXAMPLES[x.id]!;
-          return (
-            <section key={x.id} className="band" data-lang={x.id} aria-labelledby={`band-${x.id}`}>
-              <div className="band-words">
-                <h3 id={`band-${x.id}`}><Chars text={x.name} /></h3>
-                <p className="band-job">{x.job}</p>
-                <p>{x.goodFor}</p>
-                <div className="row"><Flip href={`#/learn/${x.id}`} tone="mint">{n ? `Continue ${x.name}` : `Learn ${x.name}`}</Flip><span>{n ? `${n} of ${x.size} finished` : `${x.size} lessons and challenges`}</span></div>
-              </div>
-              <div data-reveal="cards" className="band-example">
-                <div className="reveal-card example">
-                  <h4>{x.name} example</h4>
-                  <pre>{ex.code}</pre>
-                  <div className="shows"><span>What you see</span>{ex.shows}</div>
-                  <a className="btn go" href={`#/learn/${x.id}/${ex.first}`}>Try it yourself</a>
-                </div>
-              </div>
-            </section>
-          );
-        })}
-      </div>
-
-      <section className="soon">
-        <h2><Chars text="Being built next" /></h2>
-        <p>These languages aren't here yet.</p>
-        <ul></ul>
-      </section>
+      <Mistakes />
+      <footer className="foot">
+        <div className="foot-row">
+          <p>Free, and your progress stays in this browser.</p>
+          <a href="#/learn/python">Never coded before? Start with Python <ArrowRight size={20} aria-hidden="true" /></a>
+        </div>
+        <p aria-hidden="true" className="wordmark" data-reveal="roll" data-reveal-at="95"><LetterRoll text="CODELING" /></p>
+      </footer>
     </main>
   );
 }

@@ -1,0 +1,6 @@
+# Weekly pull requests with newer packages. They go into develop, like every other change.
+version: 2
+updates:
+  - { package-ecosystem: npm, directories: [/frontend, /backend, /runner/tools], target-branch: develop, schedule: { interval: weekly }, groups: { packages: { patterns: ["*"], update-types: [minor, patch] } } }
+  - { package-ecosystem: docker, directories: [/frontend, /backend, /runner], target-branch: develop, schedule: { interval: weekly } }
+  - { package-ecosystem: github-actions, directory: /, target-branch: develop, schedule: { interval: weekly } }

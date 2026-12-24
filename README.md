@@ -2,7 +2,17 @@
 
 A website that teaches coding to people who have never done it. Every piece of code is taken apart and explained in plain words. Then you build something yourself, and it is checked by the real language.
 
-14 languages, 361 lessons and challenges: HTML, CSS, JavaScript, TypeScript, Node.js, PHP, Python, SQL, Java, C#, Go, C, C++ and Rust. There is also a playground, with levels, badges and a dark mode.
+14 languages, 435 lessons, challenges, workshops and reviews: HTML, CSS, JavaScript, TypeScript, Node.js, PHP, Python, SQL, Java, C#, Go, C, C++ and Rust. There is also a playground, with levels, badges and a dark mode.
+
+How a chapter works:
+
+1. **Lessons** explain one idea, let you guess what the code shows, and end with a small task.
+2. **Challenges** come in between, without step-by-step help.
+3. A **workshop** in every language builds one program in small checked steps.
+4. A **project** is yours to build.
+5. A **review** repeats the chapter and asks 10 questions. A wrong one comes back.
+
+After that, **Practice** asks about each lesson again after 1, 3, 7, 14, 30 and 60 days, just before you would forget it. Every language also has a searchable **cheat sheet**.
 
 ## Start it
 

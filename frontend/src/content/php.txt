@@ -456,6 +456,106 @@ echo biggest([-5, -2]) . "\n";
 !/\b(max|sort|rsort)\s*\(/.test($src) :: Use a loop and not `max` or `sort`
 $lines[0] === "9" :: The biggest of 3, 9 and 4 is 9
 $lines[1] === "-2" :: The biggest of -5 and -2 is -2
+=== workshop | php-w1 | Workshop: the class list | Names, grades and a few small sums.
+@start
+<?php
+@do
+A teacher wants a list of grades. A list with names as keys fits well.
+
+Make `$grades` with Ana 8, Ben 5 and Cy 9. Then show `3 pupils`, and let PHP count them.
+@hint
+`$grades = ["Ana" => 8, "Ben" => 5, "Cy" => 9];`
+@hint
+`echo count($grades) . " pupils\n";`
+@answer
+<?php
+$grades = ["Ana" => 8, "Ben" => 5, "Cy" => 9];
+echo count($grades) . " pupils\n";
+@check
+$src.includes("count(") :: Count with `count`
+$lines[0] === "3 pupils" :: Show `3 pupils`
+@do
+Now show everyone. Go through the list with `foreach`, and show a line like `Ana: 8` for each pupil.
+@hint
+`foreach ($grades as $name => $grade) {`
+@answer
+<?php
+$grades = ["Ana" => 8, "Ben" => 5, "Cy" => 9];
+echo count($grades) . " pupils\n";
+foreach ($grades as $name => $grade) {
+    echo "$name: $grade\n";
+}
+@check
+$src.includes("foreach") :: Use `foreach`
+$lines[1]?.startsWith("Ana: 8") && $lines[3]?.startsWith("Cy: 9") :: Show every name with its grade
+@do
+A number doesn't say if it is good. Write a function `word` that takes a grade. It gives back `pass` for 6 or more, and `try again` for less.
+
+Use it in the line: `Ana: 8 (pass)`.
+@hint
+`return $grade >= 6 ? "pass" : "try again";`
+@hint
+`echo "$name: $grade (" . word($grade) . ")\n";`
+@answer
+<?php
+function word(int $grade): string {
+    return $grade >= 6 ? "pass" : "try again";
+}
+
+$grades = ["Ana" => 8, "Ben" => 5, "Cy" => 9];
+echo count($grades) . " pupils\n";
+foreach ($grades as $name => $grade) {
+    echo "$name: $grade (" . word($grade) . ")\n";
+}
+@check
+/function\s+word\s*\(/.test($src) :: Write the function `word`
+$lines.includes("Ana: 8 (pass)") && $lines.includes("Ben: 5 (try again)") :: Show `(pass)` or `(try again)` behind the grade
+@do
+How did the class do? The average is the sum divided by the count. `array_sum` adds up a list.
+
+At the end show `Average: 7.3`, with one number after the dot.
+@hint
+`number_format($average, 1)` keeps one number after the dot.
+@answer
+<?php
+function word(int $grade): string {
+    return $grade >= 6 ? "pass" : "try again";
+}
+
+$grades = ["Ana" => 8, "Ben" => 5, "Cy" => 9];
+echo count($grades) . " pupils\n";
+foreach ($grades as $name => $grade) {
+    echo "$name: $grade (" . word($grade) . ")\n";
+}
+$average = array_sum($grades) / count($grades);
+echo "Average: " . number_format($average, 1) . "\n";
+@check
+$lines.includes("Average: 7.3") :: Show `Average: 7.3`
+$src.includes("/") && !$src.includes("7.3") :: Let PHP work it out
+@do
+Who was the best? `arsort` puts a list in order with the highest first, and keeps the names. `array_key_first` gives you the first name.
+
+End with `Best: Cy`.
+@hint
+`arsort($grades);` changes the list itself. You don't need `=`.
+@answer
+<?php
+function word(int $grade): string {
+    return $grade >= 6 ? "pass" : "try again";
+}
+
+$grades = ["Ana" => 8, "Ben" => 5, "Cy" => 9];
+echo count($grades) . " pupils\n";
+foreach ($grades as $name => $grade) {
+    echo "$name: $grade (" . word($grade) . ")\n";
+}
+$average = array_sum($grades) / count($grades);
+echo "Average: " . number_format($average, 1) . "\n";
+arsort($grades);
+echo "Best: " . array_key_first($grades) . "\n";
+@check
+$lines.at(-1) === "Best: Cy" :: End with `Best: Cy`
+!/best: cy/i.test($src) :: Let PHP find the name
 === project | php-p1 | Project: the price list | A small shop with keys, loops and functions.
 @do
 The shop has prices. The basket has things with a count.

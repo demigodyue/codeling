@@ -603,6 +603,153 @@ int main() {
 /sort\s*\(/.test($src) :: Sort with a tool from the toolbox
 $out === "10 7 4 1\n2 even" :: Show `10 7 4 1` and `2 even`
 $out === "5 3\n0 even" :: It works for other numbers too :: 3 5
+=== workshop | cpp-w1 | Workshop: the shopping list | A list that stays in order and never has doubles.
+@start
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+
+}
+@do
+Let's make a shopping list. A `vector` is a list that can grow.
+
+Make a vector of `std::string` called `items` with milk, bread and apple. Show how many there are.
+@hint
+`std::vector<std::string> items{"milk", "bread", "apple"};`
+@hint
+`items.size()` counts them.
+@answer
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> items{"milk", "bread", "apple"};
+    std::cout << items.size() << "\n";
+}
+@check
+$src.includes("vector<std::string>") :: Make a vector of text
+$lines[0] === "3" :: Show how many there are: 3
+@do
+Show the list, one thing on each line, with a dash in front: `- milk`.
+
+Use `const std::string&` in the loop. The `&` means "just look at it, don't copy it".
+@hint
+`for (const std::string& item : items) {`
+@answer
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> items{"milk", "bread", "apple"};
+    std::cout << items.size() << "\n";
+    for (const std::string& item : items) {
+        std::cout << "- " << item << "\n";
+    }
+}
+@check
+$src.includes("for") :: Use a loop
+["- milk", "- bread", "- apple"].every(l => $lines.includes(l)) :: Show all three with a dash
+@do
+In the shop it helps when the list is in order. `std::ranges::sort` does that for you. It lives in `<algorithm>`.
+
+Sort the list before you show it.
+@hint
+Add `#include <algorithm>` at the top.
+@hint
+`std::ranges::sort(items);`
+@answer
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> items{"milk", "bread", "apple"};
+    std::cout << items.size() << "\n";
+    std::ranges::sort(items);
+    for (const std::string& item : items) {
+        std::cout << "- " << item << "\n";
+    }
+}
+@check
+$src.includes("sort(") :: Use `sort`
+$lines.slice(1, 4).join() === "- apple,- bread,- milk" :: Show apple, bread, milk
+@do
+Somebody shouts "eggs!" and somebody else "milk!". But milk is already there.
+
+Write `void add(std::vector<std::string>& items, const std::string& item)`. It adds the item only when it isn't in the list yet. Call it with `eggs` and with `milk`, before you sort.
+@hint
+`std::ranges::find(items, item) == items.end()` is true when it is **not** in the list.
+@hint
+`items.push_back(item);` adds it. The `&` behind `vector<...>` lets the function change the real list.
+@answer
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+void add(std::vector<std::string>& items, const std::string& item) {
+    if (std::ranges::find(items, item) == items.end()) {
+        items.push_back(item);
+    }
+}
+
+int main() {
+    std::vector<std::string> items{"milk", "bread", "apple"};
+    std::cout << items.size() << "\n";
+    add(items, "eggs");
+    add(items, "milk");
+    std::ranges::sort(items);
+    for (const std::string& item : items) {
+        std::cout << "- " << item << "\n";
+    }
+}
+@check
+/void add\s*\(\s*std::vector<std::string>\s*&/.test($src) :: `add` changes the real list, with `&`
+/add\(\s*items\s*,\s*"milk"/.test($src) :: Try to add `milk` a second time
+$lines.filter(l => l.startsWith("- ")).join() === "- apple,- bread,- eggs,- milk" :: Eggs are new, and milk is there only once
+@do
+What will it cost? A `std::map` finds the price by the name.
+
+Make a map `prices`: apple 0.5, bread 2.5, eggs 3 and milk 1.5. Add up the prices in the loop, and end with `Total: 7.5`.
+@hint
+`#include <map>` and `std::map<std::string, double> prices{{"apple", 0.5}, {"bread", 2.5}, {"eggs", 3}, {"milk", 1.5}};`
+@hint
+In the loop: `total += prices[item];`
+@answer
+#include <algorithm>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+void add(std::vector<std::string>& items, const std::string& item) {
+    if (std::ranges::find(items, item) == items.end()) {
+        items.push_back(item);
+    }
+}
+
+int main() {
+    std::vector<std::string> items{"milk", "bread", "apple"};
+    std::map<std::string, double> prices{{"apple", 0.5}, {"bread", 2.5}, {"eggs", 3}, {"milk", 1.5}};
+    std::cout << items.size() << "\n";
+    add(items, "eggs");
+    add(items, "milk");
+    std::ranges::sort(items);
+    double total = 0;
+    for (const std::string& item : items) {
+        std::cout << "- " << item << "\n";
+        total += prices[item];
+    }
+    std::cout << "Total: " << total << "\n";
+}
+@check
+$src.includes("std::map<std::string, double>") :: Make a map from text to `double`
+$lines.at(-1) === "Total: 7.5" && !$src.includes("7.5") :: End with `Total: 7.5`, worked out by C++
 === project | cpp-p1 | Project: the high scores | Read, sort and show with your own type.
 @do
 A `struct` puts things that belong together in one type: `struct Player { std::string name; int score; };`. You open it with a dot: `p.score`.

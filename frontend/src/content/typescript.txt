@@ -452,6 +452,117 @@ console.log(opposite("left"));
 /:Move\):Move/.test($flat) :: `opposite` takes a `Move` and gives back a `Move`
 $lines.includes("down") :: The opposite of up is down
 $lines.includes("right") :: The opposite of left is right
+=== workshop | ts-w1 | Workshop: the pet hotel | Let types keep your bookings tidy.
+@start
+
+@do
+A pet hotel takes cats and dogs, and nothing else. A type can say exactly that.
+
+Make a type `Kind` that is `"cat"` or `"dog"`. Then make `const guest: Kind = "cat";` and show it.
+@hint
+`type Kind = "cat" | "dog";`
+@answer
+type Kind = "cat" | "dog";
+
+const guest: Kind = "cat";
+console.log(guest);
+@check
+/typeKind=\|?("cat"\|"dog"|"dog"\|"cat")/.test($flat) :: Make the type `Kind` with the two words
+$flat.includes("guest:Kind") && $lines[0] === "cat" :: Make `guest` and show it
+@do
+A booking has more than a kind. Make a type `Pet` with `name` (text), `kind` (your `Kind`) and `nights` (number).
+
+Then make `const milo: Pet` for a cat called Milo who stays 3 nights, and show his name.
+@hint
+`const milo: Pet = { name: "Milo", kind: "cat", nights: 3 };`
+@answer
+type Kind = "cat" | "dog";
+type Pet = { name: string; kind: Kind; nights: number };
+
+const guest: Kind = "cat";
+console.log(guest);
+
+const milo: Pet = { name: "Milo", kind: "cat", nights: 3 };
+console.log(milo.name);
+@check
+/(typePet=|interfacePet)\{/.test($flat) && $flat.includes("kind:Kind") :: Make the type `Pet`, and use `Kind` inside it
+$flat.includes("milo:Pet") && $lines.includes("Milo") :: Make `milo` and show his name
+@do
+What does it cost? A cat pays 15 a night, a dog 20.
+
+Write a function `price(pet: Pet): number`, and show the price for Milo.
+@hint
+`const perNight = pet.kind === "dog" ? 20 : 15;`
+@answer
+type Kind = "cat" | "dog";
+type Pet = { name: string; kind: Kind; nights: number };
+
+function price(pet: Pet): number {
+  const perNight = pet.kind === "dog" ? 20 : 15;
+  return pet.nights * perNight;
+}
+
+const guest: Kind = "cat";
+console.log(guest);
+
+const milo: Pet = { name: "Milo", kind: "cat", nights: 3 };
+console.log(milo.name);
+console.log(price(milo));
+@check
+/price(=|\()[\s\S]*:Pet\):number/.test($flat) :: `price` takes a `Pet` and gives back a `number`
+$lines.includes("45") :: Milo pays 45
+@do
+Some pets want a walk or a bath. That is extra, and most pets don't have it.
+
+Add `extra?: number` to `Pet`. The `?` means it may be missing. Add it to the price, and use 0 when it isn't there. Then make `rex`: a dog, 2 nights, with 10 extra. Show his price.
+@hint
+`(pet.extra ?? 0)` is the extra, or 0 when there is none.
+@answer
+type Kind = "cat" | "dog";
+type Pet = { name: string; kind: Kind; nights: number; extra?: number };
+
+function price(pet: Pet): number {
+  const perNight = pet.kind === "dog" ? 20 : 15;
+  return pet.nights * perNight + (pet.extra ?? 0);
+}
+
+const guest: Kind = "cat";
+console.log(guest);
+
+const milo: Pet = { name: "Milo", kind: "cat", nights: 3 };
+console.log(milo.name);
+console.log(price(milo));
+
+const rex: Pet = { name: "Rex", kind: "dog", nights: 2, extra: 10 };
+console.log(price(rex));
+@check
+$flat.includes("extra?:number") :: Make `extra` optional with `?`
+$lines.includes("45") && $lines.includes("50") :: Milo still pays 45, and Rex pays 50
+@do
+Now the bill for everyone. Put both pets in a list with the type `Pet[]`, and loop over it. Show `Milo: 45` and `Rex: 50`.
+@hint
+`const pets: Pet[] = [milo, rex];`
+@hint
+``console.log(`${pet.name}: ${price(pet)}`);``
+@answer
+type Kind = "cat" | "dog";
+type Pet = { name: string; kind: Kind; nights: number; extra?: number };
+
+function price(pet: Pet): number {
+  const perNight = pet.kind === "dog" ? 20 : 15;
+  return pet.nights * perNight + (pet.extra ?? 0);
+}
+
+const milo: Pet = { name: "Milo", kind: "cat", nights: 3 };
+const rex: Pet = { name: "Rex", kind: "dog", nights: 2, extra: 10 };
+
+const pets: Pet[] = [milo, rex];
+for (const pet of pets) {
+  console.log(`${pet.name}: ${price(pet)}`);
+}
+@check
+$flat.includes(":Pet[]") :: Make a list with the type `Pet[]`
+$lines.includes("Milo: 45") && $lines.includes("Rex: 50") :: Show `Milo: 45` and `Rex: 50`
 === project | ts-p1 | Project: a shopping cart | Types, lists and functions in one small program.
 @do
 Build a cart.

@@ -460,6 +460,110 @@ foreach (var (w, n) in counts) {
 /foreach|for\s*\(/.test($src) :: Use a loop
 $out === "cat: 2\ndog: 1\nbird: 1" :: Show `cat: 2`, `dog: 1` and `bird: 1`
 $out === "a: 3" :: It works for other words too :: a a a
+=== workshop | cs-w1 | Workshop: the ticket desk | Keep track of who booked how many seats.
+@start
+
+@do
+People book seats for a show. A `Dictionary` finds a number by a name.
+
+Make a dictionary `seats` where Ana has 2 and Ben has 1. Then show how many bookings there are.
+@hint
+`var seats = new Dictionary<string, int> { ["Ana"] = 2, ["Ben"] = 1 };`
+@hint
+`seats.Count` is the number of bookings.
+@answer
+var seats = new Dictionary<string, int> { ["Ana"] = 2, ["Ben"] = 1 };
+Console.WriteLine(seats.Count);
+@check
+$src.includes("Dictionary<string, int>") :: Make a `Dictionary<string, int>`
+$lines[0] === "2" :: Show how many bookings there are: 2
+@do
+Show the bookings, one on each line, like `Ana: 2`.
+
+`foreach` can give you the name and the number at the same time.
+@hint
+`foreach (var (name, count) in seats) {`
+@hint
+`Console.WriteLine($"{name}: {count}");`
+@answer
+var seats = new Dictionary<string, int> { ["Ana"] = 2, ["Ben"] = 1 };
+Console.WriteLine(seats.Count);
+foreach (var (name, count) in seats) {
+    Console.WriteLine($"{name}: {count}");
+}
+@check
+$src.includes("foreach") :: Use `foreach`
+$lines[1]?.startsWith("Ana: 2") && $lines[2]?.startsWith("Ben: 1") :: Show `Ana: 2` and `Ben: 1`
+@do
+The phone rings: Cy wants 3 seats. Before the loop, add Cy with `seats["Cy"] = 3;`.
+
+Then count all seats in the loop, and at the end show `Total: 6`.
+@hint
+Make `int total = 0;` before the loop, and write `total += count;` inside it.
+@answer
+var seats = new Dictionary<string, int> { ["Ana"] = 2, ["Ben"] = 1 };
+Console.WriteLine(seats.Count);
+seats["Cy"] = 3;
+int total = 0;
+foreach (var (name, count) in seats) {
+    Console.WriteLine($"{name}: {count}");
+    total += count;
+}
+Console.WriteLine($"Total: {total}");
+@check
+$lines.some(l => l.startsWith("Cy: 3")) :: Add Cy with 3 seats
+$lines.at(-1) === "Total: 6" :: End with `Total: 6`
+$src.includes("+=") || /total\s*=\s*total/.test($src) :: Add up the seats in the loop
+@do
+Time to pay. A seat costs 12. If you take 3 or more, each seat costs 10.
+
+Write a method `int Price(int count)` and show the price behind each booking: `Ana: 2 seats, 24 euro`.
+@hint
+`int Price(int count) => count >= 3 ? count * 10 : count * 12;`
+@hint
+You can call a method inside `{ }`: `{Price(count)} euro`
+@answer
+int Price(int count) => count >= 3 ? count * 10 : count * 12;
+
+var seats = new Dictionary<string, int> { ["Ana"] = 2, ["Ben"] = 1 };
+Console.WriteLine(seats.Count);
+seats["Cy"] = 3;
+int total = 0;
+foreach (var (name, count) in seats) {
+    Console.WriteLine($"{name}: {count} seats, {Price(count)} euro");
+    total += count;
+}
+Console.WriteLine($"Total: {total}");
+@check
+/int Price\s*\(\s*int/.test($src) :: Write the method `Price`
+$lines.includes("Ana: 2 seats, 24 euro") && $lines.includes("Ben: 1 seats, 12 euro") :: Ana pays 24 and Ben pays 12
+$lines.includes("Cy: 3 seats, 30 euro") :: Cy pays only 30
+@do
+Dee asks at the door, but is not on the list. `seats["Dee"]` would stop the program. `TryGetValue` looks carefully: it is true when it found something.
+
+At the end, look for Dee. Show the seats if there are any, and otherwise `Dee: no booking`.
+@hint
+`if (seats.TryGetValue("Dee", out int found)) {`
+@answer
+int Price(int count) => count >= 3 ? count * 10 : count * 12;
+
+var seats = new Dictionary<string, int> { ["Ana"] = 2, ["Ben"] = 1 };
+Console.WriteLine(seats.Count);
+seats["Cy"] = 3;
+int total = 0;
+foreach (var (name, count) in seats) {
+    Console.WriteLine($"{name}: {count} seats, {Price(count)} euro");
+    total += count;
+}
+Console.WriteLine($"Total: {total}");
+if (seats.TryGetValue("Dee", out int found)) {
+    Console.WriteLine($"Dee: {found} seats");
+} else {
+    Console.WriteLine("Dee: no booking");
+}
+@check
+/TryGetValue|ContainsKey/.test($src) :: Look carefully with `TryGetValue`
+$lines.at(-1) === "Dee: no booking" :: End with `Dee: no booking`
 === project | cs-p1 | Project: hangman | Text, lists, loops and a decision.
 @do
 Build the heart of the word game hangman.

@@ -570,6 +570,163 @@ public class Main {
 $out === "yes" :: `Level` is a `yes`
 $out === "no" :: `Java` is a `no` :: Java
 $out === "yes" :: `Racecar` is a `yes` :: Racecar
+=== workshop | jv-w1 | Workshop: the packing list | A list, a loop and your own method.
+@start
+import java.util.ArrayList;
+
+public class Main {
+    public static void main(String[] args) {
+
+    }
+}
+@do
+You pack a bag. An `ArrayList` is a list that can grow, so it fits well.
+
+Make an `ArrayList<String>` called `bag`. Add `map`, `water` and `coat`. Then show how many things are in it.
+@hint
+`ArrayList<String> bag = new ArrayList<>();`
+@hint
+Add with `bag.add("map");` and count with `bag.size()`.
+@answer
+import java.util.ArrayList;
+
+public class Main {
+    public static void main(String[] args) {
+        ArrayList<String> bag = new ArrayList<>();
+        bag.add("map");
+        bag.add("water");
+        bag.add("coat");
+        System.out.println(bag.size());
+    }
+}
+@check
+$src.includes(".add(") :: Add things with `add`
+$lines[0] === "3" :: Show how many there are: 3
+@do
+Now show what is in the bag, with a number in front: `1. map`.
+
+A list starts counting at 0, but people start at 1. So show `i + 1`.
+@hint
+`for (int i = 0; i < bag.size(); i++) {`
+@hint
+`System.out.println((i + 1) + ". " + bag.get(i));`
+@answer
+import java.util.ArrayList;
+
+public class Main {
+    public static void main(String[] args) {
+        ArrayList<String> bag = new ArrayList<>();
+        bag.add("map");
+        bag.add("water");
+        bag.add("coat");
+        System.out.println(bag.size());
+        for (int i = 0; i < bag.size(); i++) {
+            System.out.println((i + 1) + ". " + bag.get(i));
+        }
+    }
+}
+@check
+$src.includes("for") :: Use a loop
+/^1\. map$/i.test($lines[1]) && /^3\. coat$/i.test($lines[3]) :: Show `1. map` to `3. coat`
+@do
+A big first letter looks better. That is a small job of its own, so give it a method.
+
+Write `static String tidy(String item)` above `main`. It gives back the word with a big first letter. Use it in the loop: `1. Map`.
+@hint
+The first letter is `item.substring(0, 1)`, and the rest is `item.substring(1)`.
+@hint
+`return item.substring(0, 1).toUpperCase() + item.substring(1);`
+@answer
+import java.util.ArrayList;
+
+public class Main {
+    static String tidy(String item) {
+        return item.substring(0, 1).toUpperCase() + item.substring(1);
+    }
+
+    public static void main(String[] args) {
+        ArrayList<String> bag = new ArrayList<>();
+        bag.add("map");
+        bag.add("water");
+        bag.add("coat");
+        System.out.println(bag.size());
+        for (int i = 0; i < bag.size(); i++) {
+            System.out.println((i + 1) + ". " + tidy(bag.get(i)));
+        }
+    }
+}
+@check
+/static String tidy\s*\(\s*String/.test($src) :: Write the method `tidy`
+$lines[1] === "1. Map" && $lines[3] === "3. Coat" :: Show the words with a big first letter
+$src.includes('"map"') :: Leave the words in the list as they are
+@do
+Will you stay dry? `bag.contains("coat")` is true when there is a coat in the bag.
+
+After the loop, show `Ready for rain` if there is a coat, and `Buy a coat` if there isn't.
+@hint
+`if (bag.contains("coat")) {` ... `} else {`
+@answer
+import java.util.ArrayList;
+
+public class Main {
+    static String tidy(String item) {
+        return item.substring(0, 1).toUpperCase() + item.substring(1);
+    }
+
+    public static void main(String[] args) {
+        ArrayList<String> bag = new ArrayList<>();
+        bag.add("map");
+        bag.add("water");
+        bag.add("coat");
+        System.out.println(bag.size());
+        for (int i = 0; i < bag.size(); i++) {
+            System.out.println((i + 1) + ". " + tidy(bag.get(i)));
+        }
+        if (bag.contains("coat")) {
+            System.out.println("Ready for rain");
+        } else {
+            System.out.println("Buy a coat");
+        }
+    }
+}
+@check
+$src.includes("contains(") && $src.includes("else") :: Ask with `contains`, and use `else`
+$lines[4] === "Ready for rain" :: Show `Ready for rain`
+@do
+On the way you drink the water. Take it out of the list with `bag.remove("water")`.
+
+Then show `Left: [map, coat]`. Java can show a whole list by itself.
+@hint
+`System.out.println("Left: " + bag);`
+@answer
+import java.util.ArrayList;
+
+public class Main {
+    static String tidy(String item) {
+        return item.substring(0, 1).toUpperCase() + item.substring(1);
+    }
+
+    public static void main(String[] args) {
+        ArrayList<String> bag = new ArrayList<>();
+        bag.add("map");
+        bag.add("water");
+        bag.add("coat");
+        System.out.println(bag.size());
+        for (int i = 0; i < bag.size(); i++) {
+            System.out.println((i + 1) + ". " + tidy(bag.get(i)));
+        }
+        if (bag.contains("coat")) {
+            System.out.println("Ready for rain");
+        } else {
+            System.out.println("Buy a coat");
+        }
+        bag.remove("water");
+        System.out.println("Left: " + bag);
+    }
+}
+@check
+$src.includes("remove(") :: Take the water out with `remove`
+$lines.at(-1) === "Left: [map, coat]" :: End with `Left: [map, coat]`
 === project | jv-p1 | Project: the grade book | Lists, methods and text in one program.
 @do
 The input has one pupil on each line: a name and then their grades, like `Ana 8 9 7`.

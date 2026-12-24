@@ -633,6 +633,125 @@ Put the `<img>` first and the `<figcaption>` after it. Don't forget the alt text
 $('figure img')?.getAttribute('src') === 'cat.svg' :: Put `cat.svg` inside a `<figure>`
 $('figure img').alt.trim() :: Give the picture alt text
 $text('figure figcaption') :: Add a `<figcaption>` inside the figure
+=== workshop | h-w1 | Workshop: a travel page | Build a real page from top to bottom, one part at a time.
+@start
+
+@do
+You are going on a trip, and you make a page about it. Every page starts with a title.
+
+Write a main title with `<h1>`, and under it one paragraph that says where you are going.
+@hint
+`<h1>Three days in the mountains</h1>` and then a `<p>`.
+@answer
+<h1>Three days in the mountains</h1>
+<p>We leave on Friday and sleep in a hut.</p>
+@check
+$text('h1') :: Write a title in an `<h1>`
+$text('p') :: Write a paragraph in a `<p>`
+@do
+Show where it is. Under the paragraph, add a `<figure>` with the picture `mountain.svg`. Give it alt text, and a caption with `<figcaption>`.
+@hint
+Inside `<figure>` come two things: the `<img>` and the `<figcaption>`.
+@answer
+<h1>Three days in the mountains</h1>
+<p>We leave on Friday and sleep in a hut.</p>
+<figure>
+  <img src="mountain.svg" alt="A mountain with snow on top" width="300">
+  <figcaption>The view from the hut.</figcaption>
+</figure>
+@check
+$('figure img')?.getAttribute('src') === 'mountain.svg' :: Show `mountain.svg` inside a `<figure>`
+$('figure img')?.alt.trim() :: Describe the picture in `alt`
+$text('figure figcaption') :: Add a caption
+@do
+What goes in the bag? The order doesn't matter, so this list gets dots.
+
+Add an `<h2>` heading and a `<ul>` with at least three things.
+@hint
+Every thing in the list has its own `<li>`.
+@answer
+<h1>Three days in the mountains</h1>
+<p>We leave on Friday and sleep in a hut.</p>
+<figure>
+  <img src="mountain.svg" alt="A mountain with snow on top" width="300">
+  <figcaption>The view from the hut.</figcaption>
+</figure>
+<h2>In my bag</h2>
+<ul>
+  <li>A map</li>
+  <li>Water</li>
+  <li>A warm coat</li>
+</ul>
+@check
+$text('h2') :: Add a heading with `<h2>`
+$$('ul > li').filter(li => li.textContent.trim()).length >= 3 :: List three things in a `<ul>`
+@do
+Now the plan. The days have an order, so use `<ol>`.
+
+Add a second `<h2>` with `id="plan"`, and a list with at least two days. Inside the first day, put a small `<ul>` with what you do that day.
+@hint
+The small list goes **inside** the `<li>`, before its `</li>`.
+@answer
+<h1>Three days in the mountains</h1>
+<p>We leave on Friday and sleep in a hut.</p>
+<figure>
+  <img src="mountain.svg" alt="A mountain with snow on top" width="300">
+  <figcaption>The view from the hut.</figcaption>
+</figure>
+<h2>In my bag</h2>
+<ul>
+  <li>A map</li>
+  <li>Water</li>
+  <li>A warm coat</li>
+</ul>
+<h2 id="plan">The plan</h2>
+<ol>
+  <li>Friday
+    <ul>
+      <li>Take the train</li>
+      <li>Walk to the hut</li>
+    </ul>
+  </li>
+  <li>Saturday</li>
+</ol>
+@check
+$text('h2#plan') :: Give the second heading `id="plan"`
+$$('ol > li').length >= 2 :: Make a numbered list with two days or more
+$('ol > li ul > li') :: Put a small list inside a day
+@do
+Two links make the page complete.
+
+Right under the title, add a link that jumps to the plan. At the end of the page, add a link to a real website, with an address that starts with `https://`.
+@hint
+A jump uses `#` and the id: `<a href="#plan">See the plan</a>`
+@answer
+<h1>Three days in the mountains</h1>
+<a href="#plan">See the plan</a>
+<p>We leave on Friday and sleep in a hut.</p>
+<figure>
+  <img src="mountain.svg" alt="A mountain with snow on top" width="300">
+  <figcaption>The view from the hut.</figcaption>
+</figure>
+<h2>In my bag</h2>
+<ul>
+  <li>A map</li>
+  <li>Water</li>
+  <li>A warm coat</li>
+</ul>
+<h2 id="plan">The plan</h2>
+<ol>
+  <li>Friday
+    <ul>
+      <li>Take the train</li>
+      <li>Walk to the hut</li>
+    </ul>
+  </li>
+  <li>Saturday</li>
+</ol>
+<a href="https://www.openstreetmap.org">Look at the map</a>
+@check
+$text('h1 ~ a[href="#plan"]') :: Add a link to `#plan` after the title
+$text('a[href^="https://"]') :: Add a link that starts with `https://`
 === project | h-p2 | Project: a recipe page | A page with pictures, lists and jump links.
 @do
 Build a recipe page. It needs a main title, a picture of the cake in a figure with a caption, a list with dots of at least three ingredients, and a numbered list of at least three steps. At the top, add a link that jumps to the steps.

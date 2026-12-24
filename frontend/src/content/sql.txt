@@ -417,6 +417,83 @@ WHERE o.id IS NULL;
 @check
 /left\s+(outer\s+)?join/.test($src) || /not\s+(in|exists)/.test($src) :: Use a `LEFT JOIN`
 JSON.stringify($rows) === '[["Clock"]]' :: Only the clock was never ordered
+=== workshop | sql-w1 | Workshop: who buys what? | One question grows into a real report.
+@data
+shop
+@start
+
+@do
+The table `orders` remembers who bought what. Let's look at it first.
+
+Show `customer_id`, `product_id` and `amount` of all orders.
+@hint
+`SELECT ... FROM orders;`
+@answer
+SELECT customer_id, product_id, amount
+FROM orders;
+@check
+$cols.join() === "customer_id,product_id,amount" :: Show those three columns
+$rows.length === 7 :: Show all 7 orders
+@do
+Only numbers! The names are in another table. `JOIN` puts them next to each other.
+
+Join `customers`, and show the customer's `name` and the `amount`. Short names save typing: `FROM orders o` lets you write `o.amount`.
+@hint
+`JOIN customers c ON c.id = o.customer_id`
+@answer
+SELECT c.name, o.amount
+FROM orders o
+JOIN customers c ON c.id = o.customer_id;
+@check
+$src.includes("join") :: Use a `JOIN`
+$cols.join() === "name,amount" :: Show `name` and `amount`
+$rows.length === 7 && $rows.some(r => r[0] === "Eva" && r[1] === 1) :: Every order has the right name
+@do
+And what did they buy? Join `products` too. You can add as many joins as you need, one under the other.
+
+Show the customer's `name`, the product's name as `product`, and the `amount`.
+@hint
+Both tables have a `name`. Write `p.name AS product` for the second one.
+@answer
+SELECT c.name, p.name AS product, o.amount
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+JOIN products p ON p.id = o.product_id;
+@check
+$cols.join() === "name,product,amount" :: Show `name`, `product` and `amount`
+$rows.some(r => r.join() === "Ben,Chair,2") :: Ben bought 2 chairs
+@do
+What did each order cost? That is the price times the amount.
+
+Add a fourth column called `cost`.
+@hint
+`p.price * o.amount AS cost`
+@answer
+SELECT c.name, p.name AS product, o.amount, p.price * o.amount AS cost
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+JOIN products p ON p.id = o.product_id;
+@check
+$cols[3] === "cost" :: Add a column called `cost`
+$rows.some(r => r.join() === "Ben,Chair,2,170") :: Ben's chairs cost 170
+@do
+The boss doesn't want seven lines. The question is: how much did each **kind** of product earn?
+
+Show `kind` and the sum as `earned`, with one row for each kind, and the biggest first. You don't need the customers any more.
+@hint
+Put `SUM( )` around the sum you already have, and add `GROUP BY p.kind`.
+@hint
+The biggest first is `ORDER BY earned DESC`.
+@answer
+SELECT p.kind, SUM(p.price * o.amount) AS earned
+FROM orders o
+JOIN products p ON p.id = o.product_id
+GROUP BY p.kind
+ORDER BY earned DESC;
+@check
+$cols.join() === "kind,earned" :: Show `kind` and `earned`
+$src.includes("group by") :: Make groups with `GROUP BY`
+$rows[0]?.join() === "home,284" && $rows[1]?.join() === "office,47" :: First home with 284, then office with 47
 === project | sql-p1 | Project: the sales report | Joins, groups and order together.
 @do
 The boss wants to know who the best customers are.

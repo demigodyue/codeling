@@ -784,6 +784,149 @@ The background is `background: linear-gradient(...)` with two colour names.
 /0px 4px 12px/.test($css('.card', 'box-shadow')) :: Set the shadow to `0 4px 12px`
 /rgba\(0, 0, 0, 0?\.\d+\)/.test($css('.card', 'box-shadow')) :: Use black you can see through
 /linear-gradient/.test($css('.card', 'background-image')) :: Fade the background with `linear-gradient`
+=== workshop | c-w1 | Workshop: a concert ticket | Turn plain text into a ticket you would want to keep.
+@page
+<div class="ticket">
+  <h2>Summer Night</h2>
+  <p>Saturday, 8 pm</p>
+  <p class="seat">Row 4, seat 12</p>
+  <a href="#show">Show my ticket</a>
+</div>
+@start
+
+@do
+The page is finished, but it looks dull. You only write the CSS.
+
+First make sizes easy to predict: give everything (`*`) `box-sizing: border-box`. Then make `.ticket` 300 pixels wide.
+@hint
+`* { box-sizing: border-box; }` and then `.ticket { width: 300px; }`
+@answer
+* {
+  box-sizing: border-box;
+}
+.ticket {
+  width: 300px;
+}
+@check
+$css('.ticket', 'box-sizing') === 'border-box' && $css('a', 'box-sizing') === 'border-box' :: Use `border-box` for everything
+$('.ticket').offsetWidth === 300 :: Make the ticket 300 pixels wide
+@do
+A box needs a colour before you can see it, and room inside, so the words don't touch the edge.
+
+Give `.ticket` a background colour and `24px` of padding.
+@hint
+`background-color: lavender;` and `padding: 24px;`
+@answer
+* {
+  box-sizing: border-box;
+}
+.ticket {
+  width: 300px;
+  padding: 24px;
+  background-color: lavender;
+}
+@check
+$css('.ticket', 'background-color') !== 'rgba(0, 0, 0, 0)' :: Give the ticket a background colour
+$css('.ticket', 'padding-left') === '24px' && $css('.ticket', 'padding-top') === '24px' :: Give it 24 pixels of padding
+$('.ticket').offsetWidth === 300 :: It is still 300 pixels wide
+@do
+Put the ticket in the middle of the page. `auto` on the left and right shares the empty space equally.
+
+Give it a margin of `40px` above and below, and `auto` on the sides.
+@hint
+Two values: first up and down, then left and right. `margin: 40px auto;`
+@answer
+* {
+  box-sizing: border-box;
+}
+.ticket {
+  width: 300px;
+  margin: 40px auto;
+  padding: 24px;
+  background-color: lavender;
+}
+@check
+$css('.ticket', 'margin-top') === '40px' :: Leave 40 pixels above it
+Math.abs(($('.ticket').getBoundingClientRect().left + $('.ticket').getBoundingClientRect().right) / 2 - document.documentElement.clientWidth / 2) < 2 :: Put it in the middle
+@do
+Now make it look like something you can pick up. Give the ticket round corners and a soft shadow.
+@hint
+`border-radius: 18px;`
+@hint
+A shadow has a distance to the right, a distance down, a blur and a colour: `box-shadow: 0 10px 30px rgb(0 0 0 / 20%);`
+@answer
+* {
+  box-sizing: border-box;
+}
+.ticket {
+  width: 300px;
+  margin: 40px auto;
+  padding: 24px;
+  background-color: lavender;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 20%);
+}
+@check
+parseFloat($css('.ticket', 'border-top-left-radius')) >= 8 :: Round the corners by 8 pixels or more
+$css('.ticket', 'box-shadow') !== 'none' :: Add a shadow
+@do
+Real tickets have a line where you tear them.
+
+Give `.seat` a dashed border, only at the top, and some padding above the words.
+@hint
+One side only: `border-top: 2px dashed gray;`
+@answer
+* {
+  box-sizing: border-box;
+}
+.ticket {
+  width: 300px;
+  margin: 40px auto;
+  padding: 24px;
+  background-color: lavender;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 20%);
+}
+.seat {
+  border-top: 2px dashed gray;
+  padding-top: 16px;
+}
+@check
+$css('.seat', 'border-top-style') === 'dashed' :: Put a dashed line at the top of `.seat`
+$css('.seat', 'border-left-style') === 'none' :: Only at the top, not all around
+parseFloat($css('.seat', 'padding-top')) >= 8 :: Leave some room under the line
+@do
+Last, the link. Make it look like a button: `display: inline-block`, padding, a dark background, white letters, round corners and no line under the words.
+@hint
+The line under a link goes away with `text-decoration: none;`
+@answer
+* {
+  box-sizing: border-box;
+}
+.ticket {
+  width: 300px;
+  margin: 40px auto;
+  padding: 24px;
+  background-color: lavender;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 20%);
+}
+.seat {
+  border-top: 2px dashed gray;
+  padding-top: 16px;
+}
+a {
+  display: inline-block;
+  padding: 10px 20px;
+  background-color: indigo;
+  color: white;
+  border-radius: 10px;
+  text-decoration: none;
+}
+@check
+$css('a', 'display') === 'inline-block' && parseFloat($css('a', 'padding-left')) >= 8 :: Use `inline-block` and padding
+$css('a', 'background-color') !== 'rgba(0, 0, 0, 0)' && $css('a', 'color') === 'rgb(255, 255, 255)' :: White letters on a background
+parseFloat($css('a', 'border-top-left-radius')) > 0 && $css('a', 'text-decoration-line') === 'none' :: Round corners, and no line under the words
 === project | c-p2 | Project: a profile card | Design a card like the ones in real apps.
 @do
 Design this profile card. Use `border-box` on everything. The card needs a width, padding, round corners and a shadow, and must sit in the middle. Turn the picture into a circle (it needs the same width and height). Make the link look like a button, with padding, a background and round corners.

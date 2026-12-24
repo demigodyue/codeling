@@ -15,6 +15,14 @@ jobs:
     if: github.ref_name == 'release' || github.ref_name == 'main'
     uses: ./.github/workflows/ci.yml
 
+  live:
+    name: Live site
+    needs: check
+    if: github.ref_name == 'main'
+    permissions: { contents: read, id-token: write }
+    uses: ./.github/workflows/site.yml
+    with: { place: live, app: codeling, env: production }
+
   images:
     name: Images (${{ matrix.arch }})
     needs: check

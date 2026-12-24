@@ -1,0 +1,39 @@
+name: Site
+# Builds the website and uploads the finished files to AWS Amplify. Does nothing until AWS_ROLE is set on GitHub.
+# There is no AWS password: GitHub proves who it is, and AWS lets it in for a few minutes.
+on:
+  workflow_call:
+    inputs:
+      place: { type: string, required: true, description: "The GitHub environment: dev, test or live" }
+      app: { type: string, required: true, description: "The Amplify app" }
+      env: { type: string, required: true, description: "The environment in that app" }
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  upload:
+    name: Upload
+    if: vars.AWS_ROLE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.place }}
+    concurrency: { group: "site-${{ inputs.place }}", cancel-in-progress: false }
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
+      - name: Build
+        env:
+          # The address that runs code for the server languages. Without one, the site says those can't run yet.
+          VITE_API: ${{ vars.API_URL || 'off' }}
+        run: npm run build -- --outDir dist
+      - uses: aws-actions/configure-aws-credentials@v6
+        with: { role-to-assume: "${{ vars.AWS_ROLE }}", aws-region: "${{ vars.AWS_REGION }}" }
+      - name: Upload to Amplify
+        env:
+          APP: ${{ inputs.app }}
+          ENVIRONMENT: ${{ inputs.env }}
+        run: aws amplifygen3 deploy --app "$APP" --env "$ENVIRONMENT" --prebuilt dist

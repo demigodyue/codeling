@@ -1,8 +1,6 @@
 name: CI
-# Checks the frontend, the backend and the real containers. The release workflow runs these same checks first.
+# Checks the frontend, the backend and the real containers. The deploy and release workflows run these same checks first.
 on:
-  push:
-    branches: [develop, test]
   pull_request:
     branches: [develop, test, release, main]
   workflow_call:
@@ -89,6 +87,9 @@ jobs:
       - name: Walk through the site on a computer and a phone
         working-directory: frontend
         run: SITE=http://localhost:8080/ node tests/look.mjs
+      - name: The site without a code runner, as on AWS
+        working-directory: frontend
+        run: VITE_API=off npm run build -- --outDir dist && node tests/static.mjs
       - name: Container logs
         if: failure()
         run: docker compose logs --tail 200

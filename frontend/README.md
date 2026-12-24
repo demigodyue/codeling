@@ -7,6 +7,7 @@ React, TypeScript and Vite. How to start everything is in the [main README](../R
 - `npm test` runs the answer, starting code and example of every lesson in a real browser. `npm test -- go rust` tests only those. `SHOW=1` shows what the examples print.
 - `npm run test:content` only reads the lesson files. It takes a second.
 - `node tests/look.mjs` walks through the built site on a computer and a phone, measures frame times and saves pictures in `tests/shots`. `--learn` does only workshops, reviews, practice, cheat sheet and goals; `--frames` only the frame times. `SITE=http://localhost:8080/` uses the containers.
+- `VITE_API=off npm run build -- --outDir dist && node tests/static.mjs` checks the site as it is on AWS without a code runner.
 - `node tests/peek.mjs` takes quick pictures while you design.
 
 ## Folders

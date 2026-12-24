@@ -555,6 +555,152 @@ server.listen(3000, async () => {
 $lines[0] === "5" :: 2 and 3 make 5
 $lines[1] === "6" :: 10 and -4 make 6
 $lines[2] === "7" :: A missing `b` counts as 0
+=== workshop | n-w1 | Workshop: a weather API | A small server that answers questions about the weather.
+@start
+import { createServer } from "node:http";
+
+const weather = { rome: 24, oslo: 9 };
+
+const server = createServer((req, res) => {
+
+});
+
+// A visitor who tries your server. You don't have to change this part.
+server.listen(3000, async () => {
+  for (const q of ["/", "/weather?city=oslo", "/weather?city=mars"]) {
+    const r = await fetch("http://localhost:3000" + q);
+    console.log(r.status, await r.text());
+  }
+  server.close();
+});
+@do
+The server hears the questions, but it never answers. The visitor waits forever.
+
+Inside `createServer`, answer every question with the text `Weather API`.
+@hint
+`res.end("Weather API");` sends the text and closes the answer.
+@answer
+import { createServer } from "node:http";
+
+const weather = { rome: 24, oslo: 9 };
+
+const server = createServer((req, res) => {
+  res.end("Weather API");
+});
+
+// A visitor who tries your server. You don't have to change this part.
+server.listen(3000, async () => {
+  for (const q of ["/", "/weather?city=oslo", "/weather?city=mars"]) {
+    const r = await fetch("http://localhost:3000" + q);
+    console.log(r.status, await r.text());
+  }
+  server.close();
+});
+@check
+$lines[0] === "200 Weather API" :: Answer with `Weather API`
+@do
+Now look at what was asked. `new URL(req.url, "http://localhost")` cuts the address into parts.
+
+When `url.pathname` is `/weather`, answer with the name of the city that comes after `?city=`. Everything else still gets `Weather API`.
+@hint
+`const city = url.searchParams.get("city");`
+@hint
+Write `return res.end(city);` so the function stops there.
+@answer
+import { createServer } from "node:http";
+
+const weather = { rome: 24, oslo: 9 };
+
+const server = createServer((req, res) => {
+  const url = new URL(req.url, "http://localhost");
+  if (url.pathname === "/weather") {
+    const city = url.searchParams.get("city");
+    return res.end(city);
+  }
+  res.end("Weather API");
+});
+
+// A visitor who tries your server. You don't have to change this part.
+server.listen(3000, async () => {
+  for (const q of ["/", "/weather?city=oslo", "/weather?city=mars"]) {
+    const r = await fetch("http://localhost:3000" + q);
+    console.log(r.status, await r.text());
+  }
+  server.close();
+});
+@check
+$lines[0] === "200 Weather API" :: `/` still answers `Weather API`
+$lines[1] === "200 oslo" && $lines[2] === "200 mars" :: `/weather` answers with the name of the city
+@do
+Programs like to get JSON, because it is easy to read for them.
+
+Answer with the city and its degrees, like `{"city":"oslo","degrees":9}`. Say that it is JSON with `res.writeHead(200, { "content-type": "application/json" })`.
+@hint
+`weather[city]` looks up the degrees.
+@hint
+`res.end(JSON.stringify({ city, degrees: weather[city] }));`
+@answer
+import { createServer } from "node:http";
+
+const weather = { rome: 24, oslo: 9 };
+
+const server = createServer((req, res) => {
+  const url = new URL(req.url, "http://localhost");
+  if (url.pathname === "/weather") {
+    const city = url.searchParams.get("city");
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ city, degrees: weather[city] }));
+  }
+  res.end("Weather API");
+});
+
+// A visitor who tries your server. You don't have to change this part.
+server.listen(3000, async () => {
+  for (const q of ["/", "/weather?city=oslo", "/weather?city=mars"]) {
+    const r = await fetch("http://localhost:3000" + q);
+    console.log(r.status, await r.text());
+  }
+  server.close();
+});
+@check
+$src.includes("application/json") :: Say that the answer is JSON
+$lines[1] === '200 {"city":"oslo","degrees":9}' :: Oslo gives `{"city":"oslo","degrees":9}`
+@do
+We have no weather for Mars, but the server says 200, which means "all good". That is not true.
+
+When the city isn't in `weather`, answer with status 404 and the JSON `{"error":"City not found"}`.
+@hint
+Do this **before** the good answer: `if (weather[city] === undefined) {`
+@answer
+import { createServer } from "node:http";
+
+const weather = { rome: 24, oslo: 9 };
+
+const server = createServer((req, res) => {
+  const url = new URL(req.url, "http://localhost");
+  if (url.pathname === "/weather") {
+    const city = url.searchParams.get("city");
+    if (weather[city] === undefined) {
+      res.writeHead(404, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ error: "City not found" }));
+    }
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ city, degrees: weather[city] }));
+  }
+  res.end("Weather API");
+});
+
+// A visitor who tries your server. You don't have to change this part.
+server.listen(3000, async () => {
+  for (const q of ["/", "/weather?city=oslo", "/weather?city=mars"]) {
+    const r = await fetch("http://localhost:3000" + q);
+    console.log(r.status, await r.text());
+  }
+  server.close();
+});
+@check
+$lines[2] === '404 {"error":"City not found"}' :: Mars gives 404 and an error
+$lines[1] === '200 {"city":"oslo","degrees":9}' :: Oslo still works
 === project | n-p1 | Project: a quote server | Routes, JSON and a query in one server.
 @do
 Build a small API for quotes.

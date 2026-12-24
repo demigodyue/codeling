@@ -573,6 +573,148 @@ int main(void) {
 $out === "pots" :: `stop` becomes `pots`
 $out === "a" :: One letter stays the same :: a
 $out === "drawer" :: `reward` becomes `drawer` :: reward
+=== workshop | cc-w1 | Workshop: the weather week | Five numbers, and everything you can find out about them.
+@start
+#include <stdio.h>
+
+int main(void) {
+
+    return 0;
+}
+@do
+You measured how warm it was on five days. An array keeps the numbers in a row.
+
+Make `int temps[5]` with 18, 21, 25, 19 and 23. Then show the first one as `Day 1: 18`.
+@hint
+`int temps[5] = {18, 21, 25, 19, 23};`
+@hint
+The first place in an array has number 0: `temps[0]`.
+@answer
+#include <stdio.h>
+
+int main(void) {
+    int temps[5] = {18, 21, 25, 19, 23};
+    printf("Day 1: %d\n", temps[0]);
+    return 0;
+}
+@check
+/int temps\s*\[\s*5?\s*\]/.test($src) :: Make the array `temps`
+$lines[0] === "Day 1: 18" :: Show `Day 1: 18`
+@do
+One day down, four to go. Don't copy the line. Use a loop from 0 to 4, and show all days.
+@hint
+`for (int i = 0; i < 5; i++) {`
+@hint
+The day is `i + 1`, the number is `temps[i]`.
+@answer
+#include <stdio.h>
+
+int main(void) {
+    int temps[5] = {18, 21, 25, 19, 23};
+    for (int i = 0; i < 5; i++) {
+        printf("Day %d: %d\n", i + 1, temps[i]);
+    }
+    return 0;
+}
+@check
+$src.includes("for") :: Use a loop
+$lines[0]?.startsWith("Day 1: 18") && $lines[4]?.startsWith("Day 5: 23") :: Show day 1 to day 5
+@do
+What was the warmest day? Write a function `int highest(const int temps[], int count)`. It looks at every number and keeps the biggest one it has seen.
+
+C doesn't know how long an array is, so you give `count` too. After the loop, show `Highest: 25`.
+@hint
+Start with the first one: `int best = temps[0];`
+@hint
+In the loop: `if (temps[i] > best) best = temps[i];`
+@answer
+#include <stdio.h>
+
+int highest(const int temps[], int count) {
+    int best = temps[0];
+    for (int i = 1; i < count; i++) {
+        if (temps[i] > best) best = temps[i];
+    }
+    return best;
+}
+
+int main(void) {
+    int temps[5] = {18, 21, 25, 19, 23};
+    for (int i = 0; i < 5; i++) {
+        printf("Day %d: %d\n", i + 1, temps[i]);
+    }
+    printf("Highest: %d\n", highest(temps, 5));
+    return 0;
+}
+@check
+/int highest\s*\(/.test($src) :: Write the function `highest`
+$lines.includes("Highest: 25") :: Show `Highest: 25`
+@do
+Now the average. Add up all numbers and divide by 5.
+
+Careful: in C, `7 / 2` is 3, because whole numbers stay whole. Divide by `5.0` to keep the part after the dot. Show `Average: 21.2`.
+@hint
+Make `int sum = 0;` before the loop, and add `temps[i]` inside it.
+@hint
+`printf("Average: %.1f\n", sum / 5.0);`
+@answer
+#include <stdio.h>
+
+int highest(const int temps[], int count) {
+    int best = temps[0];
+    for (int i = 1; i < count; i++) {
+        if (temps[i] > best) best = temps[i];
+    }
+    return best;
+}
+
+int main(void) {
+    int temps[5] = {18, 21, 25, 19, 23};
+    int sum = 0;
+    for (int i = 0; i < 5; i++) {
+        printf("Day %d: %d\n", i + 1, temps[i]);
+        sum += temps[i];
+    }
+    printf("Highest: %d\n", highest(temps, 5));
+    printf("Average: %.1f\n", sum / 5.0);
+    return 0;
+}
+@check
+$lines.includes("Average: 21.2") :: Show `Average: 21.2`
+!$src.includes("21.2") :: Let C work it out
+@do
+Mark the warm days. When it was 23 or more, put the word `warm` at the end of the line: `Day 3: 25 warm`. The other lines stay as they are.
+@hint
+Print the line without `\n` first, then maybe `" warm"`, and then the `\n`.
+@hint
+`if (temps[i] >= 23) printf(" warm");`
+@answer
+#include <stdio.h>
+
+int highest(const int temps[], int count) {
+    int best = temps[0];
+    for (int i = 1; i < count; i++) {
+        if (temps[i] > best) best = temps[i];
+    }
+    return best;
+}
+
+int main(void) {
+    int temps[5] = {18, 21, 25, 19, 23};
+    int sum = 0;
+    for (int i = 0; i < 5; i++) {
+        printf("Day %d: %d", i + 1, temps[i]);
+        if (temps[i] >= 23) printf(" warm");
+        printf("\n");
+        sum += temps[i];
+    }
+    printf("Highest: %d\n", highest(temps, 5));
+    printf("Average: %.1f\n", sum / 5.0);
+    return 0;
+}
+@check
+$lines[2] === "Day 3: 25 warm" && $lines[4] === "Day 5: 23 warm" :: Days 3 and 5 are warm
+$lines[0] === "Day 1: 18" && $lines[1] === "Day 2: 21" :: The other days have nothing behind them
 === project | cc-p1 | Project: a bar chart | Input, arrays, functions and loops.
 @do
 The input starts with how many numbers there are (at most 20), and then the numbers.

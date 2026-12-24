@@ -6,7 +6,7 @@ const less = matchMedia("(prefers-reduced-motion: reduce)");
 const set = () => {
   lenis?.destroy();
   // Boxes that scroll by themselves keep their own wheel.
-  lenis = less.matches ? undefined : new Lenis({ autoRaf: true, lerp: 0.12, prevent: (n) => n.matches(".side, .cm-scroller, .lines, .found, dialog") });
+  lenis = less.matches ? undefined : new Lenis({ autoRaf: true, lerp: 0.12, prevent: (n) => n.matches(".side, .task-words, .cm-scroller, .lines, .found, dialog") });
 };
 export function startSmooth() {
   set();

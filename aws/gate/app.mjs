@@ -69,6 +69,10 @@ export function makeGate({ table, runner, close, now = Date.now, site, cap, perM
     } catch (e) {
       console.error(e);
     }
+    if (answer?.busy) {
+      await table.add(key, nano(cost({ runMs: 0, runnerMb, gateMb, bytes: 1000 })) - hold);
+      return say(503, { code: "busy", error: "Many people are running code right now" });
+    }
     const bad = !answer || answer.error || answer.errorMessage;
     const body = JSON.stringify(bad ? { error: "The runner had a problem. Try again." } : answer);
     // After a problem nobody knows how long the runner was busy, so the full amount stays written down.

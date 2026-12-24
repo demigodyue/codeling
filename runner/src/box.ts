@@ -7,7 +7,7 @@ export type Ran = { out: string; err: string; code: number | null; stopped?: "ti
 export type Answer = { built: boolean; message: string; runs: Ran[] };
 
 const WORK = process.env.WORK_DIR ?? "/work";
-const BUILD_MS = 20_000;
+const BUILD_MS = Number(process.env.BUILD_MS ?? 20_000);
 const RUN_MS = Number(process.env.RUN_MS ?? 5_000);
 /** In the container every program gets a user of its own. AWS Lambda has only one user, so sweep.ts cleans up there. */
 const OWN_USERS = process.getuid!() === 0;

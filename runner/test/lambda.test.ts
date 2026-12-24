@@ -2,11 +2,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { greet } from "./greet.ts";
+import { seal, unseal } from "../src/seal.ts";
 
 type Ran = { out: string; err: string; code: number | null; stopped?: string };
 const run = async (lang: string, code: string, inputs = [""]) => {
-  const r = await fetch(process.env.LAMBDA!, { method: "POST", body: JSON.stringify({ lang, code, inputs }) });
-  return (await r.json()) as { built: boolean; message: string; runs: Ran[] };
+  const r = await fetch(process.env.LAMBDA!, { method: "POST", body: JSON.stringify({ sealed: seal(process.env.KEY!, { id: "1", job: { lang, code, inputs } }) }) });
+  return unseal(process.env.KEY!, (await r.json()).sealed).answer as { built: boolean; message: string; runs: Ran[] };
 };
 const js = async (code: string) => (await run("node", code)).runs[0];
 
@@ -52,6 +53,17 @@ test("keeps the runner's memory, settings and files closed, and has no internet"
   assert.ok(tried.found);
   assert.ok(!Object.values(tried).includes("WORKED"), r.out);
   assert.ok(!tried.mine.includes("AWS_"), tried.mine);
+});
+test("a program that listens on Lambda's own line sees only noise, and can't find the key", async () => {
+  // Not process 1: here that is the simulator, with the same user. On AWS it belongs to root and is closed (looked up there on 2026-12-24).
+  const r = await js(`import fs from "node:fs"; const seen = [];
+    for (const d of fs.readdirSync("/proc").filter((d) => /^\\d+$/.test(d) && d != process.pid && d != 1)) for (const f of ["environ", "cmdline"]) try { seen.push(fs.readFileSync("/proc/" + d + "/" + f, "latin1")); } catch {}
+    for (const port of [9001, 8080]) seen.push(await fetch("http://127.0.0.1:" + port + "/2018-06-01/runtime/invocation/next", { signal: AbortSignal.timeout(1500) }).then((r) => r.text(), (e) => String(e)));
+    console.log(JSON.stringify(seen)); // a word nobody else knows: pineapple`);
+  assert.ok(r.out.length > 10, r.err);
+  assert.ok(!r.out.includes("pineapple"), r.out);
+  assert.ok(!r.out.includes(process.env.KEY!), "the key must stay secret");
+  assert.equal((await js("console.log(1)")).out, "1\n");
 });
 test("leaves nothing behind for the next program", async () => {
   await js(`import fs from "node:fs"; import { spawn } from "node:child_process"; fs.writeFileSync("/tmp/secret", "x"); fs.mkdirSync("/tmp/closed/in", { recursive: true }); fs.chmodSync("/tmp/closed", 0);

@@ -4,6 +4,7 @@ Description: Codeling - runs learners' code, and stops before the monthly limit
 Parameters:
   Stage: { Type: String, AllowedValues: [dev, test, live] }
   Site: { Type: String, Description: "The website that may use it, for example https://codeling-dev.amplify.app" }
+  Key: { Type: String, NoEcho: true, AllowedPattern: "[0-9a-f]{64}", Description: 64 random hex characters. Closes the messages between gate and runner. }
   Cap: { Type: Number, Description: Stop when this many dollars are used in a month }
 Resources:
   Ledger:
@@ -44,6 +45,7 @@ Resources:
       Code: { ImageUri: !Sub "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/codeling-runner:${Stage}" }
       MemorySize: 2048
       Timeout: 60
+      Environment: { Variables: { KEY: !Ref Key } }
       VpcConfig:
         SubnetIds: !Split [",", !ImportValue codeling-rooms]
         SecurityGroupIds: [!ImportValue codeling-wall]
@@ -83,6 +85,7 @@ Resources:
       Environment:
         Variables:
           TABLE: !Ref Ledger
+          KEY: !Ref Key
           RUNNER: !Ref Runner
           GATE: !Sub "codeling-gate-${Stage}"
           SITE: !Ref Site

@@ -65,7 +65,7 @@ export function Bench({ lang, code, onCode, page, css, stdin, data, onStdin, onR
       return;
     }
     setBusy(lang === "python" && !pythonIsReady() ? "Getting Python ready. This takes a few seconds the first time." : "Running...");
-    const r = await run({ lang, code, data, stdin: onStdin ? stdin : answers });
+    const r = await run({ lang, code, data, stdin: onStdin ? stdin : answers, say: setBusy });
     if (!alive.current) return;
     setOwn(r);
     setProblem(r.problem);

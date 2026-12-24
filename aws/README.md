@@ -9,6 +9,8 @@ browser ── gate (Lambda) ── runner (Lambda, no internet, no rights)
 
 - **gate/** checks each request, limits how many programs one visitor can run in a minute, and counts the cost in `ledger.mjs`.
 - **The runner** is the same as in the containers (`runner/`), with `src/lambda.ts` in front. After each program it stops everything that is left and empties `/tmp`.
+- **Between them** everything is closed with a key (`seal.mjs`). A program can reach the line on which Lambda hands out jobs, but can't read or fake anything there.
+- **When it is busy:** a new AWS account runs 10 functions at a time, so about 5 programs. The website waits and tries again by itself.
 
 ## The monthly limit
 

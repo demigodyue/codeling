@@ -39,7 +39,8 @@ ENV NODE_ENV=production
 # For AWS Lambda. Its node may be started but not read, so the system keeps its memory and settings closed to learners' programs.
 FROM box AS lambda
 RUN install -m 0711 /usr/local/bin/node /opt/lambda-node
-ENV WORK_DIR=/tmp/work RUN_MS=10000
+# The first time, Lambda fetches the big compilers from far away. That takes a while.
+ENV WORK_DIR=/tmp/work RUN_MS=10000 BUILD_MS=40000
 ENTRYPOINT ["/opt/lambda-node", "--disable-sigusr1", "src/lambda.ts"]
 
 # For the containers. This one has to stay last: it is what "docker compose build" makes.

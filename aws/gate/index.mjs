@@ -1,9 +1,11 @@
 // The only door to the code runner. Runs on AWS Lambda; aws/stack.yaml gives it its settings and its few rights.
 import { DynamoDBClient, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import { DeleteFunctionConcurrencyCommand, InvokeCommand, LambdaClient, PutFunctionConcurrencyCommand } from "@aws-sdk/client-lambda";
+import { randomUUID } from "node:crypto";
 import { makeGate } from "./app.mjs";
+import { seal, unseal } from "./seal.mjs";
 
-const { TABLE, RUNNER, GATE, SITE, CAP, PER_MINUTE, RUNNER_SECONDS, RUNNER_MB, AWS_LAMBDA_FUNCTION_MEMORY_SIZE } = process.env;
+const { TABLE, RUNNER, GATE, SITE, CAP, PER_MINUTE, RUNNER_SECONDS, RUNNER_MB, KEY, AWS_LAMBDA_FUNCTION_MEMORY_SIZE } = process.env;
 const db = new DynamoDBClient({});
 // Never send a program twice by itself: it would run, and cost, twice.
 const lambda = new LambdaClient({ maxAttempts: 1 });
@@ -28,7 +30,20 @@ const table = {
     }
   },
 };
-const runner = async (job) => JSON.parse(Buffer.from((await lambda.send(new InvokeCommand({ FunctionName: RUNNER, Payload: JSON.stringify(job) }))).Payload).toString());
+const runner = async (job) => {
+  try {
+    const id = randomUUID();
+    const r = await lambda.send(new InvokeCommand({ FunctionName: RUNNER, Payload: JSON.stringify({ sealed: seal(KEY, { id, job }) }) }));
+    const answer = unseal(KEY, JSON.parse(Buffer.from(r.Payload).toString()).sealed ?? "");
+    // An older answer, sent again, is not an answer to this job.
+    if (answer.id !== id) throw new Error("This answer belongs to another job");
+    return answer.answer;
+  } catch (e) {
+    // All the room this AWS account has is in use. Nothing ran.
+    if (e.name === "TooManyRequestsException") return { busy: true };
+    throw e;
+  }
+};
 // With no room to run, AWS turns visitors away itself, and that is free.
 const close = () => lambda.send(new PutFunctionConcurrencyCommand({ FunctionName: GATE, ReservedConcurrentExecutions: 0 }));
 

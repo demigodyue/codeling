@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { makeGate } from "../gate/app.mjs";
+import { seal, unseal } from "../gate/seal.mjs";
+import * as runner from "../../runner/src/seal.ts";
 
 const SITE = "https://codeling.example";
 /** A gate with a pretend table, runner and clock. Each run takes `ms`. */
@@ -62,6 +64,20 @@ test("keeps the full amount when nobody knows what a run cost", async () => {
   const w = set({ runner: async () => { throw new Error("gone"); } });
   assert.equal((await w.send()).statusCode, 502);
   assert.ok(w.dollars() > 0.002);
+});
+test("only somebody with the key can read or write a message", () => {
+  const key = "ab".repeat(32), other = "cd".repeat(32);
+  assert.deepEqual(runner.unseal(key, seal(key, { a: "é" })), { a: "é" });
+  assert.deepEqual(unseal(key, runner.seal(key, [1])), [1]);
+  assert.throws(() => unseal(other, seal(key, 1)));
+  assert.throws(() => unseal(key, seal(key, 1).replace(/^./, (c) => (c === "A" ? "B" : "A"))));
+  assert.throws(() => unseal(key, ""));
+});
+test("a run that found no room costs almost nothing", async () => {
+  const w = set({ runner: async () => ({ busy: true }) });
+  const r = await w.send();
+  assert.equal(JSON.parse(r.body).code, "busy");
+  assert.ok(w.dollars() < 0.00001, String(w.dollars()));
 });
 test("lets one visitor run only so many a minute", async () => {
   const w = set({ perMinute: 3, ms: 1 });

@@ -3,8 +3,11 @@
 import { request } from "node:http";
 import { runInBox } from "./box.ts";
 import { LANGUAGES } from "./languages.ts";
+import { seal, unseal } from "./seal.ts";
 import { emptyTmp, sweep } from "./sweep.ts";
 
+/** Only the gate knows it too. Learners' programs can't read it: see the lambda part of the Dockerfile. */
+const KEY = process.env.KEY!;
 /** Talks to Lambda. Without a time limit, because the next job can be hours away. */
 const ask = (method: string, path: string, body?: string) =>
   new Promise<{ id: string; text: string }>((resolve, reject) => {
@@ -21,10 +24,13 @@ const ask = (method: string, path: string, body?: string) =>
 emptyTmp();
 for (;;) {
   const { id, text } = await ask("GET", "next");
-  const job = JSON.parse(text) as { lang: string; code: string; inputs: string[] };
   let clean = true;
   let answer: unknown;
+  let name: unknown;
   try {
+    const sent = unseal(KEY, JSON.parse(text).sealed) as { id: string; job: { lang: string; code: string; inputs: string[] } };
+    name = sent.id;
+    const job = sent.job;
     answer = Object.hasOwn(LANGUAGES, job.lang) ? await runInBox(0, job.lang, job.code, job.inputs) : { error: "Unknown language" };
   } catch (e) {
     console.error(e);
@@ -38,7 +44,7 @@ for (;;) {
     console.error(e);
     clean = false;
   }
-  await ask("POST", `${id}/response`, JSON.stringify(answer));
+  await ask("POST", `${id}/response`, JSON.stringify({ sealed: seal(KEY, { id: name, answer }) }));
   // Not sure that everything is gone? Then stop here. Lambda ends all processes and starts this file again.
   if (!clean) process.exit(1);
 }

@@ -28,7 +28,10 @@ export function ask(test: string, about: Record<string, unknown>) {
   }
 }
 
-export class Offline extends Error {}
+export class Offline extends Error {
+  /** The site has used up what it may spend on running code this month. */
+  month = false;
+}
 async function send(body: object): Promise<Answer> {
   let res: Response;
   try {
@@ -38,7 +41,7 @@ async function send(body: object): Promise<Answer> {
   }
   const data = res.headers.get("content-type")?.includes("json") ? await res.json() : undefined;
   if (res.status === 429 || res.status === 400) throw new Error(data?.error ?? "The server said no");
-  if (!res.ok || !data) throw new Offline(data?.error ?? `The server answered ${res.status}`);
+  if (!res.ok || !data) throw Object.assign(new Offline(data?.error ?? `The server answered ${res.status}`), { month: data?.code === "month" });
   return data;
 }
 
@@ -56,7 +59,8 @@ export async function runOnServer(job: Job): Promise<Result> {
     const raw = (e as Error).message;
     const name = pathInfo(job.lang).name;
     if (!(e instanceof Offline)) return { lines: [], passed: none, problem: { raw, plain: raw } };
-    return { lines: [], passed: none, offline: true, problem: { raw, plain: `${name} code runs on the Codeling server, and the server isn't answering. Nothing is wrong with your code.${API ? " Try again in a moment." : " Start Codeling with Docker, then open http://localhost:8080."}` } };
+    if (e.month) return { lines: [], passed: none, offline: true, problem: { raw, plain: `${name} code can't run any more this month: Codeling has used up its running time. Nothing is wrong with your code. It works again on the first of next month. HTML, CSS, JavaScript, Python and SQL still run.` } };
+    return { lines: [], passed: none, offline: true, problem: { raw, plain: `${name} code runs on the Codeling server, and the server isn't answering. Nothing is wrong with your code.${API ? " Try again in a moment. If that doesn't help, the running time for this month may be used up." : " Start Codeling with Docker, then open http://localhost:8080."}` } };
   }
   if (!a.built) return { lines: [], passed: none, problem: explain(job.lang, a.message) };
 

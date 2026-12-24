@@ -92,7 +92,7 @@ export function Task({ item, lang, next }: { item: Exclude<Item, { kind: "review
           })}
         </ul>
         <div role="status" className="verdict">
-          {result && !all && (result.offline ? canRun(lang) ? "Your code was not checked, because the server that runs it is not answering." : "Your code was not checked, because this language can't run on this site yet." : result.problem ? "Your code stopped before the end. Read the note under your code, fix that first, and check again." : `${right} of ${task.checks.length} are right. Look at the ones with a cross and try again.`)}
+          {result && !all && (result.offline ? canRun(lang) ? "Your code was not checked, because the server could not run it." : "Your code was not checked, because this language can't run on this site yet." : result.problem ? "Your code stopped before the end. Read the note under your code, fix that first, and check again." : `${right} of ${task.checks.length} are right. Look at the ones with a cross and try again.`)}
         </div>
         <AnimatePresence>
           {all && !last && (

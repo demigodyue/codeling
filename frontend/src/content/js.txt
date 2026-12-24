@@ -673,6 +673,93 @@ for (let i = 1; i <= 15; i++) {
 $out.trim().split("\n").length === 15 :: Write exactly 15 lines
 $out.trim().split("\n").slice(0, 6).join() === "1,2,Fizz,4,Buzz,Fizz" :: The first lines should be 1, 2, Fizz, 4, Buzz, Fizz
 $out.trim().endsWith("FizzBuzz") :: The last line should be `FizzBuzz`
+=== workshop | j-w1 | Workshop: rocket countdown | A loop, a few decisions, and lift off.
+@start
+
+@do
+A rocket needs a countdown. We build it one piece at a time.
+
+Make a constant `start` with the number 5. Then show `Countdown from 5`, using the constant in the text.
+@hint
+Text with a gap uses backticks: ``console.log(`Countdown from ${start}`);``
+@answer
+const start = 5;
+console.log(`Countdown from ${start}`);
+@check
+/start\s*=\s*5/.test($src) :: Make `start` with 5 in it
+$out.split("\n")[0] === "Countdown from 5" && $src.includes("${start}") :: Show the text with the number from `start`
+@do
+Now count. A `for` loop can also go **down**: start at `start`, go on while `i` is more than 0, and take away 1 each time with `i--`.
+
+Show each number.
+@hint
+`for (let i = start; i > 0; i--) {`
+@answer
+const start = 5;
+console.log(`Countdown from ${start}`);
+for (let i = start; i > 0; i--) {
+  console.log(i);
+}
+@check
+$src.includes("for") :: Use a `for` loop
+$out.split("\n").slice(1, 6).join() === "5,4,3,2,1" :: Show 5, 4, 3, 2, 1
+@do
+At 3 the engines start. Inside the loop, right after the number 3, show `Engines on`.
+@hint
+`if (i === 3) {`
+@answer
+const start = 5;
+console.log(`Countdown from ${start}`);
+for (let i = start; i > 0; i--) {
+  console.log(i);
+  if (i === 3) {
+    console.log("Engines on");
+  }
+}
+@check
+$out.split("\n").join().includes("3,Engines on,2") :: Show `Engines on` between 3 and 2
+$out.split("\n").filter(l => l === "Engines on").length === 1 :: Show it only once
+@do
+When the loop is finished, the rocket goes. Show `Lift off!` one time, after the loop.
+@hint
+Write it under the last `}` of the loop. Inside the loop it would show five times.
+@answer
+const start = 5;
+console.log(`Countdown from ${start}`);
+for (let i = start; i > 0; i--) {
+  console.log(i);
+  if (i === 3) {
+    console.log("Engines on");
+  }
+}
+console.log("Lift off!");
+@check
+$out.trim().split("\n").at(-1) === "Lift off!" && $out.split("\n").filter(l => l === "Lift off!").length === 1 :: Show `Lift off!` once, at the end
+@do
+The control room beeps at every even number, and wants to know how many beeps there were.
+
+Make `let beeps = 0;` before the loop. In the loop, add 1 when `i` is even. At the very end show `Beeps: 2`.
+@hint
+A number is even when nothing is left after dividing by 2: `if (i % 2 === 0)`.
+@answer
+const start = 5;
+let beeps = 0;
+console.log(`Countdown from ${start}`);
+for (let i = start; i > 0; i--) {
+  console.log(i);
+  if (i === 3) {
+    console.log("Engines on");
+  }
+  if (i % 2 === 0) {
+    beeps++;
+  }
+}
+console.log("Lift off!");
+console.log(`Beeps: ${beeps}`);
+@check
+$src.includes("%") :: Find even numbers with `%`
+$out.trim().split("\n").at(-1) === "Beeps: 2" :: End with `Beeps: 2`
+/\$\{\s*beeps|\+\s*beeps|,\s*beeps/.test($src) :: Show the counted number, not a 2 you typed
 === project | j-p2 | Project: guess the number | Your first real game.
 @do
 The secret number is 7. Keep asking until the guess is right. Write `Higher` if the guess is too small and `Lower` if it is too big. When it is right, write `Correct!` and how many tries it took.

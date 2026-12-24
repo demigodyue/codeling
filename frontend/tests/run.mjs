@@ -19,7 +19,9 @@ await Promise.all(PATHS.filter((p) => !only.length || only.includes(p.id)).map(a
   const page = await browser.newPage();
   await page.goto(server.resolvedUrls.local[0]);
   await page.waitForFunction(() => window.__run);
-  const { items } = parseCourse(lang, readFileSync(`src/content/${lang}.txt`, "utf8"));
+  // Every step of a workshop is checked like a challenge: its answer passes, and the code it starts with doesn't yet.
+  const items = parseCourse(lang, readFileSync(`src/content/${lang}.txt`, "utf8")).items
+    .flatMap((it) => it.kind === "review" ? [] : it.kind === "workshop" ? it.steps.map((task, i) => ({ id: `${it.id} step ${i + 1}`, kind: "step", task })) : [it]);
   const results = await page.evaluate(async ({ items, lang }) => {
     const out = [];
     const one = async (it) => {

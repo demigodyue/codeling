@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { PATHS, pathInfo, type Item, type Lang } from "./content";
+import { langOf, PATHS, pathInfo, type Item, type Lang } from "./content";
 
 /** Everything the learner has done. Kept in this browser until accounts are added. */
 export type Progress = {
@@ -9,11 +9,18 @@ export type Progress = {
   /** Days with something finished, as 2026-12-22. */
   days: string[];
   runs: number;
+  /** Lesson id -> how well it is remembered (a place in GAPS) and the day to ask again. */
+  memory: Record<string, { box: number; due: string }>;
+  /** XP from practice. */
+  extra: number;
+  /** Workshop id -> steps that are finished. */
+  steps: Record<string, number>;
+  goal?: string;
   last?: { lang: Lang; id: string };
   play: { tab: string; answers: string; files: Record<string, string> };
 };
 const KEY = "codeling:progress:1";
-const empty: Progress = { done: {}, drafts: {}, days: [], runs: 0, play: { tab: "web", answers: "", files: {} } };
+const empty: Progress = { done: {}, drafts: {}, days: [], runs: 0, memory: {}, extra: 0, steps: {}, play: { tab: "web", answers: "", files: {} } };
 
 function read(): Progress {
   try {
@@ -42,8 +49,12 @@ window.addEventListener("storage", (e) => {
 export const useProgress = () => useSyncExternalStore((f) => (ears.add(f), () => ears.delete(f)), () => state);
 export const getProgress = () => state;
 
-export const XP = { lesson: 20, mix: 40, project: 80 } as const;
-export const totalXp = (p: Progress) => Object.values(p.done).reduce((n, d) => n + d.xp, 0);
+export const XP = { lesson: 20, mix: 40, project: 80, workshop: 60, review: 30 } as const;
+/** XP for each question you get right at once, when it was time to ask it again. */
+export const XP_AGAIN = 2;
+export const totalXp = (p: Progress) => Object.values(p.done).reduce((n, d) => n + d.xp, p.extra);
+/** About how many minutes something takes. A guess, to help people plan. */
+export const MINUTES = { lesson: 10, mix: 10, project: 25, workshop: 20, review: 5 } as const;
 
 const RANKS = ["First steps", "Explorer", "Tinkerer", "Builder", "Problem solver", "Maker", "Engineer", "Architect"];
 /** Each level needs 20 XP more than the one before: 60, 80, 100... */
@@ -62,6 +73,43 @@ const day = (t = Date.now()) => {
   const d = new Date(t);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
+/** The last seven days, today last. */
+export const week = (p: Progress) => Array.from({ length: 7 }, (_, i) => {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() - 6 + i);
+  return { name: d.toLocaleDateString("en", { weekday: "short" }), on: p.days.includes(day(+d)), today: i === 6 };
+});
+
+/** Days until a lesson is asked again. Every right answer moves it one place on, a wrong one back to the start. */
+export const GAPS = [1, 3, 7, 14, 30, 60];
+const inDays = (n: number, from = Date.now()) => {
+  const d = new Date(from);
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + n);
+  return day(+d);
+};
+const isLesson = (id: string) => !/-[mpwr]\d$/.test(id);
+export const lessonsDone = (p: Progress) => Object.keys(p.done).filter((id) => isLesson(id) && langOf(id));
+export const memoryOf = (p: Progress, id: string) => p.memory[id] ?? { box: 0, due: inDays(GAPS[0], p.done[id].at) };
+/** Lessons to look at again today, the weakest first. */
+export const dueNow = (p: Progress) => lessonsDone(p).filter((id) => memoryOf(p, id).due <= day()).sort((a, b) => memoryOf(p, a).box - memoryOf(p, b).box);
+/** Saves how a question went. Answering well twice on one day counts once. */
+export function remember(id: string, right: boolean) {
+  if (!state.done[id]) return;
+  const m = memoryOf(state, id);
+  const today = day();
+  if (right && m.due > today) return;
+  const box = right ? Math.min(GAPS.length - 1, m.box + 1) : 0;
+  set({
+    memory: { ...state.memory, [id]: { box, due: inDays(GAPS[box]) } },
+    extra: state.extra + (right ? XP_AGAIN : 0),
+    days: right && !state.days.includes(today) ? [...state.days, today] : state.days,
+  });
+}
+export const saveStep = (id: string, n: number) => set({ steps: { ...state.steps, [id]: n } });
+export const setGoal = (goal: string) => set({ goal });
+
 /** Days in a row, ending today or yesterday. */
 export function streakOf(p: Progress) {
   const days = new Set(p.days);
@@ -86,6 +134,9 @@ export const BADGES: Badge[] = [
   { id: "fifty", name: "Half a hundred", how: "Finish 50 lessons or challenges", has: (p) => Object.keys(p.done).length >= 50 },
   { id: "project", name: "I made this", how: "Finish a project", has: (p) => projects(p) >= 1 },
   { id: "projects", name: "Workshop", how: "Finish 5 projects", has: (p) => projects(p) >= 5 },
+  { id: "workshop", name: "Step by step", how: "Finish a workshop", has: (p) => Object.keys(p.done).some((id) => /-w\d$/.test(id)) },
+  { id: "chapter", name: "Chapter closed", how: "Pass a chapter review", has: (p) => Object.keys(p.done).some((id) => /-r\d$/.test(id)) },
+  { id: "memory", name: "It sticks", how: "Remember 10 lessons after a week or more", has: (p) => Object.values(p.memory).filter((m) => m.box >= 3).length >= 10 },
   { id: "alone", name: "No help needed", how: "Solve 10 challenges without a hint", has: (p) => Object.values(p.done).filter((d) => d.alone).length >= 10 },
   { id: "three", name: "Three in a row", how: "Learn 3 days in a row", has: (p) => streakOf(p) >= 3 },
   { id: "week", name: "A full week", how: "Learn 7 days in a row", has: (p) => streakOf(p) >= 7 },
@@ -121,4 +172,4 @@ export function clearDraft(id: string) {
 export const countRun = () => set({ runs: state.runs + 1 });
 export const visit = (lang: Lang, id: string) => set({ last: { lang, id } });
 export const savePlay = (play: Partial<Progress["play"]>) => set({ play: { ...state.play, ...play } });
-export const resetAll = () => set({ ...empty, last: undefined });
+export const resetAll = () => set({ ...empty, last: undefined, goal: undefined });

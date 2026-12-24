@@ -520,6 +520,151 @@ fn main() {
 /split/.test($src) && $src.includes(".len()") :: Cut the text, and look at the length of each word
 $lines[0] === '["quick", "jumps", "over"]' :: Show the three long words
 $lines[1] === "3" :: Then show 3
+=== workshop | rs-w1 | Workshop: the playlist | Lend your list to functions, and always get it back.
+@start
+fn main() {
+
+}
+@do
+Let's build a playlist. A `Vec` is a list that can grow, and a `String` owns its text.
+
+Make `songs` with `Sun` and `Rain`, and show `2 songs`. We will change the list later, so write `mut` now. Rust may warn that you don't need it yet. That's fine.
+@hint
+`let mut songs = vec![String::from("Sun"), String::from("Rain")];`
+@hint
+`println!("{} songs", songs.len());`
+@answer
+fn main() {
+    let mut songs = vec![String::from("Sun"), String::from("Rain")];
+    println!("{} songs", songs.len());
+}
+@check
+$src.includes("vec![") :: Make a list with `vec!`
+$lines.includes("2 songs") :: Show `2 songs`
+@do
+Showing the list is a job for a function. The function only needs to **look**, so you lend it the list with `&`.
+
+Write `fn show(songs: &[String])` that shows each song like `- Sun`. Call it with `show(&songs)`.
+@hint
+`for song in songs {` and then `println!("- {song}");`
+@answer
+fn show(songs: &[String]) {
+    for song in songs {
+        println!("- {song}");
+    }
+}
+
+fn main() {
+    let mut songs = vec![String::from("Sun"), String::from("Rain")];
+    println!("{} songs", songs.len());
+    show(&songs);
+}
+@check
+/fn show\s*\(\s*\w+\s*:\s*&/.test($src) :: `show` borrows the list with `&`
+$lines.includes("- Sun") && $lines.includes("- Rain") :: Show both songs
+@do
+Now a function that **changes** the list. For that you lend it with `&mut`.
+
+Write `fn add(songs: &mut Vec<String>, name: &str)`. Add the song `Wind` before you show the list.
+@hint
+`songs.push(name.to_string());` makes an own copy of the text and puts it in the list.
+@hint
+Call it with `add(&mut songs, "Wind");`
+@answer
+fn show(songs: &[String]) {
+    for song in songs {
+        println!("- {song}");
+    }
+}
+
+fn add(songs: &mut Vec<String>, name: &str) {
+    songs.push(name.to_string());
+}
+
+fn main() {
+    let mut songs = vec![String::from("Sun"), String::from("Rain")];
+    println!("{} songs", songs.len());
+    add(&mut songs, "Wind");
+    show(&songs);
+}
+@check
+/fn add\s*\(\s*\w+\s*:\s*&mut\s+Vec<String>/.test($src) :: `add` borrows the list with `&mut`
+$lines.includes("- Wind") :: Show `Wind` too
+@do
+How many letters are in all the names together? Write `fn letters(songs: &[String]) -> usize`. `usize` is the kind of number that Rust uses to count.
+
+After the list, show `Letters: 11`.
+@hint
+Start with `let mut sum = 0;` and in the loop write `sum += song.len();`
+@hint
+The last line of a function without `;` is what it gives back: `sum`
+@answer
+fn show(songs: &[String]) {
+    for song in songs {
+        println!("- {song}");
+    }
+}
+
+fn add(songs: &mut Vec<String>, name: &str) {
+    songs.push(name.to_string());
+}
+
+fn letters(songs: &[String]) -> usize {
+    let mut sum = 0;
+    for song in songs {
+        sum += song.len();
+    }
+    sum
+}
+
+fn main() {
+    let mut songs = vec![String::from("Sun"), String::from("Rain")];
+    println!("{} songs", songs.len());
+    add(&mut songs, "Wind");
+    show(&songs);
+    println!("Letters: {}", letters(&songs));
+}
+@check
+/fn letters\s*\([^)]*\)\s*->\s*usize/.test($src) :: `letters` gives back a `usize`
+$lines.includes("Letters: 11") :: Show `Letters: 11`
+@do
+Press play! `songs.remove(0)` takes the first song out of the list and gives it to you. Now **you** own it, and the list doesn't have it any more.
+
+Show `Playing Sun`, and then `2 left`.
+@hint
+`let song = songs.remove(0);`
+@answer
+fn show(songs: &[String]) {
+    for song in songs {
+        println!("- {song}");
+    }
+}
+
+fn add(songs: &mut Vec<String>, name: &str) {
+    songs.push(name.to_string());
+}
+
+fn letters(songs: &[String]) -> usize {
+    let mut sum = 0;
+    for song in songs {
+        sum += song.len();
+    }
+    sum
+}
+
+fn main() {
+    let mut songs = vec![String::from("Sun"), String::from("Rain")];
+    println!("{} songs", songs.len());
+    add(&mut songs, "Wind");
+    show(&songs);
+    println!("Letters: {}", letters(&songs));
+    let song = songs.remove(0);
+    println!("Playing {song}");
+    println!("{} left", songs.len());
+}
+@check
+$src.includes("remove(0)") :: Take the first song with `remove`
+$lines.at(-2) === "Playing Sun" && $lines.at(-1) === "2 left" :: End with `Playing Sun` and `2 left`
 === project | rs-p1 | Project: the word counter | Borrowing, a map and a loop.
 @do
 A `HashMap` finds a value by its key. A `BTreeMap` does the same, and keeps its keys in order. You bring it in with `use std::collections::BTreeMap;`.

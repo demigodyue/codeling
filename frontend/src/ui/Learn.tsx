@@ -1,19 +1,22 @@
-import { ArrowLeft, ArrowRight, Check, Hammer, ListTree, Shuffle, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, Footprints, Hammer, ListTree, RefreshCw, Shuffle, X } from "lucide-react";
 import { motion } from "motion/react";
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Course, Item, Lesson } from "../content";
+import type { Course, Item, Lang, Lesson } from "../content";
 import { pathInfo } from "../content";
 import { glideTo } from "../motion/smooth";
 import { Chars, Flip } from "../motion/type";
-import { doneIn, useProgress, visit } from "../store";
+import { doneIn, MINUTES, useProgress, visit } from "../store";
 import { Bench } from "./Bench";
 import { Bar, nextItem } from "./Home";
 import { Pieces } from "./Pieces";
+import { ChapterReview } from "./ChapterReview";
+import { Sheet } from "./Sheet";
 import { Task } from "./Task";
 import { Words } from "./Words";
 
-const nameOf = (it: Item) => (it.kind === "mix" ? `Challenge: ${it.title}` : it.title);
-const Mark = ({ it, done }: { it: Item; done: boolean }) => (done ? <Check size={14} strokeWidth={3.5} /> : it.kind === "mix" ? <Shuffle size={13} /> : it.kind === "project" ? <Hammer size={13} /> : null);
+const nameOf = (it: Item) => (it.kind === "mix" ? `Challenge: ${it.title}` : it.kind === "review" ? `Review: ${it.title}` : it.title);
+const Mark = ({ it, done }: { it: Item; done: boolean }) => (done ? <Check size={14} strokeWidth={3.5} /> : it.kind === "mix" ? <Shuffle size={13} /> : it.kind === "project" ? <Hammer size={13} /> : it.kind === "workshop" ? <Footprints size={13} /> : it.kind === "review" ? <RefreshCw size={13} /> : null);
+const KIND = { lesson: "Lesson", mix: "Challenge", project: "Project", workshop: "Workshop", review: "Review" } as const;
 
 /** Every lesson of the language, always in reach. On phones it slides in from the left. */
 function Side({ course, id, open, onClose }: { course: Course; id?: string; open: boolean; onClose: () => void }) {
@@ -39,6 +42,7 @@ function Side({ course, id, open, onClose }: { course: Course; id?: string; open
       <nav className="side" ref={box} data-open={open || undefined} aria-label={`${info.name} lessons`} onClick={(e) => (e.target as Element).closest("a") && onClose()}>
         <button className="btn icon side-close" onClick={onClose} aria-label="Close the list"><X size={20} /></button>
         <a className="side-home" href={`#/learn/${course.id}`} aria-current={id ? undefined : "page"}>{info.name} tutorial</a>
+        <a className="side-sheet" href={`#/learn/${course.id}/sheet`} aria-current={id === "sheet" ? "page" : undefined}><BookOpen size={16} aria-hidden="true" /> Cheat sheet</a>
         {course.worlds.map((w) => (
           <div key={w.title}>
             <h2>{w.title}</h2>
@@ -110,6 +114,26 @@ const Part = ({ id, children }: { id: string; children: ReactNode }) => (
   <section className="part" id={id} aria-labelledby={`${id}-title`}><h2 id={`${id}-title`}><Chars text={PARTS.find((x) => x[0] === id)![1]} /></h2>{children}</section>
 );
 
+/** Does the example show text, so that you can guess it? */
+const shows = (lang: Lang, l: Lesson) => lang !== "html" && lang !== "css" && lang !== "sql" && l.example.page === undefined;
+
+/** Challenges, projects and workshops: the job on the left, your code and what it does on the right. */
+function Work({ course, item }: { course: Course; item: Exclude<Item, { kind: "lesson" | "review" }> }) {
+  useEffect(() => visit(course.id, item.id), [course.id, item.id]);
+  return (
+    <article className="work" data-kind={item.kind}>
+      <header className="work-head">
+        <div>
+          <h1>{item.title}</h1>
+          <p>{item.idea}</p>
+        </div>
+        <Turn course={course} item={item} />
+      </header>
+      <section id="task" aria-label="Your task"><Task item={item} lang={course.id} next={course.items[item.index + 1]} /></section>
+    </article>
+  );
+}
+
 function Read({ course, item }: { course: Course; item: Item }) {
   const lang = course.id;
   const lesson = item.kind === "lesson" ? item : undefined;
@@ -123,9 +147,7 @@ function Read({ course, item }: { course: Course; item: Item }) {
         <p className="load-stagger" style={{ "--i": 0 } as CSSProperties}>{item.idea}</p>
         <Turn course={course} item={item} />
       </header>
-      {!lesson ? (
-        <section className="part" id="task"><Task item={item} lang={lang} next={course.items[item.index + 1]} /></section>
-      ) : (
+      {!lesson ? null : (
         <>
           <Part id="idea">
             <p className="like"><Words>{lesson.like}</Words></p>
@@ -136,11 +158,11 @@ function Read({ course, item }: { course: Course; item: Item }) {
             <Pieces code={lesson.code} lang={lang} parts={lesson.parts} />
           </Part>
           <Part id="try">
-            <p className="lede"><Words>{lesson.play}</Words></p>
-            <Bench lang={lang} code={toy} onCode={setToy} onReset={() => setToy(lesson.code)} page={lesson.example.page} css={lesson.example.css} data={lesson.example.data} stdin={answers} onStdin={setAnswers} />
+            <p className="lede">{shows(lang, lesson) ? "Run it as it is. After that: " : ""}<Words>{lesson.play}</Words></p>
+            <Bench lang={lang} code={toy} onCode={setToy} onReset={() => setToy(lesson.code)} page={lesson.example.page} css={lesson.example.css} data={lesson.example.data} stdin={answers} onStdin={setAnswers} guess={shows(lang, lesson)} />
           </Part>
           <Part id="quiz"><Quiz quiz={lesson.quiz} /></Part>
-          <Part id="task"><Task item={item} lang={lang} next={course.items[item.index + 1]} /></Part>
+          <Part id="task"><Task item={lesson} lang={lang} next={course.items[item.index + 1]} /></Part>
         </>
       )}
       <Turn course={course} item={item} />
@@ -148,35 +170,68 @@ function Read({ course, item }: { course: Course; item: Item }) {
   );
 }
 
+/** "Project: a bill splitter" -> "A bill splitter". The kind is shown beside it. */
+const plain = (title: string) => title.replace(/^(Final project|Project|Workshop): (.)/, (_, __, c: string) => c.toUpperCase());
+const hours = (items: Item[]) => Math.round(items.reduce((n, i) => n + MINUTES[i.kind], 0) / 60);
+const count = (items: Item[], kinds: Item["kind"][]) => items.filter((i) => kinds.includes(i.kind)).length;
+
 function Overview({ course }: { course: Course }) {
   const p = useProgress();
   const info = pathInfo(course.id);
   const n = doneIn(p, course.id);
   const last = p.last?.lang === course.id ? course.items.findIndex((i) => i.id === p.last!.id) : 0;
   const next = nextItem(course.items, p, Math.max(0, last));
+  const projects = course.items.filter((i) => i.kind === "project" || i.kind === "workshop");
   return (
     <article className="read">
       <header className="path-head">
-        <h1><Chars load text={`${info.name} tutorial`} /></h1>
+        <h1><Chars load text={info.name} /></h1>
         <p>{info.job}. {info.goodFor}</p>
+        <dl>
+          <div><dt>Time</dt><dd>About {hours(course.items)} hours</dd></div>
+          <div><dt>Lessons</dt><dd>{count(course.items, ["lesson"])}</dd></div>
+          <div><dt>Challenges and projects</dt><dd>{count(course.items, ["mix", "project", "workshop"])}</dd></div>
+          <div><dt>Chapter reviews</dt><dd>{count(course.items, ["review"])}</dd></div>
+        </dl>
         <Bar value={n} of={course.items.length} label={`${info.name} progress`} />
         <div className="row">
-          {next ? <Flip tone="mint" href={`#/learn/${course.id}/${next.id}`}>{n ? "Continue" : "Start"}: {next.title}</Flip> : <p><strong>You finished all of {info.name}!</strong></p>}
+          {next ? <Flip tone="mint" href={`#/learn/${course.id}/${next.id}`}>{n ? "Continue" : "Start"}: {nameOf(next)}</Flip> : <p><strong>You finished all of {info.name}!</strong></p>}
           <span>{n} of {course.items.length} finished</span>
         </div>
       </header>
-      {course.worlds.map((w, k) => (
-        <section className="part chapter" key={w.title} aria-labelledby={`w${k}`}>
-          <h2 id={`w${k}`}><Chars text={w.title} /></h2>
-          <p className="lede">{w.about}</p>
-          <ol className="chapter-list">
-            {w.items.map((it) => {
-              const done = !!p.done[it.id];
-              return <li key={it.id}><a href={`#/learn/${course.id}/${it.id}`} data-kind={it.kind} data-done={done || undefined}><strong>{nameOf(it)}</strong><span>{it.idea}</span><span className="side-mark" data-done={done || undefined} aria-hidden="true"><Mark it={it} done={done} /></span>{done && <span className="sr">Finished</span>}</a></li>;
-            })}
-          </ol>
-        </section>
-      ))}
+      <section className="builds" aria-labelledby="builds">
+        <h2 id="builds">What you will build</h2>
+        <ul>{projects.map((it) => <li key={it.id}><a href={`#/learn/${course.id}/${it.id}`}>{plain(it.title)}</a></li>)}</ul>
+      </section>
+      {course.worlds.map((w, k) => {
+        const ready = w.items.filter((i) => p.done[i.id]).length;
+        return (
+          <section className="chapter" key={w.title} aria-labelledby={`w${k}`}>
+            <header>
+              <h2 id={`w${k}`}><span className="chapter-no">Chapter {k + 1}</span> {w.title}</h2>
+              <p>{w.about}</p>
+              <Bar value={ready} of={w.items.length} label={`${w.title} progress`} />
+              <p className="chapter-count">{ready} of {w.items.length} finished</p>
+            </header>
+            <ol className="chapter-list">
+              {w.items.map((it) => {
+                const done = !!p.done[it.id];
+                return (
+                  <li key={it.id}>
+                    <a href={`#/learn/${course.id}/${it.id}`} data-kind={it.kind} data-done={done || undefined} data-next={it === next || undefined}>
+                      <span className="side-mark" data-done={done || undefined} aria-hidden="true"><Mark it={it} done={done} /></span>
+                      <span className="chapter-name"><strong>{plain(it.title)}</strong><span>{it.idea}</span></span>
+                      <span className="chapter-kind">{KIND[it.kind]}</span>
+                      <span className="chapter-time">{MINUTES[it.kind]} min</span>
+                      {done && <span className="sr">Finished</span>}
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        );
+      })}
     </article>
   );
 }
@@ -201,14 +256,16 @@ function Rail({ course }: { course: Course }) {
   );
 }
 
-export function Learn({ course, item }: { course: Course; item?: Item }) {
+export function Learn({ course, item, sheet }: { course: Course; item?: Item; sheet?: boolean }) {
   const [open, setOpen] = useState(false);
   const close = useRef(() => setOpen(false)).current;
+  // Building needs room, so the list of lessons steps aside.
+  const wide = !!item && item.kind !== "lesson" && item.kind !== "review";
   return (
-    <main className="learn" data-lang={course.id}>
-      <button className="btn side-open" onClick={() => setOpen(true)} aria-expanded={open}><ListTree size={18} aria-hidden="true" /> All {pathInfo(course.id).name} lessons</button>
-      <Side course={course} id={item?.id} open={open} onClose={close} />
-      {item ? <Read key={item.id} course={course} item={item} /> : <Overview course={course} />}
+    <main className="learn" data-lang={course.id} data-wide={wide || undefined}>
+      <button className="btn side-open" onClick={() => setOpen(true)} aria-expanded={open}><ListTree size={18} aria-hidden="true" /> All {wide ? "" : `${pathInfo(course.id).name} `}lessons</button>
+      <Side course={course} id={sheet ? "sheet" : item?.id} open={open} onClose={close} />
+      {sheet ? <Sheet course={course} /> : !item ? <Overview course={course} /> : item.kind === "lesson" ? <Read key={item.id} course={course} item={item} /> : item.kind === "review" ? <ChapterReview key={item.id} course={course} item={item} /> : <Work key={item.id} course={course} item={item} />}
       {item?.kind === "lesson" && <Rail key={`rail-${item.id}`} course={course} />}
     </main>
   );

@@ -1,11 +1,12 @@
-import { ArrowRight, Heart, MousePointer2 } from "lucide-react";
+import { ArrowRight, Check, Heart, MousePointer2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type CSSProperties, useEffect, useState } from "react";
 import { GROUPS, type Item, type Lang, loadCourse, PATHS, pathInfo } from "../content";
 import { Chars, Flip, LetterRoll, ScrubWords } from "../motion/type";
 import { explain } from "../run/explain";
-import { doneIn, type Progress, useProgress } from "../store";
+import { doneIn, dueNow, levelOf, type Progress, streakOf, totalXp, useProgress, week } from "../store";
 import { EXAMPLES, MISTAKES } from "./examples";
+import { Goals } from "./Goals";
 import { Taken, Tinted } from "./Taken";
 import { Words } from "./Words";
 
@@ -15,9 +16,11 @@ const v = (vars: Record<string, number | string>) => vars as CSSProperties;
 export function nextItem(items: Item[], p: Progress, from = 0) {
   return items.slice(from).find((i) => !p.done[i.id]) ?? items.find((i) => !p.done[i.id]);
 }
-function Continue({ p }: { p: Progress }) {
+/** The first thing people see when they come back: where they were, what to repeat, and their week. */
+function Today({ p }: { p: Progress }) {
   const [item, setItem] = useState<Item>();
   const last = p.last!;
+  const info = pathInfo(last.lang);
   useEffect(() => {
     let live = true;
     loadCourse(last.lang).then((c) => {
@@ -26,7 +29,35 @@ function Continue({ p }: { p: Progress }) {
     }, () => {});
     return () => void (live = false);
   }, [last.lang, last.id, p]);
-  return <Flip href={`#/learn/${last.lang}${item ? `/${item.id}` : ""}`}>Continue {pathInfo(last.lang).name}{item && `: ${item.title}`}</Flip>;
+  const due = dueNow(p).length;
+  const l = levelOf(totalXp(p));
+  const streak = streakOf(p);
+  const n = doneIn(p, last.lang);
+  return (
+    <section className="today" aria-labelledby="today">
+      <h1 id="today"><Chars load text={Object.keys(p.done).length ? "Welcome back" : "Go on where you were"} /></h1>
+      <div className="today-grid load-stagger" style={v({ "--i": 0 })}>
+        <div className="today-next" data-lang={last.lang}>
+          <p>{info.name}</p>
+          <h2>{item?.title ?? info.name}</h2>
+          <p className="today-idea">{item?.idea}</p>
+          <Bar value={n} of={info.size} label={`${info.name} progress`} />
+          <div className="row"><Flip tone="mint" href={`#/learn/${last.lang}${item ? `/${item.id}` : ""}`}>Continue</Flip><a href={`#/learn/${last.lang}`}>{n} of {info.size} finished</a></div>
+        </div>
+        <a className="today-due" href="#/practice" data-due={due || undefined}>
+          <strong>{due}</strong>
+          <h2>{due ? "to look at again" : "Nothing to repeat"}</h2>
+          <p>{due ? "Short questions, so it stays in your head." : "Practise anyway, if you like."}</p>
+        </a>
+        <a className="today-week" href="#/me">
+          <h2>{streak ? `${streak} ${streak === 1 ? "day" : "days"} in a row` : "Start a streak today"}</h2>
+          <ol>{week(p).map((d, i) => <li key={i} data-on={d.on || undefined} data-today={d.today || undefined}><span>{d.name}</span><i>{d.on && <Check size={16} strokeWidth={3.5} aria-label="learned" />}</i></li>)}</ol>
+          <p>Level {l.level}: {l.need - l.into} XP to go</p>
+          <Bar value={l.into} of={l.need} label={`Progress to level ${l.level + 1}`} />
+        </a>
+      </div>
+    </section>
+  );
 }
 
 export function Bar({ value, of, label }: { value: number; of: number; label: string }) {
@@ -45,7 +76,7 @@ function Languages() {
   const info = pathInfo(on);
   return (
     <section className="langs" id="languages" aria-labelledby="langs-title">
-      <h2 id="langs-title"><Chars text="What do you want to make?" /></h2>
+      <h2 id="langs-title"><Chars text="Or pick a language" /></h2>
       <div className="langs-body">
         <div>
           {GROUPS.map((g) => (
@@ -60,7 +91,7 @@ function Languages() {
                         {x.id === on && <motion.span layoutId="langs-on" className="langs-back" transition={{ type: "spring", stiffness: 420, damping: 38 }} />}
                         <strong>{x.name}</strong>
                         <span>{x.job}</span>
-                        <small>{n ? `${n} of ${x.size} done` : `${x.size} lessons`}</small>
+                        <small>{n ? `${n} of ${x.size} done` : `${x.size} parts`}</small>
                       </a>
                     </li>
                   );
@@ -135,20 +166,23 @@ export function Home() {
   const p = useProgress();
   return (
     <main className="home">
-      <section className="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title"><span><Chars load text="Learn to code," /></span> <span><Chars load text="one small piece at a time" /></span></h1>
-        <div className="hero-row load-stagger" style={v({ "--i": 0 })}>
-          <p>Plain words, real code, and something to build in every lesson. You don't need to know anything yet.</p>
-          <div className="row">
-            {p.last ? <Continue p={p} /> : <Flip href="#/learn/html/h-what">Start from zero</Flip>}
-            <Flip quiet tone="sky" href="#/play">Open the playground</Flip>
+      {p.last ? <Today p={p} /> : (
+        <section className="hero" aria-labelledby="hero-title">
+          <h1 id="hero-title"><span><Chars load text="Learn to code," /></span> <span><Chars load text="one small piece at a time" /></span></h1>
+          <div className="hero-row load-stagger" style={v({ "--i": 0 })}>
+            <p>Plain words, real code, and something to build in every lesson. You don't need to know anything yet.</p>
+            <div className="row">
+              <Flip href="#/learn/python/p-print">Start your first lesson</Flip>
+              <Flip quiet tone="sky" href="#/play">Open the playground</Flip>
+            </div>
           </div>
-        </div>
-        <div className="load-stagger" style={v({ "--i": 1 })}><Taken /></div>
-      </section>
+          <div className="load-stagger" style={v({ "--i": 1 })}><Taken /></div>
+        </section>
+      )}
+      <Goals />
       <Languages />
       <Layers />
-      <section className="pitch"><ScrubWords text="Read a little. Change the code and see what happens. Then build it yourself, and we check it with you." /></section>
+      <section className="pitch"><ScrubWords text="Read a little. Guess what the code will do, and run it. Then build it yourself, and we check it with you." /></section>
       <Mistakes />
       <footer className="foot">
         <div className="foot-row">

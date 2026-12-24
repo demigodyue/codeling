@@ -636,6 +636,104 @@ print(total)
 total == 1683 :: `total` should be 1683
 "1683" in _out :: Print it
 "for " in _src or "while " in _src or "sum(" in _src :: Let the computer do the counting
+=== workshop | p-w1 | Workshop: a savings plan | How many weeks until you can buy it? Build the answer step by step.
+@start
+
+@do
+You want to buy something that costs 100. Let's write a program that tells you how many weeks you have to save.
+
+Make three variables: `goal` is 100, `saved` is 0 and `week` is 0. Then show `Goal: 100`, using the variable in an f-string.
+@hint
+`print(f"Goal: {goal}")`
+@answer
+goal = 100
+saved = 0
+week = 0
+print(f"Goal: {goal}")
+@check
+goal == 100 and "saved" in _src and "week" in _src :: Make `goal`, `saved` and `week`
+"Goal: 100" in _out :: Show `Goal: 100`
+"{goal}" in _src :: Use the variable in the text
+@do
+Every week you save 15. You don't know yet how many weeks it takes, so this is a job for `while`.
+
+Write a loop that goes on while `saved` is less than `goal`. In the loop, add 15 to `saved` and 1 to `week`. After the loop, print `week`.
+@hint
+`while saved < goal:` and under it, moved to the right, `saved = saved + 15`.
+@answer
+goal = 100
+saved = 0
+week = 0
+print(f"Goal: {goal}")
+while saved < goal:
+    saved = saved + 15
+    week = week + 1
+print(week)
+@check
+"while" in _src :: Use a `while` loop
+saved == 105 and week == 7 :: Stop when there is enough: 105 after 7 weeks
+_out.strip().endswith("7") :: Print the number of weeks after the loop
+@do
+Now let's see it happen. At the end of the loop, but still inside it, show a line for each week, like `Week 1: 15`.
+@hint
+The line must have the same space in front as the other lines in the loop.
+@hint
+`print(f"Week {week}: {saved}")`
+@answer
+goal = 100
+saved = 0
+week = 0
+print(f"Goal: {goal}")
+while saved < goal:
+    saved = saved + 15
+    week = week + 1
+    print(f"Week {week}: {saved}")
+print(week)
+@check
+"Week 1: 15" in _out :: Show `Week 1: 15`
+"Week 7: 105" in _out :: Show every week, up to `Week 7: 105`
+@do
+A little cheer helps. A loop can hold an `if`.
+
+Inside the loop, when `saved` is exactly 60, show `More than half!`.
+@hint
+To compare you need two signs: `if saved == 60:`
+@answer
+goal = 100
+saved = 0
+week = 0
+print(f"Goal: {goal}")
+while saved < goal:
+    saved = saved + 15
+    week = week + 1
+    print(f"Week {week}: {saved}")
+    if saved == 60:
+        print("More than half!")
+print(week)
+@check
+"if" in _src and "==" in _src :: Use an `if` with `==`
+"Week 4: 60\nMore than half!\nWeek 5" in _out :: Show `More than half!` right after week 4
+@do
+The last line is just a 7. Nobody knows what that means.
+
+Change it, so it shows `Done in 7 weeks, 5 left over`. Let Python work out both numbers.
+@hint
+What is left over is `saved - goal`. You can do that sum inside `{ }`.
+@answer
+goal = 100
+saved = 0
+week = 0
+print(f"Goal: {goal}")
+while saved < goal:
+    saved = saved + 15
+    week = week + 1
+    print(f"Week {week}: {saved}")
+    if saved == 60:
+        print("More than half!")
+print(f"Done in {week} weeks, {saved - goal} left over")
+@check
+_out.strip().endswith("Done in 7 weeks, 5 left over") :: End with `Done in 7 weeks, 5 left over`
+"7" not in _src.split("while")[1] :: Let Python work out the 7
 === project | p-p2 | Project: guess the number | Your first real game.
 @do
 Make a guessing game. The secret number is 7. Keep asking `Guess?` until the answer is right. If the guess is too small, print `Higher`. If it is too big, print `Lower`. When it is right, print `Correct!` and how many tries it took.

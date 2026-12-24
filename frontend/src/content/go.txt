@@ -684,6 +684,181 @@ func main() {
 /\)\s*\(\s*(\w+ )?float64\s*,\s*(\w+ )?error\s*\)/.test($src) :: Give back a number and an error
 $lines[0] === "2.5" :: 10 / 4 is 2.5
 $lines[1] === "Problem: can't divide by zero" :: 10 / 0 shows your error
+=== workshop | go-w1 | Workshop: the quiz night | Scores, missing players and a careful average.
+@start
+package main
+
+import "fmt"
+
+func main() {
+
+}
+@do
+It is quiz night, and you keep the score. A map finds a number by a name.
+
+Make a map `scores` where Ana has 7 and Ben has 4. Then show how many scores there are.
+@hint
+`scores := map[string]int{"Ana": 7, "Ben": 4}`
+@hint
+`len(scores)` counts them.
+@answer
+package main
+
+import "fmt"
+
+func main() {
+	scores := map[string]int{"Ana": 7, "Ben": 4}
+	fmt.Println(len(scores))
+}
+@check
+$src.includes("map[string]int") :: Make a `map[string]int`
+$lines[0] === "2" :: Show how many scores there are: 2
+@do
+A map has no fixed order. So keep the names in a slice, in the order you want.
+
+Make `names` with Ana, Ben and Cy. Go through it, and show each name with the score, like `Ana 7`.
+@hint
+`for _, name := range names {`
+@hint
+`fmt.Println(name, scores[name])` puts a space between the two.
+@answer
+package main
+
+import "fmt"
+
+func main() {
+	scores := map[string]int{"Ana": 7, "Ben": 4}
+	fmt.Println(len(scores))
+	names := []string{"Ana", "Ben", "Cy"}
+	for _, name := range names {
+		fmt.Println(name, scores[name])
+	}
+}
+@check
+$src.includes("range") :: Use `range`
+$lines[1]?.startsWith("Ana 7") && $lines[2]?.startsWith("Ben 4") :: Show `Ana 7` and `Ben 4`
+$lines[3]?.startsWith("Cy") :: Show Cy too
+@do
+Cy gets a 0, but Cy never played! A map gives 0 for a name it doesn't know.
+
+Ask for a second answer: `score, ok := scores[name]`. `ok` is true when the name is there. For Cy, show `Cy didn't play`.
+@hint
+`if !ok {` then show the text, and `continue` goes on to the next name.
+@answer
+package main
+
+import "fmt"
+
+func main() {
+	scores := map[string]int{"Ana": 7, "Ben": 4}
+	fmt.Println(len(scores))
+	names := []string{"Ana", "Ben", "Cy"}
+	for _, name := range names {
+		score, ok := scores[name]
+		if !ok {
+			fmt.Println(name, "didn't play")
+			continue
+		}
+		fmt.Println(name, score)
+	}
+}
+@check
+/,\s*ok\s*:?=/.test($src) :: Ask for the second answer, `ok`
+$lines.includes("Cy didn't play") :: Show `Cy didn't play`
+$lines[1]?.startsWith("Ana 7") :: Ana still has 7
+@do
+Who won something? Write a function `grade(score int) string` that gives back `prize` for 5 or more, and `next time` for less.
+
+Show it behind the score: `Ana 7 prize`.
+@hint
+Functions stand outside `main`: `func grade(score int) string {`
+@answer
+package main
+
+import "fmt"
+
+func grade(score int) string {
+	if score >= 5 {
+		return "prize"
+	}
+	return "next time"
+}
+
+func main() {
+	scores := map[string]int{"Ana": 7, "Ben": 4}
+	fmt.Println(len(scores))
+	names := []string{"Ana", "Ben", "Cy"}
+	for _, name := range names {
+		score, ok := scores[name]
+		if !ok {
+			fmt.Println(name, "didn't play")
+			continue
+		}
+		fmt.Println(name, score, grade(score))
+	}
+}
+@check
+/func grade\s*\(\s*\w+ int\s*\)\s*string/.test($src) :: Write the function `grade`
+$lines.includes("Ana 7 prize") && $lines.includes("Ben 4 next time") :: Show `Ana 7 prize` and `Ben 4 next time`
+@do
+Last, the average. When nobody played you can't divide, so the function also gives back an error.
+
+Write `average(scores map[string]int) (float64, error)`. For an empty map it gives `errors.New("no scores")`. Don't forget to import `errors`. Show `Average 5.5`.
+@hint
+Two imports go in brackets, each on its own line: `"errors"` and `"fmt"`.
+@hint
+`return float64(sum) / float64(len(scores)), nil`
+@hint
+In `main`: `avg, err := average(scores)` and then check `if err != nil`.
+@answer
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+func grade(score int) string {
+	if score >= 5 {
+		return "prize"
+	}
+	return "next time"
+}
+
+func average(scores map[string]int) (float64, error) {
+	if len(scores) == 0 {
+		return 0, errors.New("no scores")
+	}
+	sum := 0
+	for _, score := range scores {
+		sum += score
+	}
+	return float64(sum) / float64(len(scores)), nil
+}
+
+func main() {
+	scores := map[string]int{"Ana": 7, "Ben": 4}
+	fmt.Println(len(scores))
+	names := []string{"Ana", "Ben", "Cy"}
+	for _, name := range names {
+		score, ok := scores[name]
+		if !ok {
+			fmt.Println(name, "didn't play")
+			continue
+		}
+		fmt.Println(name, score, grade(score))
+	}
+	avg, err := average(scores)
+	if err != nil {
+		fmt.Println("Problem:", err)
+		return
+	}
+	fmt.Println("Average", avg)
+}
+@check
+/func average\s*\([^)]*\)\s*\(\s*float64\s*,\s*error\s*\)/.test($src) :: `average` gives back a number and an error
+$src.includes("len(scores) == 0") || $flat.includes("len(scores)<1") :: Check for an empty map first
+$lines.at(-1) === "Average 5.5" :: End with `Average 5.5`
 === project | go-p1 | Project: the expense list | Maps, slices, functions and errors together.
 @do
 Each line of input is what somebody spent, like `food 12.50`. Some lines are broken.

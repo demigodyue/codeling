@@ -1,4 +1,4 @@
-import { Moon, Sun } from "lucide-react";
+import { Dumbbell, House, Moon, Sun, SquareTerminal, UserRound } from "lucide-react";
 import { motion, MotionConfig } from "motion/react";
 import { Component, type ComponentType, lazy, type ReactNode, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { type Course as C, type Lang, loadCourse, PATHS } from "./content";
@@ -6,7 +6,7 @@ import { PageSwing } from "./motion/page-swing";
 import { ScrollMotion } from "./motion/scroll-motion";
 import { jumpTop } from "./motion/smooth";
 import { useRoute } from "./router";
-import { levelOf, totalXp, useProgress } from "./store";
+import { dueNow, levelOf, totalXp, useProgress } from "./store";
 import { Cheers } from "./ui/Cheer";
 import { Home } from "./ui/Home";
 import { Me } from "./ui/Me";
@@ -27,6 +27,7 @@ function later<P extends object>(get: () => Promise<ComponentType<P>>) {
   return [Page, load] as const;
 }
 const [Learn, getLearn] = later(() => import("./ui/Learn").then((m) => m.Learn));
+const [Practice, getPractice] = later(() => import("./ui/Practice").then((m) => m.Practice));
 const [Playground, getPlay] = later(() => import("./ui/Playground").then((m) => m.Playground));
 
 /** A course and the colours for its code. Code editing is big, so the first page doesn't load it. */
@@ -58,6 +59,7 @@ function Course({ lang, id }: { lang: Lang; id?: string }) {
   if (bad) return <main className="lost"><h1>The lessons didn't load</h1><p>Check your internet connection, then try again.</p><button className="btn big" onClick={() => setAgain(again + 1)}>Try again</button></main>;
   if (!course) return <main className="lost" aria-busy="true"><p>Opening the lessons...</p></main>;
   if (!id) return <Learn course={course} />;
+  if (id === "sheet") return <Learn course={course} sheet />;
   const item = course.items.find((i) => i.id === id);
   return item ? <Learn course={course} item={item} /> : <Lost />;
 }
@@ -81,13 +83,14 @@ export function App() {
   const [page, lang, id] = useRoute();
   const p = useProgress();
   const l = levelOf(totalXp(p));
+  const due = dueNow(p).length;
   const path = page === "learn" ? PATHS.find((x) => x.id === lang) : undefined;
   // Lessons of one language share a page, so the side list keeps its place.
   const place = page === "learn" ? `learn/${lang}` : page;
   useLayoutEffect(jumpTop, [page, lang, id]);
   useEffect(() => {
     // Get the other pages ready while nothing else is happening, so opening them doesn't have to wait.
-    const t = setTimeout(() => void Promise.all([getLearn(), getPlay()]).catch(() => {}), 1200);
+    const t = setTimeout(() => void Promise.all([getLearn(), getPlay(), getPractice()]).catch(() => {}), 1200);
     const point = (e: Event) => {
       const to = (e.target as Element).closest?.("a")?.getAttribute("href")?.match(/^#\/learn\/(\w+)/)?.[1];
       const next = PATHS.find((x) => x.id === to);
@@ -106,7 +109,7 @@ export function App() {
     document.fonts.ready.then(show);
   }, [place]);
   useEffect(() => {
-    const name = page === "learn" ? path?.name : page === "play" ? "Playground" : page === "me" ? "My progress" : undefined;
+    const name = page === "learn" ? path?.name : page === "play" ? "Playground" : page === "practice" ? "Practice" : page === "me" ? "My progress" : undefined;
     document.title = name ? `${name} | Codeling` : "Codeling: learn to code from zero";
   }, [page, path]);
   return (
@@ -116,6 +119,7 @@ export function App() {
         <div className="top-row">
           <a className="logo" href="#/" aria-label="Codeling, home"><svg viewBox="0 0 34 24" aria-hidden="true"><path className="logo-a" d="M1 4h12v14H1z" /><path className="logo-b" d="M17 4h16v6H17zM17 13h9v5h-9z" /></svg><span>Codeling</span></a>
           <Search />
+          <a className="top-link" href="#/practice" aria-current={page === "practice" ? "page" : undefined}>Practice{due > 0 && <b><span className="sr">, </span>{due}<span className="sr"> to look at again</span></b>}</a>
           <a className="top-link" href="#/play" aria-current={page === "play" ? "page" : undefined}>Playground</a>
           <a className="chip" href="#/me" aria-current={page === "me" ? "page" : undefined} aria-label={`My progress: level ${l.level}, ${l.into} of ${l.need} XP`}>
             <strong key={l.level}>{l.level}</strong>
@@ -131,9 +135,15 @@ export function App() {
       </header>
       <div id="content" tabIndex={-1}>
         <Catch key={place}>
-          <Suspense fallback={<main className="lost" aria-busy="true"><p>Opening...</p></main>}>{!page ? <Home /> : page === "learn" && path ? <Course lang={path.id} id={id} /> : page === "play" ? <Playground /> : page === "me" ? <Me /> : <Lost />}</Suspense>
+          <Suspense fallback={<main className="lost" aria-busy="true"><p>Opening...</p></main>}>{!page ? <Home /> : page === "learn" && path ? <Course lang={path.id} id={id} /> : page === "play" ? <Playground /> : page === "practice" ? <Practice only={PATHS.find((x) => x.id === lang)?.id} /> : page === "me" ? <Me /> : <Lost />}</Suspense>
         </Catch>
       </div>
+      <nav className="tabbar" aria-label="Main">
+        {([["", "Learn", House], ["practice", "Practice", Dumbbell], ["play", "Playground", SquareTerminal], ["me", "Progress", UserRound]] as const).map(([to, name, Icon]) => {
+          const on = to ? page === to : !page || page === "learn";
+          return <a key={name} href={`#/${to}`} aria-current={on ? "page" : undefined}>{on && <motion.span layoutId="tabbar" className="tabbar-on" transition={{ type: "spring", stiffness: 480, damping: 38 }} />}<Icon size={21} aria-hidden="true" /><span>{name}</span>{to === "practice" && due > 0 && <b>{due}</b>}</a>;
+        })}
+      </nav>
       <Cheers />
       <PageSwing />
       <ScrollMotion />

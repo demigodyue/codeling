@@ -1,4 +1,5 @@
 import { Play, RotateCcw } from "lucide-react";
+import { motion } from "motion/react";
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { type Lang, pathInfo } from "../content";
 import { isPage, jsProblem, pageParts, type Problem, pythonIsReady, type Result, run, warmPython } from "../run";
@@ -20,16 +21,20 @@ type Props = {
   /** A result from checking a challenge, shown in place of the last run. */
   result?: Result;
   actions?: ReactNode;
+  /** Asks what the code will show before it runs for the first time. */
+  guess?: boolean;
 };
 
 /** Where code is written and run: the editor on one side, what it does on the other. */
-export function Bench({ lang, code, onCode, page, css, stdin, data, onStdin, onReset, result, actions }: Props) {
+export function Bench({ lang, code, onCode, page, css, stdin, data, onStdin, onReset, result, actions, guess }: Props) {
   const asPage = isPage({ lang, page });
   const [shown, setShown] = useState({ code, stamp: 0 });
   const [own, setOwn] = useState<Result>();
   const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState<Problem>();
   const [answers, setAnswers] = useState(stdin ?? "");
+  const [idea, setIdea] = useState("");
+  const [judged, setJudged] = useState<{ same: boolean; idea: string }>();
   const alive = useRef(true);
   useEffect(() => ((alive.current = true), () => void (alive.current = false)), []);
   useEffect(() => void (lang === "python" && warmPython()), [lang]);
@@ -65,9 +70,26 @@ export function Bench({ lang, code, onCode, page, css, stdin, data, onStdin, onR
     setOwn(r);
     setProblem(r.problem);
     setBusy("");
+    if (guess && idea.trim() && !judged && !r.offline) {
+      const plain = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+      setJudged({ idea, same: plain(idea) === plain(r.lines.filter((l) => l.kind === "out").map((l) => l.text).join("\n")) });
+    }
   };
   const asks = !asPage && !!pathInfo(lang).asks?.test(code);
   return (
+    <>
+    {guess && !judged && (
+      <label className="guess">
+        <span><strong>Guess first.</strong> What will this code show? Write it down, then press Run.</span>
+        <textarea rows={2} value={idea} onChange={(e) => setIdea(e.target.value)} spellCheck={false} placeholder="I think it shows..." />
+      </label>
+    )}
+    {judged && (
+      <motion.div className="guess" role="status" data-same={judged.same || undefined} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 420, damping: 32 }}>
+        <span>{judged.same ? <><strong>You guessed it.</strong> You can read this code already.</> : <><strong>Not quite the same.</strong> That is how you learn. Compare your guess with the output and find the difference.</>}</span>
+        {!judged.same && <pre>{judged.idea}</pre>}
+      </motion.div>
+    )}
     <div className="bench">
       <section className="bench-code dark" aria-label="Your code">
         <header>
@@ -103,5 +125,6 @@ export function Bench({ lang, code, onCode, page, css, stdin, data, onStdin, onR
         )}
       </section>
     </div>
+    </>
   );
 }

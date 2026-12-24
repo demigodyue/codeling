@@ -1,0 +1,30 @@
+name: Deploy
+# develop goes to the dev address and test to the test address, but only after every check has passed.
+# main goes live in release.yml.
+on:
+  push:
+    branches: [develop, test]
+permissions:
+  contents: read
+concurrency:
+  group: deploy-${{ github.ref }}
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  dev:
+    name: Dev site
+    needs: check
+    if: github.ref_name == 'develop'
+    permissions: { contents: read, id-token: write }
+    uses: ./.github/workflows/site.yml
+    with: { place: dev, app: codeling-dev, env: production }
+
+  test:
+    name: Test site
+    needs: check
+    if: github.ref_name == 'test'
+    permissions: { contents: read, id-token: write }
+    uses: ./.github/workflows/site.yml
+    with: { place: test, app: codeling, env: preview }

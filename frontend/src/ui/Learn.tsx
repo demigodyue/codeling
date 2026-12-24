@@ -4,6 +4,7 @@ import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef,
 import type { Course, Item, Lang, Lesson } from "../content";
 import { pathInfo } from "../content";
 import { glideTo } from "../motion/smooth";
+import { canRun } from "../run";
 import { Chars, Flip } from "../motion/type";
 import { doneIn, MINUTES, useProgress, visit } from "../store";
 import { Bench } from "./Bench";
@@ -193,6 +194,7 @@ function Overview({ course }: { course: Course }) {
           <div><dt>Challenges and projects</dt><dd>{count(course.items, ["mix", "project", "workshop"])}</dd></div>
           <div><dt>Chapter reviews</dt><dd>{count(course.items, ["review"])}</dd></div>
         </dl>
+        {!canRun(course.id) && <p className="not-here"><strong>{info.name} code can't run on this site yet.</strong> You can read every lesson, but challenges can't be checked.</p>}
         <Bar value={n} of={course.items.length} label={`${info.name} progress`} />
         <div className="row">
           {next ? <Flip tone="mint" href={`#/learn/${course.id}/${next.id}`}>{n ? "Continue" : "Start"}: {nameOf(next)}</Flip> : <p><strong>You finished all of {info.name}!</strong></p>}

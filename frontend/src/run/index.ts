@@ -4,6 +4,7 @@ import { JS_WORKER, jsProblem, stripCss, stripHtml, stripJs, stripPy } from "./j
 import { buildPage } from "./page";
 import { pathInfo } from "../content/langs";
 import { runOnServer } from "./server";
+export { canRun } from "./server";
 import type { Job, Line, Problem, Result } from "./types";
 
 export type { Job, Line, Problem, Result } from "./types";

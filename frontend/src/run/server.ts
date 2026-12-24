@@ -2,6 +2,12 @@ import { pathInfo, type Lang } from "../content/langs";
 import { explain } from "./explain";
 import type { Job, Line, Result } from "./types";
 
+// Where code for the server languages goes. Containers: nothing set, so the same address. AWS: the address of the code runner,
+// or "off" while a site has none.
+const API: string = import.meta.env.VITE_API ?? "";
+/** Can this copy of the site run this language? */
+export const canRun = (lang: Lang) => API !== "off" || pathInfo(lang).where === "browser";
+
 type Ran = { out: string; err: string; code: number | null; stopped?: "time" | "output" };
 type Answer = { built: boolean; message: string; runs: Ran[] };
 
@@ -26,7 +32,7 @@ export class Offline extends Error {}
 async function send(body: object): Promise<Answer> {
   let res: Response;
   try {
-    res = await fetch("/api/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    res = await fetch(`${API}/api/run`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   } catch {
     throw new Offline("No answer from /api/run");
   }
@@ -38,6 +44,8 @@ async function send(body: object): Promise<Answer> {
 
 export async function runOnServer(job: Job): Promise<Result> {
   const checks = job.checks ?? [];
+  const missing = pathInfo(job.lang).name;
+  if (!canRun(job.lang)) return { lines: [], passed: checks.map(() => false), offline: true, problem: { raw: "No code runner on this site", plain: `${missing} code can't run on this site yet. Nothing is wrong with your code. You can read every lesson, and compare your code with the answer.` } };
   const none = checks.map(() => false);
   const main = job.stdin ?? "";
   const inputs = [...new Set([main, ...checks.map((c) => c.input ?? main)])];
@@ -48,7 +56,7 @@ export async function runOnServer(job: Job): Promise<Result> {
     const raw = (e as Error).message;
     const name = pathInfo(job.lang).name;
     if (!(e instanceof Offline)) return { lines: [], passed: none, problem: { raw, plain: raw } };
-    return { lines: [], passed: none, offline: true, problem: { raw, plain: `${name} code runs on the Codeling server, and the server isn't answering. Nothing is wrong with your code. Start Codeling with Docker, then open http://localhost:8080.` } };
+    return { lines: [], passed: none, offline: true, problem: { raw, plain: `${name} code runs on the Codeling server, and the server isn't answering. Nothing is wrong with your code.${API ? " Try again in a moment." : " Start Codeling with Docker, then open http://localhost:8080."}` } };
   }
   if (!a.built) return { lines: [], passed: none, problem: explain(job.lang, a.message) };
 

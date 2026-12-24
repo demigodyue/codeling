@@ -23,6 +23,7 @@ export function Task({ item, lang, next }: { item: Exclude<Item, { kind: "review
   const [stdin, setStdin] = useState(task.stdin ?? "");
   const [result, setResult] = useState<Result>();
   const [checking, setChecking] = useState(false);
+  const [news, setNews] = useState("");
   const [hints, setHints] = useState(0);
   const [answer, setAnswer] = useState(false);
   const [win, setWin] = useState<Win>();
@@ -52,7 +53,8 @@ export function Task({ item, lang, next }: { item: Exclude<Item, { kind: "review
     if (checking) return;
     setChecking(true);
     // Checks were written for the task's own answers, so those are used whatever is in the box.
-    const r = await run({ lang, code, page: task.page, css: task.css, stdin: task.stdin, data: task.data, checks: task.checks });
+    const r = await run({ lang, code, page: task.page, css: task.css, stdin: task.stdin, data: task.data, checks: task.checks, say: setNews });
+    setNews("");
     setResult(r);
     setTries((n) => n + 1);
     setChecking(false);
@@ -92,7 +94,8 @@ export function Task({ item, lang, next }: { item: Exclude<Item, { kind: "review
           })}
         </ul>
         <div role="status" className="verdict">
-          {result && !all && (result.offline ? canRun(lang) ? "Your code was not checked, because the server that runs it is not answering." : "Your code was not checked, because this language can't run on this site yet." : result.problem ? "Your code stopped before the end. Read the note under your code, fix that first, and check again." : `${right} of ${task.checks.length} are right. Look at the ones with a cross and try again.`)}
+          {checking && news}
+          {!(checking && news) && result && !all && (result.offline ? canRun(lang) ? "Your code was not checked, because the server could not run it." : "Your code was not checked, because this language can't run on this site yet." : result.problem ? "Your code stopped before the end. Read the note under your code, fix that first, and check again." : `${right} of ${task.checks.length} are right. Look at the ones with a cross and try again.`)}
         </div>
         <AnimatePresence>
           {all && !last && (

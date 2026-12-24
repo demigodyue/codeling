@@ -16,7 +16,7 @@ jobs:
     name: Upload
     if: vars.AWS_ROLE != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     environment: ${{ inputs.place }}
     concurrency: { group: "site-${{ inputs.place }}", cancel-in-progress: false }
     defaults: { run: { working-directory: frontend } }
@@ -24,14 +24,35 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 26, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - uses: aws-actions/configure-aws-credentials@v6
+        with: { role-to-assume: "${{ vars.AWS_ROLE }}", aws-region: "${{ vars.AWS_REGION }}" }
+      # First the code runner, then the website that uses it. Only for sites that have a runner (aws/README.md).
+      - name: Update the code runner
+        if: vars.API_URL != ''
+        working-directory: .
+        env:
+          PLACE: ${{ inputs.place }}
+        run: |
+          registry="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$AWS_REGION.amazonaws.com"
+          image="$registry/codeling-runner"
+          # The same files give the same name, so test and live get exactly the image that dev had.
+          name="files-$(git rev-parse HEAD:runner)"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
+          if ! docker buildx imagetools inspect "$image:$name" >/dev/null 2>&1; then
+            docker build --provenance=false -t "$image:$name" -f runner/Dockerfile --target lambda .
+            docker push "$image:$name"
+          fi
+          docker buildx imagetools create --prefer-index=false -t "$image:$PLACE" "$image:$name"
+          aws lambda update-function-code --function-name "codeling-runner-$PLACE" --image-uri "$image:$PLACE" --query CodeSha256
+          (cd aws/gate && zip -q "$RUNNER_TEMP/gate.zip" ./*.mjs)
+          for f in gate reopen; do aws lambda update-function-code --function-name "codeling-$f-$PLACE" --zip-file "fileb://$RUNNER_TEMP/gate.zip" --query CodeSha256; done
+          for f in runner gate reopen; do aws lambda wait function-updated-v2 --function-name "codeling-$f-$PLACE"; done
       - run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
       - name: Build
         env:
           # The address that runs code for the server languages. Without one, the site says those can't run yet.
           VITE_API: ${{ vars.API_URL || 'off' }}
         run: npm run build -- --outDir dist
-      - uses: aws-actions/configure-aws-credentials@v6
-        with: { role-to-assume: "${{ vars.AWS_ROLE }}", aws-region: "${{ vars.AWS_REGION }}" }
       - name: Upload to Amplify
         env:
           APP: ${{ inputs.app }}

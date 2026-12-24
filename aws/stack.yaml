@@ -1,0 +1,129 @@
+# The code runner for one site: dev, test or live. See aws/README.md.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Codeling - runs learners' code, and stops before the monthly limit
+Parameters:
+  Stage: { Type: String, AllowedValues: [dev, test, live] }
+  Site: { Type: String, Description: "The website that may use it, for example https://codeling-dev.amplify.app" }
+  Key: { Type: String, NoEcho: true, AllowedPattern: "[0-9a-f]{64}", Description: 64 random hex characters. Closes the messages between gate and runner. }
+  Cap: { Type: Number, Description: Stop when this many dollars are used in a month }
+Resources:
+  Ledger:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "codeling-ledger-${Stage}"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{ AttributeName: id, AttributeType: S }]
+      KeySchema: [{ AttributeName: id, KeyType: HASH }]
+      TimeToLiveSpecification: { AttributeName: ends, Enabled: true }
+
+  # Runs the programs. It may join the network without internet, and nothing else. It can't even write logs.
+  RunnerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: lambda.amazonaws.com }, Action: sts:AssumeRole }]
+      Policies:
+        - PolicyName: join-network
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [ec2:CreateNetworkInterface, ec2:DescribeNetworkInterfaces, ec2:DescribeSubnets, ec2:DeleteNetworkInterface, ec2:AssignPrivateIpAddresses, ec2:UnassignPrivateIpAddresses]
+                Resource: "*"
+              # AWS itself needs the rights above. A program inside the function must not have them.
+              - Effect: Deny
+                Action: "*"
+                Resource: "*"
+                Condition: { ArnLike: { lambda:SourceFunctionArn: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:*" } }
+  Runner:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "codeling-runner-${Stage}"
+      Role: !GetAtt RunnerRole.Arn
+      PackageType: Image
+      Code: { ImageUri: !Sub "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/codeling-runner:${Stage}" }
+      MemorySize: 2048
+      Timeout: 60
+      Environment: { Variables: { KEY: !Ref Key } }
+      VpcConfig:
+        SubnetIds: !Split [",", !ImportValue codeling-rooms]
+        SecurityGroupIds: [!ImportValue codeling-wall]
+
+  # The only door. Checks each request, keeps the count, and closes itself at the limit.
+  GateLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/codeling-gate-${Stage}", RetentionInDays: 7 }
+  GateRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: lambda.amazonaws.com }, Action: sts:AssumeRole }]
+      Policies:
+        - PolicyName: gate
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: dynamodb:UpdateItem, Resource: !GetAtt Ledger.Arn }
+              - { Effect: Allow, Action: lambda:InvokeFunction, Resource: !GetAtt Runner.Arn }
+              - { Effect: Allow, Action: [lambda:PutFunctionConcurrency, lambda:DeleteFunctionConcurrency], Resource: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:codeling-gate-${Stage}" }
+              - { Effect: Allow, Action: [logs:CreateLogStream, logs:PutLogEvents], Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/codeling-*-${Stage}:*" }
+  Gate:
+    Type: AWS::Lambda::Function
+    DependsOn: GateLogs
+    Properties:
+      FunctionName: !Sub "codeling-gate-${Stage}"
+      Role: !GetAtt GateRole.Arn
+      Runtime: nodejs24.x
+      Handler: index.handler
+      # GitHub puts the real code (aws/gate) here. Until then it refuses everything.
+      Code: { ZipFile: "exports.handler = exports.reopen = async () => ({ statusCode: 503 });" }
+      MemorySize: 256
+      Timeout: 65
+      LoggingConfig: { LogFormat: JSON, ApplicationLogLevel: ERROR, SystemLogLevel: WARN }
+      Environment:
+        Variables:
+          TABLE: !Ref Ledger
+          KEY: !Ref Key
+          RUNNER: !Ref Runner
+          GATE: !Sub "codeling-gate-${Stage}"
+          SITE: !Ref Site
+          CAP: !Ref Cap
+          PER_MINUTE: "30"
+          RUNNER_SECONDS: "60"
+          RUNNER_MB: "2048"
+  GateUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !Ref Gate
+      AuthType: NONE
+      Cors: { AllowOrigins: [!Ref Site], AllowMethods: [POST], AllowHeaders: [content-type], MaxAge: 86400 }
+  GateOpen:
+    Type: AWS::Lambda::Permission
+    Properties: { FunctionName: !Ref Gate, Action: "lambda:InvokeFunctionUrl", Principal: "*", FunctionUrlAuthType: NONE }
+  GateOpenToo:
+    Type: AWS::Lambda::Permission
+    Properties: { FunctionName: !Ref Gate, Action: "lambda:InvokeFunction", Principal: "*", InvokedViaFunctionUrl: true }
+
+  # On the first of the month the gate opens again. A closed function can't start itself, so this is another one.
+  Reopen:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "codeling-reopen-${Stage}"
+      Role: !GetAtt GateRole.Arn
+      Runtime: nodejs24.x
+      Handler: index.reopen
+      Code: { ZipFile: "exports.handler = exports.reopen = async () => {};" }
+      Timeout: 20
+      Environment: { Variables: { GATE: !Ref Gate, SITE: "", CAP: "0" } }
+  FirstOfMonth:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: cron(5 0 1 * ? *)
+      Targets: [{ Id: reopen, Arn: !GetAtt Reopen.Arn }]
+  FirstOfMonthMay:
+    Type: AWS::Lambda::Permission
+    Properties: { FunctionName: !Ref Reopen, Action: "lambda:InvokeFunction", Principal: events.amazonaws.com, SourceArn: !GetAtt FirstOfMonth.Arn }
+Outputs:
+  Url: { Value: !GetAtt GateUrl.FunctionUrl }

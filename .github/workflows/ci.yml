@@ -58,6 +58,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      - name: The gate on AWS and its monthly limit
+        run: node --test ../aws/test/gate.test.mjs
       - name: Known security problems
         run: npm audit --omit=dev --audit-level=high
 
@@ -77,6 +79,8 @@ jobs:
       - run: docker compose up -d --wait --no-build
       - name: The box that runs learners' code is safe
         run: npm run test:runner
+      - name: The same box, as it is on AWS Lambda
+        run: sh runner/test/lambda.sh
       - name: Every lesson, with the real languages
         working-directory: frontend
         run: |
@@ -87,7 +91,10 @@ jobs:
       - name: Walk through the site on a computer and a phone
         working-directory: frontend
         run: SITE=http://localhost:8080/ node tests/look.mjs
-      - name: The site without a code runner, as on AWS
+      - name: The site with a slow, busy or used up code runner
+        working-directory: frontend
+        run: VITE_API=http://localhost:5196 npm run build -- --outDir dist && node tests/aws.mjs
+      - name: The site without a code runner
         working-directory: frontend
         run: VITE_API=off npm run build -- --outDir dist && node tests/static.mjs
       - name: Container logs

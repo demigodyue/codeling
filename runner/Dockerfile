@@ -23,7 +23,7 @@ WORKDIR /opt/ts
 COPY runner/tools/package.json runner/tools/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
-FROM node:26-trixie-slim
+FROM node:26-trixie-slim AS box
 RUN apt-get update && apt-get install -y --no-install-recommends gcc g++ libc6-dev php-cli php-mbstring && rm -rf /var/lib/apt/lists/*
 COPY --from=go /opt/go /opt/go
 COPY --from=rust /opt/rust /opt/rust
@@ -35,5 +35,15 @@ WORKDIR /runner
 COPY runner/package.json ./
 COPY runner/src ./src
 ENV NODE_ENV=production
+
+# For AWS Lambda. Its node may be started but not read, so the system keeps its memory and settings closed to learners' programs.
+FROM box AS lambda
+RUN install -m 0711 /usr/local/bin/node /opt/lambda-node
+# The first time, Lambda fetches the big compilers from far away. That takes a while.
+ENV WORK_DIR=/tmp/work RUN_MS=10000 BUILD_MS=40000
+ENTRYPOINT ["/opt/lambda-node", "--disable-sigusr1", "src/lambda.ts"]
+
+# For the containers. This one has to stay last: it is what "docker compose build" makes.
+FROM box AS server
 HEALTHCHECK --interval=10s --timeout=3s --start-period=5s CMD ["node", "src/health.ts"]
 CMD ["node", "src/server.ts"]

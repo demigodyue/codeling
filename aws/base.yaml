@@ -1,0 +1,43 @@
+# Shared by dev, test and live. Create it once: see aws/README.md.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Codeling - a network without internet, and the place for runner images
+Resources:
+  # Learners' programs run in here. There is no gateway, so nothing gets out and nothing gets in. This costs nothing.
+  Network:
+    Type: AWS::EC2::VPC
+    Properties: { CidrBlock: 10.77.0.0/24, EnableDnsSupport: false, EnableDnsHostnames: false, Tags: [{ Key: Name, Value: codeling-no-internet }] }
+  RoomA:
+    Type: AWS::EC2::Subnet
+    Properties: { VpcId: !Ref Network, CidrBlock: 10.77.0.0/25, AvailabilityZone: !Select [0, !GetAZs ""] }
+  RoomB:
+    Type: AWS::EC2::Subnet
+    Properties: { VpcId: !Ref Network, CidrBlock: 10.77.0.128/25, AvailabilityZone: !Select [1, !GetAZs ""] }
+  Wall:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Nothing in, nothing out
+      VpcId: !Ref Network
+      # Without a rule of our own, AWS would allow everything to go out.
+      SecurityGroupEgress: [{ IpProtocol: "-1", CidrIp: 127.0.0.1/32 }]
+  Images:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: codeling-runner
+      # Lambda needs its image to stay. The ones in use are named dev, test and live. Of the rest, only the newest stays.
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[
+            {"rulePriority":1,"selection":{"tagStatus":"tagged","tagPrefixList":["dev"],"countType":"imageCountMoreThan","countNumber":1},"action":{"type":"expire"}},
+            {"rulePriority":2,"selection":{"tagStatus":"tagged","tagPrefixList":["test"],"countType":"imageCountMoreThan","countNumber":1},"action":{"type":"expire"}},
+            {"rulePriority":3,"selection":{"tagStatus":"tagged","tagPrefixList":["live"],"countType":"imageCountMoreThan","countNumber":1},"action":{"type":"expire"}},
+            {"rulePriority":9,"selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":4},"action":{"type":"expire"}}]}
+      RepositoryPolicyText:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: [ecr:BatchGetImage, ecr:GetDownloadUrlForLayer]
+            Condition: { StringLike: { aws:SourceArn: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:codeling-*" } }
+Outputs:
+  Rooms: { Value: !Sub "${RoomA},${RoomB}", Export: { Name: codeling-rooms } }
+  Wall: { Value: !Ref Wall, Export: { Name: codeling-wall } }
